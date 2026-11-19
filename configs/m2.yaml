@@ -1,0 +1,44 @@
+# Milestone M2: baselines. Used by scripts/train_baselines.py and scripts/evaluate.py.
+seed: 42
+data_config: configs/data.yaml
+predictions_dir: data/predictions/m2
+reports_dir: reports/m2
+
+split_schemes: [random, lopo_reddit, lopo_truth_social, lopo_tumblr, lopo_youtube]
+
+models:
+  trivial: {}
+  metadata:            # reference only: never deployable, shows what metadata alone predicts
+    columns: [platform, post_type]
+  lexicon_curated:
+    terms: configs/lexicons/anti_trans_terms.txt
+  lexicon_hurtlex:
+    levels: [conservative]
+  tfidf_lr:
+    C_grid: [0.1, 0.3, 1.0, 3.0, 10.0]
+    class_weight: balanced
+  tfidf_lr_reweighted:  # same model, trained with platform-balanced sample weights (D-008)
+    C_grid: [0.1, 0.3, 1.0, 3.0, 10.0]
+    class_weight: null
+
+evaluation:
+  fpr_targets: [0.01, 0.05]
+  operating_fpr: 0.05      # threshold chosen on validation to give at most this FPR
+  precision_at_k: [50, 100]
+  n_boot: 1000
+  alpha: 0.05
+  calibration_bins: 10
+  comparisons:             # paired bootstrap on test PR-AUC: [model A, model B]
+    - [tfidf_lr, metadata]
+    - [tfidf_lr, lexicon_curated]
+    - [lexicon_curated, lexicon_hurtlex]
+    - [tfidf_lr_reweighted, tfidf_lr]
+  # Reddit communities run by and for trans people. Used only to slice evaluation results,
+  # never as a model input (D-009).
+  trans_community_slice:
+    platform: Reddit
+    communities: [ask_transgender, Transgender_Surgeries, trans, TransSpace, TransSupport, transgender, genderfluid]
+  error_analysis:
+    scheme: random
+    model: tfidf_lr
+    top_n: 25

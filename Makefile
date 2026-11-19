@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup lint format test check data prepare audit clean
+.PHONY: help setup lint format test check data prepare audit train-baseline evaluate clean
 
 UV ?= uv
 
@@ -30,6 +30,12 @@ prepare: data ## Deduplicate and build grouped / leave-one-platform-out splits
 
 audit: prepare ## EDA + leakage audit -> reports/m1/REPORT.md
 	$(UV) run python scripts/audit_data.py
+
+train-baseline: prepare ## Train M2 baselines on all split schemes (~2 min)
+	$(UV) run python scripts/train_baselines.py
+
+evaluate: ## Evaluate saved predictions -> reports/m2/REPORT.md (~3 min)
+	$(UV) run python scripts/evaluate.py
 
 clean: ## Remove caches (keeps data/ and models/)
 	rm -rf .pytest_cache .ruff_cache
