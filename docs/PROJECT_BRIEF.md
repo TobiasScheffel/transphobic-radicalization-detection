@@ -48,7 +48,7 @@ Each milestone gets its own branch and pull request, and is done only when the c
 - TF-IDF (word and character n-grams) with Logistic Regression (class weights).
 - Full evaluation protocol, in-distribution and cross-platform.
 
-**M3 – Modern encoders (PyTorch / Hugging Face)**
+**M3 – Modern encoders (PyTorch / Hugging Face)** *(done)*
 - Fine-tune a modern masked-language-model encoder on CPU within about 30 minutes (mmBERT-small, truncated sequences; Marone et al., 2025).
 - Cheaper reference: frozen sentence embeddings + logistic regression.
 - Same protocol as M2 (random + all four leave-one-platform-out rotations); explain the training loop, loss weighting and early stopping in `docs/decisions.md`.
