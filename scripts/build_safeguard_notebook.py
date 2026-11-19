@@ -43,8 +43,10 @@ def build() -> dict:
 from `{POLICY_PATH}` — do not edit the policy here.
 
 **Setup on Kaggle:** Settings → Accelerator **GPU T4 x2**, **Internet on** (requires a phone-verified account).
-Run all cells. Start with `LIMIT = 5` to check that the model loads and answers in the expected format,
-then set `LIMIT = None` for the full run. Scoring resumes from `/kaggle/working/` if the session restarts.
+Run all cells. Start with `LIMIT = 5` to check that the model loads and answers in the expected format.
+For the full run set `LIMIT = None` and use **Save Version → Save & Run All (Commit)**, so it runs in the
+background (up to 12 h) and you can close the browser. Both T4 GPUs are used (one Ollama server each).
+Items are processed in a fixed random order, so a run cut short still leaves a random sample.
 
 **Output:** `/kaggle/working/gpt_oss_safeguard_20b_levels.csv` (item id, level, timing — **no post text, no
 model reasoning**) and `run_info.json`. Download both and give them to the project; `scripts/import_safeguard.py`
@@ -91,34 +93,42 @@ OLLAMA = shutil.which("ollama") or next(
     (p for p in ("/usr/local/bin/ollama", "/usr/bin/ollama") if os.path.exists(p)), None
 )
 assert OLLAMA, "Ollama installation failed; see the installer output above."
-step("4/5 starting the Ollama server")
-log_file = open("/kaggle/working/ollama.log", "w")  # noqa: SIM115 - must stay open while the server runs
-server = subprocess.Popen([OLLAMA, "serve"], stdout=log_file, stderr=subprocess.STDOUT)
-for _ in range(60):
-    try:
-        urllib.request.urlopen("http://localhost:11434/api/version", timeout=2)
-        break
-    except OSError:
-        time.sleep(2)
-else:
-    raise RuntimeError("Ollama server did not start; see /kaggle/working/ollama.log")
-step(f"5/5 downloading {MODEL} (~14 GB, progress below)")
-!{OLLAMA} pull {MODEL}
-assert MODEL in subprocess.run([OLLAMA, "list"], capture_output=True, text=True).stdout, "Model download failed."
-step("checking that the model runs on the GPU")
-urllib.request.urlopen(
-    urllib.request.Request(
-        "http://localhost:11434/api/generate",
-        data=json.dumps({"model": MODEL, "prompt": "ping", "stream": False, "options": {"num_predict": 1}}).encode(),
-        headers={"Content-Type": "application/json"},
-    ),
-    timeout=600,
-).read()
-placement = subprocess.run([OLLAMA, "ps"], capture_output=True, text=True).stdout
-print(placement)
-assert "GPU" in placement and "100% CPU" not in placement, (
-    "The model is running on the CPU, not the GPU. Check the GPU line at step 0 and the installer output above."
-)
+step("4/5 starting one Ollama server per GPU")
+N_GPUS = len(gpu.stdout.strip().splitlines())
+PORTS = [11434 + i for i in range(N_GPUS)]
+servers = []
+for i, port in enumerate(PORTS):
+    env = {**os.environ, "CUDA_VISIBLE_DEVICES": str(i), "OLLAMA_HOST": f"127.0.0.1:{port}"}
+    log_file = open(f"/kaggle/working/ollama_gpu{i}.log", "w")  # noqa: SIM115 - must stay open while the server runs
+    servers.append(subprocess.Popen([OLLAMA, "serve"], stdout=log_file, stderr=subprocess.STDOUT, env=env))
+for port in PORTS:
+    for _ in range(60):
+        try:
+            urllib.request.urlopen(f"http://localhost:{port}/api/version", timeout=2)
+            break
+        except OSError:
+            time.sleep(2)
+    else:
+        raise RuntimeError(f"Ollama server on port {port} did not start; see /kaggle/working/ollama_gpu*.log")
+step(f"5/5 downloading {MODEL} (~14 GB, progress below; shared by all servers)")
+!OLLAMA_HOST=127.0.0.1:{PORTS[0]} {OLLAMA} pull {MODEL}
+step("checking that the model runs on each GPU")
+for port in PORTS:
+    urllib.request.urlopen(
+        urllib.request.Request(
+            f"http://localhost:{port}/api/generate",
+            data=json.dumps({"model": MODEL, "prompt": "ping", "stream": False, "options": {"num_predict": 1}}).encode(),
+            headers={"Content-Type": "application/json"},
+        ),
+        timeout=900,
+    ).read()
+    placement = subprocess.run(
+        [OLLAMA, "ps"], capture_output=True, text=True, env={**os.environ, "OLLAMA_HOST": f"127.0.0.1:{port}"}
+    ).stdout
+    print(f"port {port}:", placement)
+    assert "GPU" in placement and "100% CPU" not in placement, (
+        "The model is running on the CPU, not the GPU. Check the GPU line at step 0 and the installer output above."
+    )
 step("Ollama ready: " + subprocess.run([OLLAMA, "--version"], capture_output=True, text=True).stdout.strip())
 """),
         code(f"""
@@ -142,7 +152,7 @@ import json, os, re, requests
 
 LEVEL = re.compile(r"Level:\\s*([0-3])")
 
-def chat(text, think):
+def chat(text, think, port):
     payload = {
         "model": MODEL,
         "messages": [{"role": "system", "content": POLICY}, {"role": "user", "content": "CONTENT:\\n" + text}],
@@ -150,39 +160,52 @@ def chat(text, think):
         "stream": False,
         "options": {"temperature": 0},
     }
-    r = requests.post("http://localhost:11434/api/chat", json=payload, timeout=600)
+    r = requests.post(f"http://localhost:{port}/api/chat", json=payload, timeout=900)
     r.raise_for_status()
     return r.json()["message"]
 
-def classify(text):
+def classify(item_id, text, port):
     start = time.perf_counter()
     try:
-        message, effort_used = chat(text, REASONING_EFFORT), REASONING_EFFORT
+        message, effort_used = chat(text, REASONING_EFFORT, port), REASONING_EFFORT
     except requests.HTTPError:  # runtime does not accept effort levels: fall back to default reasoning
-        message, effort_used = chat(text, True), "default"
+        message, effort_used = chat(text, True, port), "default"
     answer = message.get("content") or ""
     match = LEVEL.search(answer)
     return {
+        "id": item_id,
         "level": int(match.group(1)) if match else None,
         "parse_ok": bool(match),
         "seconds": round(time.perf_counter() - start, 3),
         "reasoning_chars": len(message.get("thinking") or ""),  # length only; reasoning text is not stored
         "effort_used": effort_used,
+        "gpu_port": port,
     }
+
+# Items are processed in a fixed random order, so a run cut short still leaves a random sample.
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 out_csv = f"{OUT_DIR}/gpt_oss_safeguard_20b_levels{'_limit' if LIMIT else ''}.csv"
 done = pd.read_csv(out_csv, dtype={"id": str}) if os.path.exists(out_csv) else pd.DataFrame()
-todo = df if done.empty else df[~df["id"].isin(done["id"])]
+order = df.sample(frac=1.0, random_state=42)
+todo = order if done.empty else order[~order["id"].isin(done["id"])]
 if LIMIT:
     todo = todo.head(LIMIT)
+print(f"{len(todo)} items to score on {len(PORTS)} GPU(s)")
 rows = []
-for i, (item_id, text) in enumerate(zip(todo["id"], todo["body"], strict=True), 1):
-    rows.append({"id": item_id, **classify(text)})
-    if i % 50 == 0 or i == len(todo):
-        done = pd.concat([done, pd.DataFrame(rows)], ignore_index=True)
-        done.to_csv(out_csv, index=False)
-        rows = []
-        print(f"{len(done)} scored, mean {done['seconds'].mean():.2f}s/item, parse failures {int((~done['parse_ok']).sum())}")
+with ThreadPoolExecutor(max_workers=len(PORTS)) as pool:
+    futures = [
+        pool.submit(classify, item_id, text, PORTS[i % len(PORTS)])
+        for i, (item_id, text) in enumerate(zip(todo["id"], todo["body"], strict=True))
+    ]
+    for n, future in enumerate(as_completed(futures), 1):
+        rows.append(future.result())
+        if n % 50 == 0 or n == len(futures):
+            done = pd.concat([done, pd.DataFrame(rows)], ignore_index=True)
+            done.to_csv(out_csv, index=False)
+            rows = []
+            print(time.strftime("%H:%M:%S"), f"{len(done)} scored, mean {done['seconds'].mean():.2f}s/item per GPU, "
+                  f"parse failures {int((~done['parse_ok'].astype(bool)).sum())}", flush=True)
 """),
         code("""
 # Run information (no data)
@@ -196,6 +219,7 @@ info = {
     "seconds_per_item_p95": float(done["seconds"].quantile(0.95)),
     "level_counts": {str(k): int(v) for k, v in done["level"].value_counts(dropna=False).items()},
     "ollama_version": subprocess.run([OLLAMA, "--version"], capture_output=True, text=True).stdout.strip(),
+    "n_gpu_servers": len(PORTS),
     "gpu": subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], capture_output=True, text=True).stdout.strip(),
     "policy_sha256": hashlib.sha256(POLICY.encode()).hexdigest(),
 }

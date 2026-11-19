@@ -300,6 +300,8 @@ Kumar, A., Raghunathan, A., Jones, R., Ma, T., & Liang, P. (2022). Fine-tuning c
 - **Qwen3-1.7B** (Apache-2.0, thinking disabled): a small instruction model reading our policy as the system message, i.e. "bring your own policy" on CPU. Qwen3.5-2B (2026) is newer but multimodal with hybrid linear attention; it will be benchmarked for CPU speed before being considered.
 - **gpt-oss-safeguard-20b** (Apache-2.0): the purpose-built policy reasoner, run in a Kaggle GPU notebook through Ollama (its MXFP4 build is ~14 GB and fits one T4). The notebook embeds the same policy (a test keeps them identical) and stores only item ids, levels and timings — no post text and no model reasoning. Its levels are discrete, so its ranking metrics include ties. These are GPU-notebook results, not reproduced by `make` on CPU.
 
+**First Kaggle tests (5 items, `LIMIT = 5`).** The first run fell back to the CPU: the Ollama installer did not detect the GPU, the log reported `library=cpu` with 0 B VRAM, and items took 35–242 s. The notebook now requires a GPU, installs `pciutils` so the installer detects it, and checks `ollama ps`. On a T4 the same 5 items took 10.3 s on average (Ollama 0.40.16, reasoning effort "low", no parse failures). **The levels differed between the CPU and GPU runs** even at temperature 0, because floating-point differences change long reasoning chains. Results from reasoning models are therefore tied to hardware and runtime, and the run metadata records both. The full run uses both T4s (one Ollama server per GPU) and a fixed random item order.
+
 **Not used.** Free-text generation with parsing on CPU (slower, non-deterministic formatting failures) and NLI zero-shot classifiers (superseded, D-012).
 
 **References.**
