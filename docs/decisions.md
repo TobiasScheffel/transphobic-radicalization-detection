@@ -237,3 +237,27 @@ Embeddings are computed once for all texts and cached in `data/embeddings/` (git
 Marone, M., et al. (2025). *mmBERT: A modern multilingual encoder with annealed language learning*. arXiv. https://arxiv.org/abs/2509.06888
 
 Qwen Team. (2025). *Qwen3-Embedding-0.6B* [Model card]. Hugging Face. https://huggingface.co/Qwen/Qwen3-Embedding-0.6B — recommends a one-sentence, task-specific instruction in the format `Instruct: {task}\nQuery:{text}` and reports typical gains of 1–5% from instructions.
+
+---
+
+## D-015: M3 results — fine-tuning wins in distribution, frozen embeddings generalize better
+
+**Setup.** `make train-encoder embed-baseline evaluate-encoder`; full tables in `reports/m3/REPORT.md`. Fine-tuning took 6–11 minutes per split scheme on 4 CPU cores (best epoch 2–4; 2.65% of texts truncated at 256 tokens).
+
+**Results.**
+- **In distribution**, fine-tuned mmBERT-small has the highest PR-AUC (0.877 [0.833, 0.915]), but it is **not significantly better** than TF-IDF + LogReg (+0.018, paired CI [−0.019, +0.055]). Fine-tuning clearly beats the frozen version of the same backbone (+0.078, CI [+0.028, +0.123]).
+- **On unseen platforms** the ranking flips. Fine-tuned mmBERT is the weakest text model (mean ROC-AUC 0.663, worst 0.583 on Truth Social), while frozen **Qwen3-Embedding-0.6B + LogReg generalizes best** (mean ROC-AUC 0.750). On Reddit, Qwen3 beats TF-IDF by +0.154 PR-AUC (CI [+0.047, +0.253]).
+- **Thresholds do not transfer** for the fine-tuned model: a threshold set for 5% FPR on validation gives 41% FPR on Truth Social and 31% on Tumblr when those platforms are unseen.
+- **Hard cases remain hard.** Of the 25 transphobic items TF-IDF scored lowest (reviewed by hand in M2), no model catches more than one. Of TF-IDF's 25 worst false positives, Qwen3 still flags 7 and fine-tuned mmBERT 11.
+- **Trans community slice.** When Reddit is unseen, fine-tuned mmBERT flags 3.0% [1.8%, 5.1%] of non-transphobic posts in trans communities versus 1.4% [0.6%, 2.9%] in other Reddit communities. The intervals overlap, so this is a warning sign to monitor, not proof of bias. The frozen-embedding models have the lowest slice FPR (0.2% mmBERT, 0.5% Qwen3).
+
+**Interpretation.** This matches a known effect: fine-tuning updates the lower layers and can distort general-purpose pretrained features, so it gains in distribution but loses under distribution shift, while a linear probe on frozen features keeps them (Kumar et al., 2022). With ~2,500 training texts dominated by platform-specific style, the fine-tuned model learns those styles. In the three runs that reached epoch 4, training loss fell to 0.03–0.07 while validation PR-AUC changed by at most 0.012 from epoch 3, a sign of memorization rather than further learning.
+
+**Consequences.**
+- For deployment on new surfaces, the frozen embedding model is the safer default; fine-tuning needs data from the target platform.
+- Next steps that address the cause rather than adding capacity: linear-probe-then-fine-tune (LP-FT; Kumar et al., 2022) in a GPU notebook, policy-based classification (M4) and retrieval (M5) for implicit cases, and label review (M6) for items whose labels describe the community rather than the text.
+
+**Limitations.** One training configuration without hyperparameter search, one seed. The frozen mmBERT probe chose the largest C in the grid (100) on 3 of 5 schemes; the gain from C = 10 to 100 on validation was small (at most +0.013 PR-AUC).
+
+**Reference.**
+Kumar, A., Raghunathan, A., Jones, R., Ma, T., & Liang, P. (2022). Fine-tuning can distort pretrained features and underperform out-of-distribution. In *International Conference on Learning Representations (ICLR 2022)*. https://arxiv.org/abs/2202.10054
