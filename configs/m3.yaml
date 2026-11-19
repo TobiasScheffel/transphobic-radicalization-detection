@@ -9,8 +9,7 @@ torch_threads: 4
 
 split_schemes: [random, lopo_reddit, lopo_truth_social, lopo_tumblr, lopo_youtube]
 
-encoder:                     # fine-tuned model (D-013)
-  name: mmbert_ft
+encoder:                     # fine-tuned models (D-013, D-016)
   model: jhu-clsp/mmBERT-small
   revision: abc32620dd4f6ab06f5fbe905dc25f310618e09f   # MIT license
   max_length: 256            # covers 97.4% of TIDEs texts without truncation
@@ -23,6 +22,15 @@ encoder:                     # fine-tuned model (D-013)
     warmup_ratio: 0.1
     max_grad_norm: 1.0
     freeze_embeddings: true
+  seeds: [42, 43, 44]        # 42 = base seed; other seeds write <variant>_s<seed>.csv
+  variants:
+    mmbert_ft: {linear_probe_first: false}
+    mmbert_lpft: {linear_probe_first: true}   # LP-FT (Kumar et al., 2022)
+  probe:                     # LP stage: classification head only, on frozen pooled features
+    learning_rate: 1.0e-3
+    max_steps: 500
+    eval_every: 25
+    patience: 4
 
 embeddings:                  # frozen encoders + logistic regression (D-014)
   C_grid: [0.01, 0.1, 1.0, 10.0, 100.0]
@@ -50,6 +58,16 @@ models:                      # evaluated together; M2 models reuse their saved p
     label: "Qwen3-Embedding-0.6B + LogReg"
   mmbert_ft:
     label: "mmBERT-small fine-tuned"
+  mmbert_ft_s43:
+    label: "mmBERT-small fine-tuned (seed 43)"
+  mmbert_ft_s44:
+    label: "mmBERT-small fine-tuned (seed 44)"
+  mmbert_lpft:
+    label: "mmBERT-small LP-FT"
+  mmbert_lpft_s43:
+    label: "mmBERT-small LP-FT (seed 43)"
+  mmbert_lpft_s44:
+    label: "mmBERT-small LP-FT (seed 44)"
 
 evaluation:
   fpr_targets: [0.01, 0.05]
@@ -63,6 +81,12 @@ evaluation:
     - [qwen3_emb_lr, tfidf_lr]
     - [mmbert_ft, mmbert_frozen_lr]
     - [mmbert_ft, qwen3_emb_lr]
+    - [mmbert_lpft, mmbert_ft]
+    - [mmbert_lpft, qwen3_emb_lr]
+    - [mmbert_lpft, tfidf_lr]
+  seed_groups:               # same model, different seeds (D-016)
+    mmbert_ft: [mmbert_ft, mmbert_ft_s43, mmbert_ft_s44]
+    mmbert_lpft: [mmbert_lpft, mmbert_lpft_s43, mmbert_lpft_s44]
   trans_community_slice:
     platform: Reddit
     communities: [ask_transgender, Transgender_Surgeries, trans, TransSpace, TransSupport, transgender, genderfluid]
@@ -73,7 +97,7 @@ evaluation:
   error_overlap:             # do new models fix the M2 baseline's worst errors?
     scheme: random
     reference: tfidf_lr
-    models: [tfidf_lr, mmbert_frozen_lr, qwen3_emb_lr, mmbert_ft]
+    models: [tfidf_lr, mmbert_frozen_lr, qwen3_emb_lr, mmbert_ft, mmbert_lpft]
     top_n: 25
 
 report:
@@ -83,8 +107,8 @@ report:
   pair: [tfidf_lr, mmbert_ft]
   pair_title: "TF-IDF + LogReg vs mmBERT-small fine-tuned"
   pair_suffix: "mmBERT ft"
-  per_platform_models: [metadata, tfidf_lr, mmbert_ft]
+  per_platform_models: [metadata, tfidf_lr, mmbert_ft, mmbert_lpft]
   label_shift_models: [mmbert_ft]
-  slice_models: [tfidf_lr, mmbert_frozen_lr, qwen3_emb_lr, mmbert_ft]
-  lopo_figure_models: [tfidf_lr, mmbert_frozen_lr, qwen3_emb_lr, mmbert_ft]
+  slice_models: [tfidf_lr, mmbert_frozen_lr, qwen3_emb_lr, mmbert_ft, mmbert_lpft]
+  lopo_figure_models: [tfidf_lr, qwen3_emb_lr, mmbert_ft, mmbert_lpft]
   error_candidates_file: m3_error_candidates.csv

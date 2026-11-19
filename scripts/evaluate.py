@@ -202,6 +202,33 @@ def error_overlap(
     return out
 
 
+def seed_summary(res: dict, groups: dict[str, list[str]]) -> dict:
+    """Mean, min and max of key metrics across runs that differ only in their random seed."""
+    out = {}
+    for group, members in groups.items():
+        metrics = {
+            "pr_auc_in_distribution": [
+                res["schemes"]["random"][m]["pr_auc"]["value"] for m in members
+            ],
+            "roc_auc_in_distribution": [
+                res["schemes"]["random"][m]["roc_auc"]["value"] for m in members
+            ],
+            "lopo_roc_auc_mean": [res["lopo_summary"][m]["roc_auc_mean"] for m in members],
+            "lopo_roc_auc_worst": [res["lopo_summary"][m]["roc_auc_worst"] for m in members],
+            "lopo_recall_at_fpr_0.05_mean": [
+                res["lopo_summary"][m]["recall_at_fpr_0.05_mean"] for m in members
+            ],
+        }
+        out[group] = {
+            "members": members,
+            **{
+                k: {"mean": float(np.mean(v)), "min": float(min(v)), "max": float(max(v))}
+                for k, v in metrics.items()
+            },
+        }
+    return out
+
+
 # ---------------------------------------------------------------- figures
 
 
@@ -487,6 +514,25 @@ def build_report(res: dict, cfg: dict, rc: dict, config_path: str) -> str:
             lines.append(
                 f"| {LABELS[m]} | {v['reference_fps_still_flagged']} | {v['reference_fns_now_flagged']} |"
             )
+    if "seed_summary" in res:
+        lines += [
+            "",
+            "## 7. Seed variation",
+            "Runs that differ only in the random seed (initialization of the classification head and batch order). "
+            "Mean [min, max] across seeds.",
+            "",
+            "| Model | Seeds | PR-AUC in-distribution | ROC-AUC in-distribution | ROC-AUC unseen platform (mean) | ROC-AUC unseen platform (worst) | Recall @5% FPR unseen platform (mean) |",
+            "|---|---|---|---|---|---|---|",
+        ]
+
+        def mm(d: dict) -> str:
+            return f"{d['mean']:.3f} [{d['min']:.3f}, {d['max']:.3f}]"
+
+        for g, v in res["seed_summary"].items():
+            lines.append(
+                f"| {LABELS[g]} | {len(v['members'])} | {mm(v['pr_auc_in_distribution'])} | {mm(v['roc_auc_in_distribution'])} | "
+                f"{mm(v['lopo_roc_auc_mean'])} | {mm(v['lopo_roc_auc_worst'])} | {mm(v['lopo_recall_at_fpr_0.05_mean'])} |"
+            )
     lines += [
         "",
         "## References",
@@ -571,6 +617,9 @@ def main() -> None:
             "recall_worst_platform": min(rec, key=rec.get),
             "pr_auc_lift_mean": float(np.mean([v["pr_auc_lift"] for v in per.values()])),
         }
+
+    if "seed_groups" in ev:
+        res["seed_summary"] = seed_summary(res, ev["seed_groups"])
 
     if "error_overlap" in ev:
         eo = ev["error_overlap"]

@@ -263,3 +263,29 @@ Qwen Team. (2025). *Qwen3-Embedding-0.6B* [Model card]. Hugging Face. https://hu
 
 **Reference.**
 Kumar, A., Raghunathan, A., Jones, R., Ma, T., & Liang, P. (2022). Fine-tuning can distort pretrained features and underperform out-of-distribution. In *International Conference on Learning Representations (ICLR 2022)*. https://arxiv.org/abs/2202.10054
+
+---
+
+## D-016: Seed variation and LP-FT (M3b)
+
+**Context.** M3 compared single runs, so it could not separate real differences from luck of the random seed, and the fine-tuned model generalized worst to unseen platforms (D-015).
+
+**Choice.**
+- **Three seeds** (42, 43, 44) for every fine-tuned variant. The seed controls the random initialization of the classification head and the batch order; the data splits stay fixed. Frozen-embedding and TF-IDF models are deterministic given the split, so they need no seed runs.
+- **LP-FT** (Kumar et al., 2022): first train only the classification head on frozen pooled features (Adam, learning rate 1e-3, full batch, best step by validation PR-AUC, at most 500 steps), then fine-tune the whole model exactly as in D-013. Only the starting point differs, so any difference is attributable to the probe stage.
+
+**Why LP-FT should help.** At the start of ordinary fine-tuning the head is random, so its large and noisy gradients flow into the pretrained layers and reshape features that were useful beyond the training distribution. A head that already fits the frozen features produces small, informative gradients, so the pretrained features change less.
+
+**No broad hyperparameter sweep.** With ~500 validation items, choosing among many configurations risks fitting the validation set; seeds and LP-FT answer the open questions more directly.
+
+---
+
+## D-017: Platform onboarding instead of a fixed default model
+
+**Context.** Leave-one-platform-out evaluation (D-006) simulates content without labels. In deployment the platform is always known: a platform moderates its own content. The realistic version of an "unseen platform" is a new surface without labels: a new product feature (e.g. livestream chat), a new market or language, a new client of a moderation vendor, or drifted content after an event.
+
+**Choice.** Treat a new surface as an onboarding process (brief, M7): drift check → small labeled audit sample → evaluation of all candidate models → per-platform threshold and calibration → model choice or adaptation → shadow mode → monitoring. The frozen-embedding model is the **cold-start default** while labels are collected, not the permanent choice.
+
+**Platform as context, not as a feature.** Using the platform to route content, set thresholds, calibrate and report is legitimate, because it reflects different operating conditions. Using it as a model input lets the model learn "content from this platform is usually hateful", which penalizes everyone on high-rate platforms for others' behavior (D-006).
+
+**Experiment (M7).** Simulate audit samples of 50, 100 and 200 items per held-out platform and measure how quickly per-platform thresholds meet the FPR target and how much each model improves with target data.

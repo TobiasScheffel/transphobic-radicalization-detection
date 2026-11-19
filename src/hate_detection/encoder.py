@@ -230,3 +230,90 @@ def embed(
             out = np.empty((len(input_ids), vectors.shape[1]), dtype=np.float32)
         out[idx] = vectors.numpy()
     return out
+
+
+# ------------------------------------------------------------------ LP-FT
+# Linear probing then fine-tuning (Kumar et al., 2022): first fit only the classification
+# head on frozen features, then fine-tune everything starting from that head. A random
+# head sends large, noisy gradients into the pretrained layers at the start of fine-tuning
+# and distorts the features; a fitted head keeps those early updates small.
+
+
+@torch.no_grad()
+def pooled_features(
+    model: nn.Module, input_ids: list[list[int]], pad_id: int, batch_size: int = 64
+) -> torch.Tensor:
+    """Frozen encoder output, pooled the way the classifier pools it (``mean`` or ``cls``)."""
+    model.eval()
+    pooling = model.config.classifier_pooling
+    order = np.argsort([len(x) for x in input_ids], kind="stable")
+    out = None
+    for start in range(0, len(order), batch_size):
+        idx = order[start : start + batch_size]
+        batch = pad_batch([input_ids[i] for i in idx], pad_id)
+        hidden = model.model(**batch).last_hidden_state.float()
+        vectors = hidden[:, 0] if pooling == "cls" else mean_pool(hidden, batch["attention_mask"])
+        if out is None:
+            out = torch.empty((len(input_ids), vectors.shape[1]))
+        out[torch.as_tensor(idx)] = vectors
+    return out
+
+
+@dataclass
+class ProbeConfig:
+    learning_rate: float = 1e-3
+    max_steps: int = 500
+    eval_every: int = 25
+    patience: int = 4
+
+
+def linear_probe(
+    model: nn.Module,
+    train_ids: list[list[int]],
+    y_train: Sequence[int],
+    val_ids: list[list[int]],
+    y_val: Sequence[int],
+    pad_id: int,
+    cfg: ProbeConfig,
+    seed: int = 42,
+) -> dict:
+    """Fit only the classification head (``model.head`` + ``model.classifier``) on frozen features.
+
+    Features are computed once, then the head is trained full-batch with class-weighted
+    cross-entropy; the step with the best validation PR-AUC is kept. Returns a summary.
+    """
+    torch.manual_seed(seed)
+    x_train = pooled_features(model, train_ids, pad_id)
+    x_val = pooled_features(model, val_ids, pad_id)
+    y_t = torch.tensor(np.asarray(y_train), dtype=torch.long)
+    head = nn.ModuleList([model.head, model.classifier])
+    loss_fn = nn.CrossEntropyLoss(weight=class_weights(y_train))
+    optimizer = torch.optim.Adam(head.parameters(), lr=cfg.learning_rate)
+
+    def logits(x: torch.Tensor) -> torch.Tensor:
+        return model.classifier(model.drop(model.head(x)))
+
+    best, best_state, best_step, bad, history = -np.inf, None, 0, 0, []
+    for step in range(1, cfg.max_steps + 1):
+        head.train()
+        loss = loss_fn(logits(x_train), y_t)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        if step % cfg.eval_every == 0:
+            head.eval()
+            with torch.no_grad():
+                z = logits(x_val)
+            score = pr_auc(np.asarray(y_val), (z[:, 1] - z[:, 0]).numpy())
+            history.append(
+                {"step": step, "train_loss": round(loss.item(), 5), "val_pr_auc": round(score, 5)}
+            )
+            if score > best:
+                best, best_step, bad = score, step, 0
+                best_state = copy.deepcopy(head.state_dict())
+            else:
+                bad += 1
+                if bad >= cfg.patience:
+                    break
+    head.load_state_dict(best_state)
+    return {"best_step": best_step, "best_val_pr_auc": round(best, 5), "history": history}
