@@ -46,8 +46,9 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# The audit script holds a long Markdown report template; wrapping it would change the output.
+# These scripts hold long Markdown report templates; wrapping them would change the output.
 "scripts/audit_data.py" = ["E501"]
+"scripts/evaluate.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

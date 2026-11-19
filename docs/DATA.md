@@ -60,6 +60,20 @@ Only datasets published in 2025 or later are used (see decision D-004 in `docs/d
 
 ---
 
+## 4. HurtLex — lexicon for the keyword baseline (M2)
+
+| Field | Value | Source |
+|---|---|---|
+| Content | Multilingual lexicon of offensive, aggressive and hateful words in 17 categories; English v1.2 has 8,228 lemmas (3,360 at the *conservative* level, which we use) | repository README; measured |
+| Host | GitHub `valeriobasile/hurtlex`, file `lexica/EN/1.2/hurtlex_EN.tsv` | repository |
+| SHA-256 | `a734820a63c87994781d182692e6dc7ec262c402016971a7fa31946ced0d470c` | measured |
+| License | CC BY-NC-SA 4.0 | repository README |
+| Use | Downloaded at run time by `make data`, never committed; keyword baseline only | — |
+
+HurtLex is from 2018. The "2025 or later" rule applies to labeled datasets, not to lexicons used as baselines. It is a general lexicon and is not specific to anti-trans language (its *OM* category covers homosexuality, not gender identity).
+
+---
+
 ## Datasets considered and not used
 
 | Dataset | Reason |
@@ -82,6 +96,8 @@ Riabi, A., Mouilleron, V., Mahamdi, M., Antoun, W., & Seddah, D. (2025). Beyond 
 Riabi, A., Mouilleron, V., Mahamdi, M., Antoun, W., & Seddah, D. (n.d.). *Counter DataSet Public* [Data set repository]. Inria GitLab. Retrieved November 19, 2026, from https://gitlab.inria.fr/ariabi/counter-dataset-public
 
 Tonneau, M., et al. (2025). HateDay: Insights from a global hate speech dataset representative of a day on Twitter. In *Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)* (pp. 2297–2321). Association for Computational Linguistics. https://aclanthology.org/2025.acl-long.115
+
+Bassignana, E., Basile, V., & Patti, V. (2018). Hurtlex: A multilingual lexicon of words to hurt. In *Proceedings of the Fifth Italian Conference on Computational Linguistics (CLiC-it 2018)*.
 
 Tonneau, M. (2025). *HateDay* [Data set]. Hugging Face. https://huggingface.co/datasets/manueltonneau/hateday
 

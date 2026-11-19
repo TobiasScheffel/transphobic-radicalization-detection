@@ -2,7 +2,8 @@
 
 Usage: python scripts/download_data.py [--config configs/data.yaml]
 
-Only TIDEs is downloaded automatically. Counter (signed request form) and HateDay
+TIDEs and the HurtLex English lexicon are downloaded automatically.
+Counter (signed request form) and HateDay
 (gated) are optional; see docs/DATA.md.
 """
 
@@ -21,12 +22,13 @@ def main() -> None:
     args = parser.parse_args()
     config = load_config(args.config)
 
-    spec = config["datasets"]["tides"]
-    dest = PROJECT_ROOT / config["paths"]["raw"] / "tides" / spec["filename"]
-    url = spec["url"].format(revision=spec["revision"])
-    downloaded = download(url, dest, spec["sha256"])
-    status = "downloaded" if downloaded else "already present"
-    print(f"tides: {status}, sha256 verified -> {Path(dest).relative_to(PROJECT_ROOT)}")
+    for name in ("tides", "hurtlex_en"):
+        spec = config["datasets"][name]
+        dest = PROJECT_ROOT / config["paths"]["raw"] / name / spec["filename"]
+        url = spec["url"].format(revision=spec.get("revision", ""))
+        downloaded = download(url, dest, spec["sha256"])
+        status = "downloaded" if downloaded else "already present"
+        print(f"{name}: {status}, sha256 verified -> {Path(dest).relative_to(PROJECT_ROOT)}")
     print("counter, hateday: optional, not downloaded (see docs/DATA.md)")
 
 

@@ -8,6 +8,11 @@ datasets:
     revision: 9d0a12c277473ffd6648b38533cc97130ae899f7
     filename: tides.csv
     sha256: 4be9693e96633775e32f82cf361642a484d3c0e2ce1409b497117b23e78ab870
+  hurtlex_en:
+    # HurtLex English lexicon v1.2 (CC BY-NC-SA 4.0); used only as a keyword baseline in M2.
+    url: https://raw.githubusercontent.com/valeriobasile/hurtlex/master/lexica/EN/1.2/hurtlex_EN.tsv
+    filename: hurtlex_EN.tsv
+    sha256: a734820a63c87994781d182692e6dc7ec262c402016971a7fa31946ced0d470c
 
 dedup:
   # Cosine similarity on character n-gram TF-IDF above which two texts count as near-duplicates.

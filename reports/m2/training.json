@@ -1,0 +1,185 @@
+{
+  "seed": 42,
+  "schemes": {
+    "random": {
+      "trivial": {
+        "seconds": 0.0
+      },
+      "metadata": {
+        "seconds": 0.02
+      },
+      "lexicon_curated": {
+        "seconds": 0.04
+      },
+      "lexicon_hurtlex": {
+        "seconds": 0.7
+      },
+      "tfidf_lr": {
+        "val_pr_auc_by_C": {
+          "0.1": 0.8366,
+          "0.3": 0.8465,
+          "1.0": 0.8535,
+          "3.0": 0.8568,
+          "10.0": 0.8554
+        },
+        "chosen_C": 3.0,
+        "seconds": 13.36
+      },
+      "tfidf_lr_reweighted": {
+        "val_pr_auc_by_C": {
+          "0.1": 0.7376,
+          "0.3": 0.7761,
+          "1.0": 0.8072,
+          "3.0": 0.8221,
+          "10.0": 0.8303
+        },
+        "chosen_C": 10.0,
+        "seconds": 14.26
+      }
+    },
+    "lopo_reddit": {
+      "trivial": {
+        "seconds": 0.01
+      },
+      "metadata": {
+        "seconds": 0.01
+      },
+      "lexicon_curated": {
+        "seconds": 0.05
+      },
+      "lexicon_hurtlex": {
+        "seconds": 0.88
+      },
+      "tfidf_lr": {
+        "val_pr_auc_by_C": {
+          "0.1": 0.8666,
+          "0.3": 0.8745,
+          "1.0": 0.8801,
+          "3.0": 0.8791,
+          "10.0": 0.8721
+        },
+        "chosen_C": 1.0,
+        "seconds": 9.9
+      },
+      "tfidf_lr_reweighted": {
+        "val_pr_auc_by_C": {
+          "0.1": 0.8357,
+          "0.3": 0.8532,
+          "1.0": 0.8641,
+          "3.0": 0.8664,
+          "10.0": 0.8631
+        },
+        "chosen_C": 3.0,
+        "seconds": 12.84
+      }
+    },
+    "lopo_truth_social": {
+      "trivial": {
+        "seconds": 0.0
+      },
+      "metadata": {
+        "seconds": 0.01
+      },
+      "lexicon_curated": {
+        "seconds": 0.04
+      },
+      "lexicon_hurtlex": {
+        "seconds": 0.65
+      },
+      "tfidf_lr": {
+        "val_pr_auc_by_C": {
+          "0.1": 0.6335,
+          "0.3": 0.6496,
+          "1.0": 0.6597,
+          "3.0": 0.6591,
+          "10.0": 0.6546
+        },
+        "chosen_C": 1.0,
+        "seconds": 11.96
+      },
+      "tfidf_lr_reweighted": {
+        "val_pr_auc_by_C": {
+          "0.1": 0.5995,
+          "0.3": 0.6154,
+          "1.0": 0.6299,
+          "3.0": 0.6339,
+          "10.0": 0.6322
+        },
+        "chosen_C": 3.0,
+        "seconds": 12.3
+      }
+    },
+    "lopo_tumblr": {
+      "trivial": {
+        "seconds": 0.0
+      },
+      "metadata": {
+        "seconds": 0.01
+      },
+      "lexicon_curated": {
+        "seconds": 0.06
+      },
+      "lexicon_hurtlex": {
+        "seconds": 1.06
+      },
+      "tfidf_lr": {
+        "val_pr_auc_by_C": {
+          "0.1": 0.8874,
+          "0.3": 0.9094,
+          "1.0": 0.9274,
+          "3.0": 0.9327,
+          "10.0": 0.9292
+        },
+        "chosen_C": 3.0,
+        "seconds": 9.58
+      },
+      "tfidf_lr_reweighted": {
+        "val_pr_auc_by_C": {
+          "0.1": 0.8256,
+          "0.3": 0.868,
+          "1.0": 0.8946,
+          "3.0": 0.9054,
+          "10.0": 0.9104
+        },
+        "chosen_C": 10.0,
+        "seconds": 10.14
+      }
+    },
+    "lopo_youtube": {
+      "trivial": {
+        "seconds": 0.0
+      },
+      "metadata": {
+        "seconds": 0.01
+      },
+      "lexicon_curated": {
+        "seconds": 0.03
+      },
+      "lexicon_hurtlex": {
+        "seconds": 0.59
+      },
+      "tfidf_lr": {
+        "val_pr_auc_by_C": {
+          "0.1": 0.854,
+          "0.3": 0.8593,
+          "1.0": 0.8601,
+          "3.0": 0.8596,
+          "10.0": 0.8589
+        },
+        "chosen_C": 1.0,
+        "seconds": 12.85
+      },
+      "tfidf_lr_reweighted": {
+        "val_pr_auc_by_C": {
+          "0.1": 0.7633,
+          "0.3": 0.8083,
+          "1.0": 0.8385,
+          "3.0": 0.8478,
+          "10.0": 0.8455
+        },
+        "chosen_C": 3.0,
+        "seconds": 12.1
+      }
+    }
+  }
+}
