@@ -1,152 +1,183 @@
 {
-  "schemes": {
-    "random": {
-      "best_epoch": 4,
-      "history": [
-        {
-          "epoch": 1,
-          "train_loss": 0.62202,
-          "val_pr_auc": 0.8213,
-          "elapsed_s": 150.7
-        },
-        {
-          "epoch": 2,
-          "train_loss": 0.37225,
-          "val_pr_auc": 0.87114,
-          "elapsed_s": 300.9
-        },
-        {
-          "epoch": 3,
-          "train_loss": 0.18259,
-          "val_pr_auc": 0.88395,
-          "elapsed_s": 450.7
-        },
-        {
-          "epoch": 4,
-          "train_loss": 0.03761,
-          "val_pr_auc": 0.88544,
-          "elapsed_s": 602.8
-        }
-      ],
-      "train_seconds": 603.0,
-      "total_seconds": 620.2,
-      "truncated_share": 0.0265
+  "runs": {
+    "mmbert_ft": {
+      "random": {
+        "best_epoch": 4,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.62202,
+            "val_pr_auc": 0.8213,
+            "elapsed_s": 150.7
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.37225,
+            "val_pr_auc": 0.87114,
+            "elapsed_s": 300.9
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.18259,
+            "val_pr_auc": 0.88395,
+            "elapsed_s": 450.7
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.03761,
+            "val_pr_auc": 0.88544,
+            "elapsed_s": 602.8
+          }
+        ],
+        "train_seconds": 603.0,
+        "total_seconds": 620.2,
+        "truncated_share": 0.0265
+      },
+      "lopo_reddit": {
+        "best_epoch": 2,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.63408,
+            "val_pr_auc": 0.861,
+            "elapsed_s": 125.7
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.46342,
+            "val_pr_auc": 0.89852,
+            "elapsed_s": 251.7
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.27493,
+            "val_pr_auc": 0.89194,
+            "elapsed_s": 376.7
+          }
+        ],
+        "train_seconds": 376.8,
+        "total_seconds": 401.9,
+        "truncated_share": 0.0265
+      },
+      "lopo_truth_social": {
+        "best_epoch": 2,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.71685,
+            "val_pr_auc": 0.62445,
+            "elapsed_s": 140.5
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.44469,
+            "val_pr_auc": 0.62945,
+            "elapsed_s": 277.8
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.30182,
+            "val_pr_auc": 0.62084,
+            "elapsed_s": 420.4
+          }
+        ],
+        "train_seconds": 420.5,
+        "total_seconds": 440.0,
+        "truncated_share": 0.0265
+      },
+      "lopo_tumblr": {
+        "best_epoch": 4,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.53182,
+            "val_pr_auc": 0.90718,
+            "elapsed_s": 129.8
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.29986,
+            "val_pr_auc": 0.94474,
+            "elapsed_s": 263.0
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.19196,
+            "val_pr_auc": 0.95986,
+            "elapsed_s": 391.2
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.07019,
+            "val_pr_auc": 0.97137,
+            "elapsed_s": 517.1
+          }
+        ],
+        "train_seconds": 517.3,
+        "total_seconds": 541.6,
+        "truncated_share": 0.0265
+      },
+      "lopo_youtube": {
+        "best_epoch": 3,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.59386,
+            "val_pr_auc": 0.88762,
+            "elapsed_s": 159.5
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.34389,
+            "val_pr_auc": 0.91776,
+            "elapsed_s": 319.4
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.1827,
+            "val_pr_auc": 0.9183,
+            "elapsed_s": 481.2
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.02748,
+            "val_pr_auc": 0.91778,
+            "elapsed_s": 636.6
+          }
+        ],
+        "train_seconds": 636.7,
+        "total_seconds": 651.6,
+        "truncated_share": 0.0265
+      }
     },
-    "lopo_reddit": {
-      "best_epoch": 2,
-      "history": [
-        {
-          "epoch": 1,
-          "train_loss": 0.63408,
-          "val_pr_auc": 0.861,
-          "elapsed_s": 125.7
-        },
-        {
-          "epoch": 2,
-          "train_loss": 0.46342,
-          "val_pr_auc": 0.89852,
-          "elapsed_s": 251.7
-        },
-        {
-          "epoch": 3,
-          "train_loss": 0.27493,
-          "val_pr_auc": 0.89194,
-          "elapsed_s": 376.7
-        }
-      ],
-      "train_seconds": 376.8,
-      "total_seconds": 401.9,
-      "truncated_share": 0.0265
-    },
-    "lopo_truth_social": {
-      "best_epoch": 2,
-      "history": [
-        {
-          "epoch": 1,
-          "train_loss": 0.71685,
-          "val_pr_auc": 0.62445,
-          "elapsed_s": 140.5
-        },
-        {
-          "epoch": 2,
-          "train_loss": 0.44469,
-          "val_pr_auc": 0.62945,
-          "elapsed_s": 277.8
-        },
-        {
-          "epoch": 3,
-          "train_loss": 0.30182,
-          "val_pr_auc": 0.62084,
-          "elapsed_s": 420.4
-        }
-      ],
-      "train_seconds": 420.5,
-      "total_seconds": 440.0,
-      "truncated_share": 0.0265
-    },
-    "lopo_tumblr": {
-      "best_epoch": 4,
-      "history": [
-        {
-          "epoch": 1,
-          "train_loss": 0.53182,
-          "val_pr_auc": 0.90718,
-          "elapsed_s": 129.8
-        },
-        {
-          "epoch": 2,
-          "train_loss": 0.29986,
-          "val_pr_auc": 0.94474,
-          "elapsed_s": 263.0
-        },
-        {
-          "epoch": 3,
-          "train_loss": 0.19196,
-          "val_pr_auc": 0.95986,
-          "elapsed_s": 391.2
-        },
-        {
-          "epoch": 4,
-          "train_loss": 0.07019,
-          "val_pr_auc": 0.97137,
-          "elapsed_s": 517.1
-        }
-      ],
-      "train_seconds": 517.3,
-      "total_seconds": 541.6,
-      "truncated_share": 0.0265
-    },
-    "lopo_youtube": {
-      "best_epoch": 3,
-      "history": [
-        {
-          "epoch": 1,
-          "train_loss": 0.59386,
-          "val_pr_auc": 0.88762,
-          "elapsed_s": 159.5
-        },
-        {
-          "epoch": 2,
-          "train_loss": 0.34389,
-          "val_pr_auc": 0.91776,
-          "elapsed_s": 319.4
-        },
-        {
-          "epoch": 3,
-          "train_loss": 0.1827,
-          "val_pr_auc": 0.9183,
-          "elapsed_s": 481.2
-        },
-        {
-          "epoch": 4,
-          "train_loss": 0.02748,
-          "val_pr_auc": 0.91778,
-          "elapsed_s": 636.6
-        }
-      ],
-      "train_seconds": 636.7,
-      "total_seconds": 651.6,
-      "truncated_share": 0.0265
+    "mmbert_ft_s43": {
+      "random": {
+        "seed": 43,
+        "best_epoch": 2,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.60656,
+            "val_pr_auc": 0.82308,
+            "elapsed_s": 186.8
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.38215,
+            "val_pr_auc": 0.88957,
+            "elapsed_s": 339.0
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.21084,
+            "val_pr_auc": 0.88209,
+            "elapsed_s": 501.9
+          }
+        ],
+        "train_seconds": 502.5,
+        "total_seconds": 521.0,
+        "truncated_share": 0.0265
+      }
     }
   },
   "model": "jhu-clsp/mmBERT-small",
@@ -161,5 +192,12 @@
     "max_grad_norm": 1.0,
     "freeze_embeddings": true
   },
-  "seed": 42
+  "seed": 42,
+  "probe": {
+    "learning_rate": 0.001,
+    "max_steps": 500,
+    "eval_every": 25,
+    "patience": 4
+  },
+  "base_seed": 42
 }
