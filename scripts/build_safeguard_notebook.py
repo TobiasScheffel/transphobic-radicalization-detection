@@ -62,19 +62,29 @@ OUT_DIR = "/kaggle/working"
         code("""
 # Install and start Ollama (serves gpt-oss-safeguard in its MXFP4 build, ~14 GB, fits one T4)
 # Each step prints a timestamped marker; the installer and the model download show live progress.
-import os, shutil, subprocess, time, urllib.request
+import json, os, shutil, subprocess, time, urllib.request
 
 def step(msg):
     print(time.strftime("%H:%M:%S"), "-", msg, flush=True)
 
+step("0/5 checking the GPU")
+gpu = subprocess.run(
+    ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"], capture_output=True, text=True
+)
+assert gpu.returncode == 0 and gpu.stdout.strip(), (
+    "No GPU visible: open the notebook settings, set Accelerator to 'GPU T4 x2', then run again."
+)
+print(gpu.stdout.strip())
 step("1/5 checking internet access")
 assert subprocess.run("curl -sSfI https://ollama.com > /dev/null", shell=True).returncode == 0, (
     "No internet access: switch on 'Internet' in the notebook settings, then run again."
 )
-step("2/5 installing zstd (needed by the Ollama installer)")
-if not shutil.which("zstd"):
-    subprocess.run("apt-get update -qq > /dev/null 2>&1; apt-get install -y -qq zstd > /dev/null 2>&1", shell=True)
-print("zstd:", shutil.which("zstd"))
+step("2/5 installing zstd and lspci (the Ollama installer needs them to unpack and to detect the GPU)")
+if not (shutil.which("zstd") and shutil.which("lspci")):
+    subprocess.run(
+        "apt-get update -qq > /dev/null 2>&1; apt-get install -y -qq zstd pciutils > /dev/null 2>&1", shell=True
+    )
+print("zstd:", shutil.which("zstd"), "| lspci:", shutil.which("lspci"))
 step("3/5 installing Ollama (downloads ~1-2 GB)")
 !curl -fsSL https://ollama.com/install.sh | sh
 OLLAMA = shutil.which("ollama") or next(
@@ -95,6 +105,20 @@ else:
 step(f"5/5 downloading {MODEL} (~14 GB, progress below)")
 !{OLLAMA} pull {MODEL}
 assert MODEL in subprocess.run([OLLAMA, "list"], capture_output=True, text=True).stdout, "Model download failed."
+step("checking that the model runs on the GPU")
+urllib.request.urlopen(
+    urllib.request.Request(
+        "http://localhost:11434/api/generate",
+        data=json.dumps({"model": MODEL, "prompt": "ping", "stream": False, "options": {"num_predict": 1}}).encode(),
+        headers={"Content-Type": "application/json"},
+    ),
+    timeout=600,
+).read()
+placement = subprocess.run([OLLAMA, "ps"], capture_output=True, text=True).stdout
+print(placement)
+assert "GPU" in placement and "100% CPU" not in placement, (
+    "The model is running on the CPU, not the GPU. Check the GPU line at step 0 and the installer output above."
+)
 step("Ollama ready: " + subprocess.run([OLLAMA, "--version"], capture_output=True, text=True).stdout.strip())
 """),
         code(f"""
