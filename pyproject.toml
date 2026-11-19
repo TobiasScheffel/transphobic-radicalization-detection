@@ -1,5 +1,5 @@
 [project]
-name = "graded-hate-detection"
+name = "anti-trans-hate-detection"
 version = "0.1.0"
 description = "Graded detection of anti-trans hate and online radicalization: baselines, transformers, zero-shot, label noise and a production-style lifecycle."
 readme = "README.md"
