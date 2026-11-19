@@ -74,6 +74,21 @@ HurtLex is from 2018. The "2025 or later" rule applies to labeled datasets, not 
 
 ---
 
+## 5. Multimodal candidates for M8 (status checked 2026-11-19, none in use yet)
+
+| Dataset | Content | Year | Access | License / terms | Status |
+|---|---|---|---|---|---|
+| MARSHAL | Short videos labeled anti-LGBTQ+ or not, with transcripts/captions, frames and audio | 2026 | Kaggle page named in the paper's data availability section | Not verified (Kaggle is unreachable from the cloud environment) | **Owner to check** with a Kaggle account: license, and whether the files contain media or only links |
+| LT-EDI 2026 meme task | Memes labeled homophobic / transphobic / non-anti-LGBT in English, Hindi, Chinese (560 / 141 English train / test) | 2026 | Codabench competition 11335 | Not found | **Owner to check** on Codabench, or ask the organizers |
+| PrideMM | 5,063 LGBTQ+-related memes labeled for hate, target, stance and humor | 2024 | Google Drive link in the MemeCLIP repository | Repository is MIT-licensed; no separate license for the images | Older than 2025; usable only as an explicit exception |
+| HateClipSeg | 435 YouTube/BitChute videos, 11,714 segments, 5 offensive categories with target labels | 2025 | GitHub (annotations and video IDs only; videos must be fetched from the platforms) | CC BY-NC-ND 4.0 per the paper; no LICENSE file in the repository | General hate, not trans-specific; fetching videos raises platform-terms questions |
+| SynHate | 134K+ synthetic (deepfake) audio clips built from MuTox and ADIMA | 2025 | iab-rubric.org resources page (unreachable from the cloud environment) | Not found | Synthetic audio, not trans-specific |
+| MuTox | Audio utterances with toxicity labels, 21 languages | 2024 | Meta `seamless_communication` repository | Code and model MIT per the repository; the paper page lists CC BY-SA 4.0 | Older than 2025; general toxicity |
+
+None of them is both recent, trans-specific, clearly licensed and reachable from the project environment. M8 therefore stays optional until the owner has checked MARSHAL and the LT-EDI data.
+
+---
+
 ## Datasets considered and not used
 
 | Dataset | Reason |
@@ -90,6 +105,14 @@ HurtLex is from 2018. The "2025 or later" rule applies to labeled datasets, not 
 Lameiro, F. (n.d.). *TIDEs: Transphobia identification in digital environments*. Retrieved November 19, 2026, from https://francescalameiro.com/tides/
 
 Lameiro, F., Dunagan, L., Card, D., Gilbert, E., & Haimson, O. (2025). TIDEs: A transgender and nonbinary community-labeled dataset and model for transphobia identification in digital environments. In *Proceedings of the 2025 ACM Conference on Fairness, Accountability, and Transparency (FAccT '25)*. ACM. https://doi.org/10.1145/3715275.3732095
+
+HateClipSeg: A segment-level annotated dataset for fine-grained hate video detection. (2025). arXiv. https://arxiv.org/abs/2508.01712
+
+MARSHAL: Multimodal analysis and recognition of social media hate against LGBTQ+. (2026). In *Intelligent Human Computer Interaction (IHCI 2025)*. Springer. https://doi.org/10.1007/978-3-032-26352-0_18
+
+Ponnusamy, K. K., et al. (2026). Overview of the multimodal homophobia and transphobia meme classification shared task. In *Proceedings of the Sixth Workshop on Language Technology for Equality, Diversity, Inclusion*. Association for Computational Linguistics. https://aclanthology.org/2026.ltedi-1.13/
+
+Shah, S. B., et al. (2024). MemeCLIP: Leveraging CLIP representations for multimodal meme classification. In *Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing*. Association for Computational Linguistics. https://aclanthology.org/2024.emnlp-main.959
 
 Riabi, A., Mouilleron, V., Mahamdi, M., Antoun, W., & Seddah, D. (2025). Beyond dataset creation: Critical view of annotation variation and bias probing of a dataset for online radical content detection. In *Proceedings of the 31st International Conference on Computational Linguistics* (pp. 8640–8663). Association for Computational Linguistics. https://aclanthology.org/2025.coling-main.578/
 

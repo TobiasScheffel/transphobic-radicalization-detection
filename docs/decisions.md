@@ -172,7 +172,7 @@ Each entry records the context, the options considered, the choice and the ratio
 
 **Why.** EM is reliable when posteriors are calibrated and the label-shift assumption holds (Alexandari et al., 2020). Here neither holds: the platforms differ in language, not just in class mix, and with a ROC-AUC of about 0.7 on unseen platforms the posteriors are too weak and miscalibrated. Small calibration errors then compound over EM iterations.
 
-**Consequence.** We do not use EM-adjusted probabilities. For monitoring (M6) we will track score distributions (PSI) and a small labeled audit sample per platform instead, and revisit EM with better models (M3+) and bias-corrected calibration.
+**Consequence.** We do not use EM-adjusted probabilities. For monitoring (M7) we will track score distributions (PSI) and a small labeled audit sample per platform instead, and revisit EM with better models (M3+) and bias-corrected calibration.
 
 **References.**
 Alexandari, A., Kundaje, A., & Shrikumar, A. (2020). Maximum likelihood with bias-corrected calibration is hard-to-beat at label shift adaptation. In *Proceedings of the 37th International Conference on Machine Learning (ICML 2020)*. https://arxiv.org/abs/1901.06852
@@ -180,3 +180,24 @@ Alexandari, A., Kundaje, A., & Shrikumar, A. (2020). Maximum likelihood with bia
 Bassignana, E., Basile, V., & Patti, V. (2018). Hurtlex: A multilingual lexicon of words to hurt. In *Proceedings of the Fifth Italian Conference on Computational Linguistics (CLiC-it 2018)*.
 
 Saerens, M., Latinne, P., & Decaestecker, C. (2002). Adjusting the outputs of a classifier to new a priori probabilities: A simple procedure. *Neural Computation, 14*(1), 21–41. https://doi.org/10.1162/089976602753284446
+
+---
+
+## D-012: Roadmap revision — modern encoders, policy-following LLMs, RAG, multimodal
+
+**Context.** The original plan used an NLI-based zero-shot classifier (M4). By 2025–2026 this is no longer representative of practice. Safety teams now use open-weight models that classify content against a policy written by the platform, and research has moved to retrieval-augmented and multimodal moderation. The M2 error analysis also showed concrete gaps: implicit hostility, coded vocabulary and counter-speech.
+
+**Choice.** M3 fine-tunes a modern encoder (mmBERT-small; Marone et al., 2025). M4 classifies against a written, graded anti-trans policy with Qwen3Guard-Gen-0.6B on CPU (Qwen Team, 2025) and gpt-oss-safeguard-20b on a free GPU (OpenAI, 2025). M5 adds retrieval of policy sections and similar labeled examples. M6 covers label noise and M7 the production lifecycle, now including a cost-aware cascade. M8 (multimodal) stays optional until a suitable dataset is accessible. M9 is documentation.
+
+**Rationale.**
+- **Policy-following models** separate *what the rules are* (a document the platform edits) from *how they are applied* (the model). That is how policy changes ship without retraining, and the graded levels connect directly to the VEEM-based thesis work.
+- **Retrieval** targets the failure modes measured in M2 instead of adding capacity blindly.
+- **Cascade** reflects real cost constraints: an LLM call per item is far more expensive than a linear model, so it is reserved for uncertain cases.
+- **Compute.** The cloud environment has no GPU. GPU-only models run in notebooks on Kaggle's free tier, which documents a weekly GPU quota, unlike Colab. Their results are labeled as notebook results, and every headline result keeps a CPU-reproducible counterpart.
+
+**References.**
+Marone, M., et al. (2025). *mmBERT: A modern multilingual encoder with annealed language learning*. arXiv. https://arxiv.org/abs/2509.06888
+
+OpenAI. (2025, October 29). *gpt-oss-safeguard technical report*. https://openai.com/index/gpt-oss-safeguard-technical-report
+
+Qwen Team. (2025). *Qwen3Guard technical report*. arXiv. https://arxiv.org/abs/2510.14276

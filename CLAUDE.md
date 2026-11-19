@@ -44,6 +44,7 @@ The full specification is in `docs/PROJECT_BRIEF.md`. Read it before starting or
 - Run long jobs in the background and log their progress to a file.
 - If a download fails because of the network allowlist, stop and report the exact host that needs to be allowed.
 - If pushing changes under `.github/workflows/` is rejected, report it. The owner will add the workflow file through the GitHub web UI.
+- GPU work goes into notebooks under `notebooks/` for a free Kaggle GPU. Keep them self-contained (pinned installs, data download with checksum), save their metrics as JSON, and label those results as GPU-notebook results that `make` on CPU does not reproduce.
 
 ## Orchestration
 - Pipelines (train → evaluate → promote; monitor → retrain) live as an Airflow DAG in `dags/`. They are testable with `docker compose` and covered by a DAG import test in pytest.

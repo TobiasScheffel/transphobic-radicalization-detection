@@ -29,7 +29,7 @@
 
 ## What this suggests for later milestones
 
-- **Label granularity (M5).** 11 of 25 false negatives and 3 of 25 false positives look like label questions rather than model errors. Some TIDEs labels appear to describe the source community or conversation rather than the single item. This is a concrete target for confident learning and for re-annotating a small sample.
+- **Label granularity (M6).** 11 of 25 false negatives and 3 of 25 false positives look like label questions rather than model errors. Some TIDEs labels appear to describe the source community or conversation rather than the single item. This is a concrete target for confident learning and for re-annotating a small sample.
 - **Topic vs. hostility (M3/M4).** Many false positives are about trans topics without being hostile. Models that read context (fine-tuned transformers, instruction-following classifiers with a written policy) should separate *mentioning* trans people from *attacking* them better than bag-of-n-grams.
-- **Implicit and coded hate (M3/M4).** Dog whistles and in-group abbreviations need either context or explicit knowledge; retrieval of similar labeled examples or of a written policy with definitions is a natural next step.
+- **Implicit and coded hate (M4/M5).** Dog whistles and in-group abbreviations need either context or explicit knowledge; a written policy with definitions (M4) and retrieval of similar labeled examples (M5) target exactly this.
 - **Counter-speech.** Criticism of anti-trans rhetoric is flagged because it repeats that rhetoric. Over-enforcing on counter-speech is a known harm to the communities being protected.
