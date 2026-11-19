@@ -263,3 +263,48 @@ Qwen Team. (2025). *Qwen3-Embedding-0.6B* [Model card]. Hugging Face. https://hu
 
 **Reference.**
 Kumar, A., Raghunathan, A., Jones, R., Ma, T., & Liang, P. (2022). Fine-tuning can distort pretrained features and underperform out-of-distribution. In *International Conference on Learning Representations (ICLR 2022)*. https://arxiv.org/abs/2202.10054
+
+---
+
+## D-018: A written, graded anti-trans hate policy
+
+**Context.** Platforms enforce written policies, not labels. Policy-following models such as gpt-oss-safeguard classify content against a policy supplied at inference time (OpenAI, 2025), so the policy itself becomes a reviewable artifact that can change without retraining.
+
+**Choice.** `configs/policies/anti_trans_hate_v1.md` defines four levels, following the structure of OpenAI's sample policy for gpt-oss-safeguard (goal, definitions, coded levels with sub-codes, decision rules, output format):
+- **AT0 — not anti-trans hate**, explicitly covering neutral news, support, **counter-speech**, **reclaimed in-group language** and policy disagreement without hostility. These are the false-positive categories found in M2 (`reports/m2/ERROR_ANALYSIS.md`).
+- **AT1 — hostility**, the VEEM *initial state*: contempt, ridicule, anger, othering.
+- **AT2 — dehumanization and identity denial**, a VEEM *initial manifestation*: slurs, pathologizing, predator/groomer framing, identity denial, "ideology/cult/contagion" framing, promoting anti-trans campaigns.
+- **AT3 — exclusion and violence**, a VEEM *extremist manifestation*: calls for exclusion, removal of rights as punishment, targeting individuals, threats or celebration of violence.
+
+**Rationale.**
+- The levels operationalize the VEEM states used in the owner's MSc thesis, so the graded output connects detection to radicalization stages instead of a yes/no label.
+- Examples are **descriptions of behavior**, not quoted or invented posts, so the policy is publishable and does not double as a list of hateful sentences.
+- Decision rules settle the cases M2 got wrong: choose the highest applicable level; quoting counts as AT0 only when the content rejects or neutrally reports it; ambiguous or very short content is AT0.
+
+**Mapping to TIDEs.** TIDEs is binary, so P(level ≥ 1) is the binary score. The graded output is reported descriptively and can be checked against Counter's radicalization levels if access is granted.
+
+**Limitations.** The policy was written by the project, not by a trust and safety team or trans community members, and has not been tested on a golden set yet. Policy wording is a hyperparameter: changing it changes results, so it is versioned (`v1`).
+
+---
+
+## D-019: Scoring LLM classifiers by answer-token probabilities, with prefix caching
+
+**Context.** Generative models answer in text, but the evaluation protocol needs a continuous score (PR-AUC, thresholds, calibration). The CPU budget also rules out reprocessing a ~900-token policy for each of 3,509 items.
+
+**Choice.**
+- **Answer-token probabilities.** The prompt ends right before the answer ("Level: " for the policy model, "Safety:" for Qwen3Guard). One forward pass gives the probabilities of the allowed answer tokens: digits 0–3, or Safe / Controversial / Unsafe. The binary score is P(level ≥ 1); the graded score is the expected level. No text is generated, so scoring is deterministic and cheaper than generation. Token boundaries were checked against the real tokenizers: Qwen3 splits "Level: 2" into `Level`, `:`, ` `, `2`, so the prompt ends with the space and the candidates are bare digits.
+- **Prefix caching.** Everything before the content is identical for all items. Its key/value cache is computed once and copied for each item, so only the item's own tokens and a short suffix are processed. A unit test checks that cached and uncached scoring give the same probabilities.
+
+**Models.**
+- **Qwen3Guard-Gen-0.6B** (Apache-2.0): an off-the-shelf guard with a **fixed** built-in policy (categories such as Violent, Unethical Acts, Politically Sensitive Topics; no dedicated hate category, no custom policy). It shows what a generic guard catches without our definitions. Its instructions follow the content in its template, so only the 202 tokens before the content are cached.
+- **Qwen3-1.7B** (Apache-2.0, thinking disabled): a small instruction model reading our policy as the system message, i.e. "bring your own policy" on CPU. Qwen3.5-2B (2026) is newer but multimodal with hybrid linear attention; it will be benchmarked for CPU speed before being considered.
+- **gpt-oss-safeguard-20b** (Apache-2.0): the purpose-built policy reasoner, run in a Kaggle GPU notebook through Ollama (its MXFP4 build is ~14 GB and fits one T4). The notebook embeds the same policy (a test keeps them identical) and stores only item ids, levels and timings — no post text and no model reasoning. Its levels are discrete, so its ranking metrics include ties. These are GPU-notebook results, not reproduced by `make` on CPU.
+
+**Not used.** Free-text generation with parsing on CPU (slower, non-deterministic formatting failures) and NLI zero-shot classifiers (superseded, D-012).
+
+**References.**
+OpenAI. (2025, October 29). *gpt-oss-safeguard technical report*. https://openai.com/index/gpt-oss-safeguard-technical-report
+
+OpenAI. (n.d.). *gpt-oss-safeguard* [Code repository, including an example spam policy]. GitHub. Retrieved November 19, 2026, from https://github.com/openai/gpt-oss-safeguard
+
+Qwen Team. (2025). *Qwen3Guard technical report*. arXiv. https://arxiv.org/abs/2510.14276

@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 .DEFAULT_GOAL := help
-.PHONY: help setup lint format test check data prepare audit train-baseline evaluate embed-baseline train-encoder evaluate-encoder clean
+.PHONY: help setup lint format test check data prepare audit train-baseline evaluate embed-baseline train-encoder evaluate-encoder score-llm evaluate-llm safeguard-notebook clean
 
 UV ?= uv
 
@@ -49,6 +49,16 @@ train-encoder: prepare ## M3: fine-tune mmBERT-small on all split schemes (~1 h 
 
 evaluate-encoder: ## M3: evaluate encoders vs M2 baselines -> reports/m3/REPORT.md (needs train-baseline)
 	$(UV) run python scripts/evaluate.py --config configs/m3.yaml
+
+score-llm: prepare ## M4: score all items with policy-based LLMs on CPU (resumable, several hours)
+	@mkdir -p logs
+	$(UV) run python scripts/score_llm.py 2>&1 | tee logs/score_llm.log
+
+evaluate-llm: ## M4: evaluate LLM classifiers vs trained models -> reports/m4/REPORT.md (needs M2, M3)
+	$(UV) run python scripts/evaluate.py --config configs/m4.yaml
+
+safeguard-notebook: ## M4: rebuild the Kaggle notebook for gpt-oss-safeguard from the policy
+	$(UV) run python scripts/build_safeguard_notebook.py
 
 clean: ## Remove caches (keeps data/ and models/)
 	rm -rf .pytest_cache .ruff_cache
