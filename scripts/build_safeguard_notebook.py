@@ -61,27 +61,27 @@ OUT_DIR = "/kaggle/working"
 """),
         code("""
 # Install and start Ollama (serves gpt-oss-safeguard in its MXFP4 build, ~14 GB, fits one T4)
+# Each step prints a timestamped marker; the installer and the model download show live progress.
 import os, shutil, subprocess, time, urllib.request
 
-def run(cmd):
-    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
-    print((result.stdout + result.stderr)[-3000:])
-    return result.returncode
+def step(msg):
+    print(time.strftime("%H:%M:%S"), "-", msg, flush=True)
 
-# 1. Internet must be on (notebook settings; requires a phone-verified Kaggle account).
-assert run("curl -sSfI https://ollama.com > /dev/null") == 0, (
+step("1/5 checking internet access")
+assert subprocess.run("curl -sSfI https://ollama.com > /dev/null", shell=True).returncode == 0, (
     "No internet access: switch on 'Internet' in the notebook settings, then run again."
 )
-# 2. The installer needs zstd to unpack Ollama.
+step("2/5 installing zstd (needed by the Ollama installer)")
 if not shutil.which("zstd"):
-    run("apt-get update -qq && apt-get install -y -qq zstd")
-# 3. Install Ollama and locate the binary explicitly.
-run("curl -fsSL https://ollama.com/install.sh | sh")
+    subprocess.run("apt-get update -qq > /dev/null 2>&1; apt-get install -y -qq zstd > /dev/null 2>&1", shell=True)
+print("zstd:", shutil.which("zstd"))
+step("3/5 installing Ollama (downloads ~1-2 GB)")
+!curl -fsSL https://ollama.com/install.sh | sh
 OLLAMA = shutil.which("ollama") or next(
     (p for p in ("/usr/local/bin/ollama", "/usr/bin/ollama") if os.path.exists(p)), None
 )
 assert OLLAMA, "Ollama installation failed; see the installer output above."
-# 4. Start the server and wait until it answers.
+step("4/5 starting the Ollama server")
 log_file = open("/kaggle/working/ollama.log", "w")  # noqa: SIM115 - must stay open while the server runs
 server = subprocess.Popen([OLLAMA, "serve"], stdout=log_file, stderr=subprocess.STDOUT)
 for _ in range(60):
@@ -92,9 +92,10 @@ for _ in range(60):
         time.sleep(2)
 else:
     raise RuntimeError("Ollama server did not start; see /kaggle/working/ollama.log")
-# 5. Download the model (~14 GB, takes a few minutes).
-assert run(f"{OLLAMA} pull {MODEL}") == 0, "Model download failed; see output above."
-print("Ollama ready:", subprocess.run([OLLAMA, "--version"], capture_output=True, text=True).stdout.strip())
+step(f"5/5 downloading {MODEL} (~14 GB, progress below)")
+!{OLLAMA} pull {MODEL}
+assert MODEL in subprocess.run([OLLAMA, "list"], capture_output=True, text=True).stdout, "Model download failed."
+step("Ollama ready: " + subprocess.run([OLLAMA, "--version"], capture_output=True, text=True).stdout.strip())
 """),
         code(f"""
 # Download TIDEs at the pinned revision and verify its checksum
