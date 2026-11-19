@@ -177,6 +177,242 @@
         "train_seconds": 502.5,
         "total_seconds": 521.0,
         "truncated_share": 0.0265
+      },
+      "lopo_reddit": {
+        "seed": 43,
+        "best_epoch": 1,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.69978,
+            "val_pr_auc": 0.90698,
+            "elapsed_s": 125.3
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.41693,
+            "val_pr_auc": 0.90584,
+            "elapsed_s": 251.1
+          }
+        ],
+        "train_seconds": 251.7,
+        "total_seconds": 278.3,
+        "truncated_share": 0.0265
+      },
+      "lopo_truth_social": {
+        "seed": 43,
+        "best_epoch": 1,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.70706,
+            "val_pr_auc": 0.62313,
+            "elapsed_s": 142.9
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.44344,
+            "val_pr_auc": 0.61767,
+            "elapsed_s": 304.9
+          }
+        ],
+        "train_seconds": 305.4,
+        "total_seconds": 327.9,
+        "truncated_share": 0.0265
+      },
+      "lopo_tumblr": {
+        "seed": 43,
+        "best_epoch": 4,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.50539,
+            "val_pr_auc": 0.95608,
+            "elapsed_s": 200.5
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.31325,
+            "val_pr_auc": 0.95882,
+            "elapsed_s": 344.5
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.12127,
+            "val_pr_auc": 0.96457,
+            "elapsed_s": 462.2
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.00855,
+            "val_pr_auc": 0.96976,
+            "elapsed_s": 578.9
+          }
+        ],
+        "train_seconds": 579.5,
+        "total_seconds": 604.1,
+        "truncated_share": 0.0265
+      },
+      "lopo_youtube": {
+        "seed": 43,
+        "best_epoch": 4,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.60244,
+            "val_pr_auc": 0.86884,
+            "elapsed_s": 156.7
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.3484,
+            "val_pr_auc": 0.89721,
+            "elapsed_s": 309.6
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.16853,
+            "val_pr_auc": 0.91931,
+            "elapsed_s": 461.8
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.02655,
+            "val_pr_auc": 0.92872,
+            "elapsed_s": 612.8
+          }
+        ],
+        "train_seconds": 613.4,
+        "total_seconds": 627.2,
+        "truncated_share": 0.0265
+      }
+    },
+    "mmbert_ft_s44": {
+      "random": {
+        "seed": 44,
+        "best_epoch": 3,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.57794,
+            "val_pr_auc": 0.82599,
+            "elapsed_s": 146.3
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.35113,
+            "val_pr_auc": 0.87543,
+            "elapsed_s": 293.9
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.15788,
+            "val_pr_auc": 0.88563,
+            "elapsed_s": 439.2
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.02233,
+            "val_pr_auc": 0.86966,
+            "elapsed_s": 581.9
+          }
+        ],
+        "train_seconds": 582.5,
+        "total_seconds": 599.3,
+        "truncated_share": 0.0265
+      },
+      "lopo_reddit": {
+        "seed": 44,
+        "best_epoch": 2,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.62253,
+            "val_pr_auc": 0.8633,
+            "elapsed_s": 120.1
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.41754,
+            "val_pr_auc": 0.91551,
+            "elapsed_s": 241.5
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.21329,
+            "val_pr_auc": 0.90769,
+            "elapsed_s": 366.2
+          }
+        ],
+        "train_seconds": 366.7,
+        "total_seconds": 390.4,
+        "truncated_share": 0.0265
+      },
+      "lopo_truth_social": {
+        "seed": 44,
+        "best_epoch": 3,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.69396,
+            "val_pr_auc": 0.61461,
+            "elapsed_s": 138.3
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.46951,
+            "val_pr_auc": 0.62904,
+            "elapsed_s": 277.7
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.21062,
+            "val_pr_auc": 0.63477,
+            "elapsed_s": 410.6
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.03483,
+            "val_pr_auc": 0.62306,
+            "elapsed_s": 546.0
+          }
+        ],
+        "train_seconds": 546.6,
+        "total_seconds": 565.4,
+        "truncated_share": 0.0265
+      },
+      "lopo_tumblr": {
+        "seed": 44,
+        "best_epoch": 3,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.49274,
+            "val_pr_auc": 0.95586,
+            "elapsed_s": 120.3
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.38893,
+            "val_pr_auc": 0.95991,
+            "elapsed_s": 240.4
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.21532,
+            "val_pr_auc": 0.96471,
+            "elapsed_s": 369.2
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.04221,
+            "val_pr_auc": 0.96127,
+            "elapsed_s": 500.5
+          }
+        ],
+        "train_seconds": 501.0,
+        "total_seconds": 526.4,
+        "truncated_share": 0.0265
       }
     }
   },
