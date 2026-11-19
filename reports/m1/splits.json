@@ -1,0 +1,344 @@
+{
+  "seed": 42,
+  "n_folds": 20,
+  "test_size": 0.15,
+  "val_size": 0.15,
+  "lopo_val_size": 0.15,
+  "splits": {
+    "random": {
+      "totals": {
+        "test": {
+          "n": 525,
+          "positives": 226
+        },
+        "train": {
+          "n": 2458,
+          "positives": 1050
+        },
+        "val": {
+          "n": 526,
+          "positives": 223
+        }
+      },
+      "by_platform": [
+        {
+          "split": "test",
+          "platform": "Reddit",
+          "n": 139,
+          "positives": 9
+        },
+        {
+          "split": "test",
+          "platform": "Truth Social",
+          "n": 146,
+          "positives": 126
+        },
+        {
+          "split": "test",
+          "platform": "Tumblr",
+          "n": 131,
+          "positives": 70
+        },
+        {
+          "split": "test",
+          "platform": "Youtube",
+          "n": 109,
+          "positives": 21
+        },
+        {
+          "split": "train",
+          "platform": "Reddit",
+          "n": 652,
+          "positives": 41
+        },
+        {
+          "split": "train",
+          "platform": "Truth Social",
+          "n": 681,
+          "positives": 587
+        },
+        {
+          "split": "train",
+          "platform": "Tumblr",
+          "n": 613,
+          "positives": 326
+        },
+        {
+          "split": "train",
+          "platform": "Youtube",
+          "n": 512,
+          "positives": 96
+        },
+        {
+          "split": "val",
+          "platform": "Reddit",
+          "n": 141,
+          "positives": 9
+        },
+        {
+          "split": "val",
+          "platform": "Truth Social",
+          "n": 147,
+          "positives": 126
+        },
+        {
+          "split": "val",
+          "platform": "Tumblr",
+          "n": 132,
+          "positives": 70
+        },
+        {
+          "split": "val",
+          "platform": "Youtube",
+          "n": 106,
+          "positives": 18
+        }
+      ],
+      "groups_crossing_splits": 0
+    },
+    "lopo_reddit": {
+      "totals": {
+        "test": {
+          "n": 932,
+          "positives": 59
+        },
+        "train": {
+          "n": 2209,
+          "positives": 1234
+        },
+        "val": {
+          "n": 368,
+          "positives": 206
+        }
+      },
+      "by_platform": [
+        {
+          "split": "test",
+          "platform": "Reddit",
+          "n": 932,
+          "positives": 59
+        },
+        {
+          "split": "train",
+          "platform": "Truth Social",
+          "n": 836,
+          "positives": 720
+        },
+        {
+          "split": "train",
+          "platform": "Tumblr",
+          "n": 751,
+          "positives": 399
+        },
+        {
+          "split": "train",
+          "platform": "Youtube",
+          "n": 622,
+          "positives": 115
+        },
+        {
+          "split": "val",
+          "platform": "Truth Social",
+          "n": 138,
+          "positives": 119
+        },
+        {
+          "split": "val",
+          "platform": "Tumblr",
+          "n": 125,
+          "positives": 67
+        },
+        {
+          "split": "val",
+          "platform": "Youtube",
+          "n": 105,
+          "positives": 20
+        }
+      ],
+      "groups_crossing_splits": 0
+    },
+    "lopo_truth_social": {
+      "totals": {
+        "test": {
+          "n": 974,
+          "positives": 839
+        },
+        "train": {
+          "n": 2172,
+          "positives": 565
+        },
+        "val": {
+          "n": 363,
+          "positives": 95
+        }
+      },
+      "by_platform": [
+        {
+          "split": "test",
+          "platform": "Truth Social",
+          "n": 974,
+          "positives": 839
+        },
+        {
+          "split": "train",
+          "platform": "Reddit",
+          "n": 798,
+          "positives": 50
+        },
+        {
+          "split": "train",
+          "platform": "Tumblr",
+          "n": 750,
+          "positives": 399
+        },
+        {
+          "split": "train",
+          "platform": "Youtube",
+          "n": 624,
+          "positives": 116
+        },
+        {
+          "split": "val",
+          "platform": "Reddit",
+          "n": 134,
+          "positives": 9
+        },
+        {
+          "split": "val",
+          "platform": "Tumblr",
+          "n": 126,
+          "positives": 67
+        },
+        {
+          "split": "val",
+          "platform": "Youtube",
+          "n": 103,
+          "positives": 19
+        }
+      ],
+      "groups_crossing_splits": 0
+    },
+    "lopo_tumblr": {
+      "totals": {
+        "test": {
+          "n": 876,
+          "positives": 466
+        },
+        "train": {
+          "n": 2257,
+          "positives": 885
+        },
+        "val": {
+          "n": 376,
+          "positives": 148
+        }
+      },
+      "by_platform": [
+        {
+          "split": "test",
+          "platform": "Tumblr",
+          "n": 876,
+          "positives": 466
+        },
+        {
+          "split": "train",
+          "platform": "Reddit",
+          "n": 799,
+          "positives": 50
+        },
+        {
+          "split": "train",
+          "platform": "Truth Social",
+          "n": 835,
+          "positives": 719
+        },
+        {
+          "split": "train",
+          "platform": "Youtube",
+          "n": 623,
+          "positives": 116
+        },
+        {
+          "split": "val",
+          "platform": "Reddit",
+          "n": 133,
+          "positives": 9
+        },
+        {
+          "split": "val",
+          "platform": "Truth Social",
+          "n": 139,
+          "positives": 120
+        },
+        {
+          "split": "val",
+          "platform": "Youtube",
+          "n": 104,
+          "positives": 19
+        }
+      ],
+      "groups_crossing_splits": 0
+    },
+    "lopo_youtube": {
+      "totals": {
+        "test": {
+          "n": 727,
+          "positives": 135
+        },
+        "train": {
+          "n": 2384,
+          "positives": 1168
+        },
+        "val": {
+          "n": 398,
+          "positives": 196
+        }
+      },
+      "by_platform": [
+        {
+          "split": "test",
+          "platform": "Youtube",
+          "n": 727,
+          "positives": 135
+        },
+        {
+          "split": "train",
+          "platform": "Reddit",
+          "n": 798,
+          "positives": 50
+        },
+        {
+          "split": "train",
+          "platform": "Truth Social",
+          "n": 835,
+          "positives": 719
+        },
+        {
+          "split": "train",
+          "platform": "Tumblr",
+          "n": 751,
+          "positives": 399
+        },
+        {
+          "split": "val",
+          "platform": "Reddit",
+          "n": 134,
+          "positives": 9
+        },
+        {
+          "split": "val",
+          "platform": "Truth Social",
+          "n": 139,
+          "positives": 120
+        },
+        {
+          "split": "val",
+          "platform": "Tumblr",
+          "n": 125,
+          "positives": 67
+        }
+      ],
+      "groups_crossing_splits": 0
+    }
+  }
+}

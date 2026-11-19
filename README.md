@@ -4,7 +4,7 @@
 
 Graded detection of anti-trans hate and online radicalization, from data audit to a production-style model lifecycle.
 
-> **Status:** work in progress. Milestone M0 (scaffold) is in place. No models have been trained yet, so there are no results to report.
+> **Status:** work in progress. M0 (scaffold) and M1 (data and leakage audit) are done. No models have been trained yet.
 
 > **Content warning:** the datasets used here contain hateful, transphobic and extremist language. This repository never redistributes them and does not quote them.
 
@@ -30,7 +30,7 @@ Provenance, terms of use, checksums and known issues are in [`docs/DATA.md`](doc
 | Milestone | Content | Status |
 |---|---|---|
 | M0 | Scaffold: packaging, lint, tests, CI | done |
-| M1 | Data download, EDA, duplicates, leakage audit, grouped and leave-one-platform-out splits | planned |
+| M1 | Data download, EDA, duplicates, leakage audit, grouped and leave-one-platform-out splits | done |
 | M2 | Baselines: lexicon, TF-IDF + Logistic Regression | planned |
 | M3 | Fine-tuned small transformer on CPU (PyTorch / Hugging Face) | planned |
 | M4 | Zero-shot NLI classifier and zero-shot grading: quality, latency, cost | planned |
@@ -41,7 +41,9 @@ Provenance, terms of use, checksums and known issues are in [`docs/DATA.md`](doc
 The evaluation protocol (PR-AUC, recall at a fixed false-positive rate, ordinal metrics for graded labels, bootstrap confidence intervals, calibration, error analysis) is described in [`docs/PROJECT_BRIEF.md`](docs/PROJECT_BRIEF.md).
 
 ## Results
-None yet. Every number added here will come from a committed run that can be reproduced with a single `make` target.
+No model results yet. Every number added here will come from a committed run that can be reproduced with a single `make` target.
+
+**Data audit (M1, `make audit`).** In TIDEs the label depends strongly on the platform: 86.1% of Truth Social items are labeled transphobic versus 6.3% of Reddit items. A logistic regression on the platform alone, without reading any text, reaches ROC-AUC 0.854. Text models therefore use text only and are also evaluated leave-one-platform-out. Details: [`reports/m1/REPORT.md`](reports/m1/REPORT.md).
 
 ## How to run
 Requires [uv](https://docs.astral.sh/uv/) and GNU Make. uv installs Python 3.12 if needed.
@@ -49,6 +51,7 @@ Requires [uv](https://docs.astral.sh/uv/) and GNU Make. uv installs Python 3.12 
 ```bash
 make setup   # create .venv from uv.lock
 make check   # lint + tests (same as CI)
+make audit   # download TIDEs, deduplicate, split, audit -> reports/m1/
 make help    # list all targets
 ```
 

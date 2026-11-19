@@ -1,0 +1,32 @@
+# Data preparation settings for milestone M1.
+seed: 42
+
+datasets:
+  tides:
+    # Pinned Hugging Face revision; see docs/DATA.md for provenance and terms of use.
+    url: https://huggingface.co/datasets/falseiftrue/tides/resolve/{revision}/tides.csv
+    revision: 9d0a12c277473ffd6648b38533cc97130ae899f7
+    filename: tides.csv
+    sha256: 4be9693e96633775e32f82cf361642a484d3c0e2ce1409b497117b23e78ab870
+
+dedup:
+  # Cosine similarity on character n-gram TF-IDF above which two texts count as near-duplicates.
+  # 0.8 chosen after manual inspection: pairs between 0.8 and 0.9 are the same headline reposted (D-005).
+  near_duplicate_threshold: 0.8
+  ngram_range: [3, 5]
+  # Thresholds reported in the sensitivity table of the audit.
+  sensitivity_thresholds: [0.7, 0.8, 0.9, 0.95]
+
+splits:
+  # In-distribution split: StratifiedGroupKFold folds assigned to test / val / train.
+  n_folds: 20
+  test_size: 0.15
+  val_size: 0.15
+  # Leave-one-platform-out: share of the remaining platforms used for validation.
+  lopo_val_size: 0.15
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  splits: data/splits
+  reports: reports/m1

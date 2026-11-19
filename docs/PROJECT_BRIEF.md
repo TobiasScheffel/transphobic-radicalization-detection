@@ -36,7 +36,7 @@ Each milestone gets its own branch and pull request, and is done only when the c
 **M0 – Scaffold** *(done)*
 - Repo structure, `pyproject.toml`, ruff, pytest, Makefile, CI, license, docs skeleton.
 
-**M1 – Data and leakage audit**
+**M1 – Data and leakage audit** *(done)*
 - Download script with checksums and pinned revisions; data card.
 - EDA report: class balance per platform and post type, text length, missing values.
 - Exact and near-duplicate detection.

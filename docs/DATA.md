@@ -22,11 +22,14 @@ Only datasets published in 2025 or later are used (see decision D-004 in `docs/d
 | Post types | Post 2,170, Video Comment 727, Comment 612 | measured |
 | Terms of use | "Feel free to use it for your own academic or non-academic projects." No formal license is stated, and redistribution is not addressed, so we do not redistribute. | Lameiro (n.d.) |
 
-**Known issues (measured, to be audited in M1).**
-- **Label strongly depends on platform.** Share labeled transphobic: Truth Social 86% (839 / 974), Tumblr 53% (466 / 876), YouTube 19% (135 / 727), Reddit 6% (59 / 932). A model can score well by recognizing the platform's style instead of transphobia. This is why we use leave-one-platform-out evaluation and keep metadata out of the features.
-- **Community field reveals the label.** `from` holds the community or channel (e.g. subreddits and Tumblr tags). Some names are directly tied to one side of the debate, so `from` must not be used as a feature. It has 5 missing values.
+**Known issues (measured in M1; full numbers in [`reports/m1/REPORT.md`](../reports/m1/REPORT.md), reproduced by `make audit`).**
+- **Label strongly depends on platform.** Share labeled transphobic: Truth Social 86.1% (839 / 974), Tumblr 53.2% (466 / 876), YouTube 18.6% (135 / 727), Reddit 6.3% (59 / 932). Without reading any text, a logistic regression on the platform alone reaches ROC-AUC 0.854 and PR-AUC 0.779 (grouped 5-fold CV; positive rate 0.427). Any text model must be compared against this, and in-distribution scores partly reflect platform recognition. This is why we use leave-one-platform-out evaluation and keep metadata out of the features.
+- **Post type is mostly a platform proxy.** All 727 *Video Comment* items come from YouTube. Post type alone reaches ROC-AUC 0.723.
+- **Community field reveals the label.** `from` holds the community or channel (e.g. subreddits and Tumblr tags); some names are tied to one side of the debate. Alone it reaches ROC-AUC 0.872 (Cramér's V 0.677), so it is never used as a feature. It has 5 missing values.
+- **Text length carries little signal.** Length alone reaches ROC-AUC 0.543; medians are 31 words (transphobic) and 28 words (not transphobic).
+- **Duplicates.** After normalization there are 21 exact duplicate pairs; with near-duplicates (character n-gram cosine ≥ 0.8) there are 59 clusters covering 161 items, mostly the same news headline reposted on Truth Social. No cluster spans two platforms.
+- **Label noise is visible.** 8 of the 59 duplicate clusters contain items with different labels, i.e. (near-)identical texts were labeled differently.
 - **Small dataset.** 3,509 items means wide confidence intervals, especially per platform.
-- No exact duplicate texts in `body`; near-duplicates still need to be checked.
 
 ---
 

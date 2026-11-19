@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup lint format test check data clean
+.PHONY: help setup lint format test check data prepare audit clean
 
 UV ?= uv
 
@@ -22,8 +22,14 @@ test: ## Run the test suite
 
 check: lint test ## Run everything CI runs
 
-data: ## Download and verify datasets (added in M1)
-	@echo "Not implemented yet: the download script arrives in milestone M1." && exit 1
+data: ## Download TIDEs and verify its checksum
+	$(UV) run python scripts/download_data.py
+
+prepare: data ## Deduplicate and build grouped / leave-one-platform-out splits
+	$(UV) run python scripts/prepare_data.py
+
+audit: prepare ## EDA + leakage audit -> reports/m1/REPORT.md
+	$(UV) run python scripts/audit_data.py
 
 clean: ## Remove caches (keeps data/ and models/)
 	rm -rf .pytest_cache .ruff_cache

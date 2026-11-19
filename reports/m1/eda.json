@@ -1,0 +1,156 @@
+{
+  "n_items": 3509,
+  "label_counts": {
+    "Not transphobic": 2010,
+    "Transphobic": 1499
+  },
+  "missing": {
+    "empty_text": 0,
+    "community_missing": 5
+  },
+  "by_platform": [
+    {
+      "platform": "Truth Social",
+      "n": 974,
+      "positives": 839,
+      "positive_rate": 0.8613963039
+    },
+    {
+      "platform": "Reddit",
+      "n": 932,
+      "positives": 59,
+      "positive_rate": 0.063304721
+    },
+    {
+      "platform": "Tumblr",
+      "n": 876,
+      "positives": 466,
+      "positive_rate": 0.5319634703
+    },
+    {
+      "platform": "Youtube",
+      "n": 727,
+      "positives": 135,
+      "positive_rate": 0.1856946355
+    }
+  ],
+  "by_post_type": [
+    {
+      "post_type": "Post",
+      "n": 2170,
+      "positives": 1313,
+      "positive_rate": 0.6050691244
+    },
+    {
+      "post_type": "Video Comment",
+      "n": 727,
+      "positives": 135,
+      "positive_rate": 0.1856946355
+    },
+    {
+      "post_type": "Comment",
+      "n": 612,
+      "positives": 51,
+      "positive_rate": 0.0833333333
+    }
+  ],
+  "n_communities": 71,
+  "communities_with_at_least_30_items": [
+    {
+      "community": "transgender",
+      "n": 988,
+      "positives": 840,
+      "positive_rate": 0.8502024291
+    },
+    {
+      "community": "lgb",
+      "n": 522,
+      "positives": 287,
+      "positive_rate": 0.5498084291
+    },
+    {
+      "community": "Actuallylesbian",
+      "n": 274,
+      "positives": 1,
+      "positive_rate": 0.003649635
+    },
+    {
+      "community": "Transgender_Surgeries",
+      "n": 263,
+      "positives": 1,
+      "positive_rate": 0.0038022814
+    },
+    {
+      "community": "gender critical",
+      "n": 169,
+      "positives": 77,
+      "positive_rate": 0.4556213018
+    },
+    {
+      "community": "ask_transgender",
+      "n": 98,
+      "positives": 0,
+      "positive_rate": 0.0
+    },
+    {
+      "community": "radicalfeministsdointeract",
+      "n": 83,
+      "positives": 39,
+      "positive_rate": 0.4698795181
+    },
+    {
+      "community": "terfblr",
+      "n": 69,
+      "positives": 41,
+      "positive_rate": 0.5942028986
+    }
+  ],
+  "words": {
+    "overall": {
+      "p10": 7.0,
+      "median": 29.0,
+      "p90": 119.0,
+      "max": 1186
+    },
+    "by_label": {
+      "Not transphobic": {
+        "p10": 7.0,
+        "median": 28.0,
+        "p90": 110.10000000000014,
+        "max": 653
+      },
+      "Transphobic": {
+        "p10": 9.0,
+        "median": 31.0,
+        "p90": 136.0,
+        "max": 1186
+      }
+    },
+    "by_platform": {
+      "Reddit": {
+        "p10": 14.0,
+        "median": 46.0,
+        "p90": 119.89999999999998,
+        "max": 170
+      },
+      "Truth Social": {
+        "p10": 8.0,
+        "median": 24.0,
+        "p90": 76.10000000000014,
+        "max": 194
+      },
+      "Tumblr": {
+        "p10": 8.0,
+        "median": 41.5,
+        "p90": 189.5,
+        "max": 1186
+      },
+      "Youtube": {
+        "p10": 4.0,
+        "median": 14.0,
+        "p90": 67.39999999999998,
+        "max": 653
+      }
+    }
+  }
+}
