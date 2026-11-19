@@ -78,14 +78,14 @@ HurtLex is from 2018. The "2025 or later" rule applies to labeled datasets, not 
 
 | Dataset | Content | Year | Access | License / terms | Status |
 |---|---|---|---|---|---|
-| MARSHAL | Short videos labeled anti-LGBTQ+ or not, with transcripts/captions, frames and audio | 2026 | Kaggle page named in the paper's data availability section | Not verified (Kaggle is unreachable from the cloud environment) | **Owner to check** with a Kaggle account: license, and whether the files contain media or only links |
+| MARSHAL | 1,054 short videos labeled *Anti-LGBT+* (482) or *Non-anti-LGBT+* (572) | 2026 | Kaggle `salik03/marshal-anti-lgbt-content-detection-dataset`; one CSV (SHA-256 `e01e469b…18ff96`, checked by the owner's upload) | **MIT** (Kaggle license field, checked by the owner) | **Links only**: platform link and media URL per video (Reddit 788, YouTube 221, 9gag 28, other 17), a short caption (median 26 characters), flags for transcript/audio/music; transcripts and media are not included. Contains **usernames**, which we never use or commit. Not trans-specific (anti-LGBT+ in general) |
 | LT-EDI 2026 meme task | Memes labeled homophobic / transphobic / non-anti-LGBT in English, Hindi, Chinese (560 / 141 English train / test) | 2026 | Codabench competition 11335 | Not found | **Owner to check** on Codabench, or ask the organizers |
 | PrideMM | 5,063 LGBTQ+-related memes labeled for hate, target, stance and humor | 2024 | Google Drive link in the MemeCLIP repository | Repository is MIT-licensed; no separate license for the images | Older than 2025; usable only as an explicit exception |
 | HateClipSeg | 435 YouTube/BitChute videos, 11,714 segments, 5 offensive categories with target labels | 2025 | GitHub (annotations and video IDs only; videos must be fetched from the platforms) | CC BY-NC-ND 4.0 per the paper; no LICENSE file in the repository | General hate, not trans-specific; fetching videos raises platform-terms questions |
 | SynHate | 134K+ synthetic (deepfake) audio clips built from MuTox and ADIMA | 2025 | iab-rubric.org resources page (unreachable from the cloud environment) | Not found | Synthetic audio, not trans-specific |
 | MuTox | Audio utterances with toxicity labels, 21 languages | 2024 | Meta `seamless_communication` repository | Code and model MIT per the repository; the paper page lists CC BY-SA 4.0 | Older than 2025; general toxicity |
 
-None of them is both recent, trans-specific, clearly licensed and reachable from the project environment. M8 therefore stays optional until the owner has checked MARSHAL and the LT-EDI data.
+None of them is both recent, trans-specific, clearly licensed and reachable from the project environment. For M8, MARSHAL supports a cheap **caption-only transfer test** (do text models trained on TIDEs work on short video captions about LGBT+ topics?). Full multimodal use would require downloading videos from Reddit and YouTube, which raises platform-terms and link-rot issues, so it is not planned. Kaggle cannot be reached from the cloud environment, so the MARSHAL CSV has to be provided manually and is verified by its checksum.
 
 ---
 

@@ -201,3 +201,39 @@ Marone, M., et al. (2025). *mmBERT: A modern multilingual encoder with annealed 
 OpenAI. (2025, October 29). *gpt-oss-safeguard technical report*. https://openai.com/index/gpt-oss-safeguard-technical-report
 
 Qwen Team. (2025). *Qwen3Guard technical report*. arXiv. https://arxiv.org/abs/2510.14276
+
+---
+
+## D-013: Fine-tuning a modern encoder on CPU (mmBERT-small)
+
+**Context.** M3 tests whether a transformer that reads words in context beats bag-of-n-grams, especially on unseen platforms. The cloud environment has 4 CPU cores and no GPU, and each run should take about 30 minutes or less.
+
+**Options.** (1) Classic BERT-base / RoBERTa-base (2018–2019, 110–125M parameters); (2) DeBERTa-v3-base (strong but slow on CPU); (3) a 2025 encoder with the ModernBERT architecture: mmBERT-small (Marone et al., 2025; 140M parameters, of which 98M are the token-embedding matrix of its 256K-token multilingual vocabulary and 42M are the transformer layers; MIT license).
+
+**Choice.** mmBERT-small, revision pinned in `configs/m3.yaml`.
+
+**Training loop** (`src/hate_detection/encoder.py`, written out explicitly instead of using a trainer class):
+- **Input.** Texts tokenized once, truncated at 256 tokens (covers 97.4% of TIDEs texts in full). Training batches of 16 group texts of similar length (shuffled length buckets), so little compute is spent on padding.
+- **Loss weighting.** Cross-entropy with class weights n / (2 · n_class): errors on the rarer class cost more, which counters imbalance without resampling or changing the data.
+- **Optimizer.** AdamW, learning rate 5e-5, weight decay 0.01, linear warm-up over the first 10% of steps and linear decay to zero, gradient clipping at norm 1.0. Warm-up avoids large, destabilizing updates while the new classification head is still random; clipping guards against occasional exploding gradients.
+- **Frozen token embeddings.** The 98M-parameter embedding matrix is not updated. With ~2,500 English training texts, updating rows for a 256K multilingual vocabulary adds optimizer memory and time and risks over-fitting rare tokens, while the 42M transformer parameters and the head still adapt.
+- **Early stopping.** After each epoch (at most 4) the model scores the validation set; the epoch with the best validation PR-AUC is kept, and training stops after one epoch without improvement. Validation data also chooses the threshold later, but never the test data.
+- **Score.** logit(transphobic) − logit(not transphobic), so the same evaluation code (Platt calibration, thresholds) applies as for M2.
+- **No hyperparameter search.** One standard configuration, to stay within the CPU budget; this is a limitation, and a GPU notebook could tune learning rate and epochs.
+
+---
+
+## D-014: Frozen-encoder baselines (embeddings + logistic regression)
+
+**Context.** To tell whether fine-tuning helps, it must be compared with simply reusing a pretrained model's representation.
+
+**Choice.** Two frozen encoders, each followed by a class-weighted logistic regression with C chosen on validation PR-AUC:
+- **mmBERT-small, mean-pooled** — the same backbone as the fine-tuned model, so the difference isolates the effect of fine-tuning.
+- **Qwen3-Embedding-0.6B, last-token pooled** (2025, Apache-2.0) — a dedicated embedding model, used with a one-sentence task instruction as its documentation recommends for classification. The instruction describes the task, not the labels.
+
+Embeddings are computed once for all texts and cached in `data/embeddings/` (git-ignored).
+
+**References (D-013, D-014).**
+Marone, M., et al. (2025). *mmBERT: A modern multilingual encoder with annealed language learning*. arXiv. https://arxiv.org/abs/2509.06888
+
+Qwen Team. (2025). *Qwen3-Embedding-0.6B* [Model card]. Hugging Face. https://huggingface.co/Qwen/Qwen3-Embedding-0.6B — recommends a one-sentence, task-specific instruction in the format `Instruct: {task}\nQuery:{text}` and reports typical gains of 1–5% from instructions.
