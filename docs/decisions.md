@@ -63,7 +63,7 @@ Each entry records the context, the options considered, the choice and the ratio
 - **Graded rather than binary.** Moderation decisions depend on severity. Counter's ordinal radicalization level and call-for-action flag map closely onto the three VEEM states and the thesis's call-for-violent-action dictionary.
 - **A real distribution shift.** TIDEs covers four platforms with very different label rates. Leave-one-platform-out evaluation tests what happens when a model meets a platform it was not trained on, and gives the drift-monitoring milestone a real shift instead of a simulated one.
 - **Honest about labels.** TIDEs was labeled by members of the targeted community; Counter documents annotator disagreement. Both support the label-noise milestone.
-- **Project name.** The repository is renamed to `graded-hate-detection` and the package to `hate_detection` to match the new scope.
+- **Project name.** The repository is renamed to `anti-trans-hate-detection` and the package to `hate_detection` to match the new scope. The package name stays broader because the graded radicalization track (Counter) is not limited to anti-trans content.
 
 **Trade-offs.** TIDEs is small (3,509 items), so confidence intervals will be wide. The strongest graded data (Counter) may not become available; the brief keeps every milestone runnable without it.
 
