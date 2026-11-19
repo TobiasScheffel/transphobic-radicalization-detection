@@ -229,3 +229,5 @@ data/
 models/
 logs/
 *.log
+# Console transcripts of local background runs
+/logs_*.out

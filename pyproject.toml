@@ -12,6 +12,8 @@ dependencies = [
     "pandas==3.1.1",
     "pyyaml==6.0.3",
     "scikit-learn==1.9.1",
+    "torch==2.15.0",
+    "transformers==5.23.0",
 ]
 
 [dependency-groups]
@@ -19,6 +21,22 @@ dev = [
     "pytest==9.2.0",
     "ruff==0.17.5",
 ]
+
+[tool.uv]
+# Resolve only for the platforms the project runs on (CI / cloud VM and Apple Silicon laptops).
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+
+[[tool.uv.index]]
+# CPU-only PyTorch wheels (no CUDA libraries); used only for torch.
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
 
 [build-system]
 requires = ["hatchling"]
