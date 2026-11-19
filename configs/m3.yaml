@@ -1,0 +1,85 @@
+# Milestone M3: modern encoders. Used by scripts/train_encoder.py, scripts/embed_baselines.py
+# and scripts/evaluate.py --config configs/m3.yaml.
+seed: 42
+data_config: configs/data.yaml
+predictions_dir: data/predictions/m3
+reports_dir: reports/m3
+embeddings_dir: data/embeddings
+torch_threads: 4
+
+split_schemes: [random, lopo_reddit, lopo_truth_social, lopo_tumblr, lopo_youtube]
+
+encoder:                     # fine-tuned model (D-013)
+  name: mmbert_ft
+  model: jhu-clsp/mmBERT-small
+  revision: abc32620dd4f6ab06f5fbe905dc25f310618e09f   # MIT license
+  max_length: 256            # covers 97.4% of TIDEs texts without truncation
+  train:
+    learning_rate: 5.0e-5
+    weight_decay: 0.01
+    batch_size: 16
+    max_epochs: 4
+    patience: 1
+    warmup_ratio: 0.1
+    max_grad_norm: 1.0
+    freeze_embeddings: true
+
+embeddings:                  # frozen encoders + logistic regression (D-014)
+  C_grid: [0.01, 0.1, 1.0, 10.0]
+  encoders:
+    mmbert_frozen_lr:
+      model: jhu-clsp/mmBERT-small
+      revision: abc32620dd4f6ab06f5fbe905dc25f310618e09f
+      pooling: mean
+      max_length: 256
+    qwen3_emb_lr:
+      model: Qwen/Qwen3-Embedding-0.6B
+      revision: 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3   # Apache-2.0 license
+      pooling: last
+      max_length: 256
+      instruction: "Given a social media post, decide whether it expresses hostility towards transgender people"
+
+models:                      # evaluated together; M2 models reuse their saved predictions
+  metadata:
+    predictions_dir: data/predictions/m2
+  tfidf_lr:
+    predictions_dir: data/predictions/m2
+  mmbert_frozen_lr:
+    label: "mmBERT-small frozen + LogReg"
+  qwen3_emb_lr:
+    label: "Qwen3-Embedding-0.6B + LogReg"
+  mmbert_ft:
+    label: "mmBERT-small fine-tuned"
+
+evaluation:
+  fpr_targets: [0.01, 0.05]
+  operating_fpr: 0.05
+  precision_at_k: [50, 100]
+  n_boot: 1000
+  alpha: 0.05
+  calibration_bins: 10
+  comparisons:
+    - [mmbert_ft, tfidf_lr]
+    - [qwen3_emb_lr, tfidf_lr]
+    - [mmbert_ft, mmbert_frozen_lr]
+    - [mmbert_ft, qwen3_emb_lr]
+  trans_community_slice:
+    platform: Reddit
+    communities: [ask_transgender, Transgender_Surgeries, trans, TransSpace, TransSupport, transgender, genderfluid]
+  error_analysis:
+    scheme: random
+    model: mmbert_ft
+    top_n: 25
+
+report:
+  title: "# M3 modern encoders: results"
+  make_target: "make evaluate-encoder"
+  primary_model: mmbert_ft
+  pair: [tfidf_lr, mmbert_ft]
+  pair_title: "TF-IDF + LogReg vs mmBERT-small fine-tuned"
+  pair_suffix: "mmBERT ft"
+  per_platform_models: [metadata, tfidf_lr, mmbert_ft]
+  label_shift_models: [mmbert_ft]
+  slice_models: [tfidf_lr, mmbert_frozen_lr, qwen3_emb_lr, mmbert_ft]
+  lopo_figure_models: [tfidf_lr, mmbert_frozen_lr, qwen3_emb_lr, mmbert_ft]
+  error_candidates_file: m3_error_candidates.csv

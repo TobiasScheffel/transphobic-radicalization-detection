@@ -1,5 +1,7 @@
+SHELL := /bin/bash
+.SHELLFLAGS := -o pipefail -c
 .DEFAULT_GOAL := help
-.PHONY: help setup lint format test check data prepare audit train-baseline evaluate clean
+.PHONY: help setup lint format test check data prepare audit train-baseline evaluate embed-baseline train-encoder evaluate-encoder clean
 
 UV ?= uv
 
@@ -36,6 +38,17 @@ train-baseline: prepare ## Train M2 baselines on all split schemes (~2 min)
 
 evaluate: ## Evaluate saved predictions -> reports/m2/REPORT.md (~3 min)
 	$(UV) run python scripts/evaluate.py
+
+embed-baseline: prepare ## M3: frozen-encoder embeddings + LogReg (~15 min on CPU)
+	@mkdir -p logs
+	$(UV) run python scripts/embed_baselines.py 2>&1 | tee logs/embed_baseline.log
+
+train-encoder: prepare ## M3: fine-tune mmBERT-small on all split schemes (~1 h on CPU)
+	@mkdir -p logs
+	$(UV) run python scripts/train_encoder.py 2>&1 | tee logs/train_encoder.log
+
+evaluate-encoder: ## M3: evaluate encoders vs M2 baselines -> reports/m3/REPORT.md (needs train-baseline)
+	$(UV) run python scripts/evaluate.py --config configs/m3.yaml
 
 clean: ## Remove caches (keeps data/ and models/)
 	rm -rf .pytest_cache .ruff_cache
