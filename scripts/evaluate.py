@@ -179,6 +179,29 @@ def slice_fpr(pred: pd.DataFrame, thr: float, slice_cfg: dict, alpha: float) -> 
     return out
 
 
+def error_overlap(
+    preds: dict, res: dict, scheme: str, reference: str, models: list[str], top_n: int
+) -> dict:
+    """Do other models fix the reference model's worst errors on the same test items?
+
+    Takes the reference model's top-n false positives (highest-scored negatives) and
+    top-n false negatives (lowest-scored positives) and reports, for each model, how
+    many of them it flags at its own operating threshold.
+    """
+    ref = preds[reference][preds[reference]["split"] == "test"]
+    fp_ids = ref[ref["label"] == 0].nlargest(top_n, "score")["id"]
+    fn_ids = ref[ref["label"] == 1].nsmallest(top_n, "score")["id"]
+    out = {"reference": reference, "top_n": top_n, "models": {}}
+    for m in models:
+        test = preds[m][preds[m]["split"] == "test"].set_index("id")
+        thr = res["schemes"][scheme][m]["operating_point"]["threshold"]
+        out["models"][m] = {
+            "reference_fps_still_flagged": int((test.loc[fp_ids, "score"] > thr).sum()),
+            "reference_fns_now_flagged": int((test.loc[fn_ids, "score"] > thr).sum()),
+        }
+    return out
+
+
 # ---------------------------------------------------------------- figures
 
 
@@ -448,6 +471,22 @@ def build_report(res: dict, cfg: dict, rc: dict, config_path: str) -> str:
                 f"| {scheme} | {LABELS[m]} | {cell(sl['trans_community_slice'])} | "
                 f"{cell(sl['same_platform_other_communities'])} | {cell(sl['all_test_negatives'])} |"
             )
+    if "error_overlap" in res:
+        eo = res["error_overlap"]
+        lines += [
+            "",
+            "## 6. Do the new models fix the baseline's worst errors?",
+            f"The {eo['top_n']} highest-scored non-transphobic and {eo['top_n']} lowest-scored transphobic test items of "
+            f"**{LABELS[eo['reference']]}** (random split; the items reviewed by hand in `reports/m2/ERROR_ANALYSIS.md`). "
+            "Each model is applied at its own operating threshold.",
+            "",
+            f"| Model | Reference false positives still flagged (of {eo['top_n']}) | Reference false negatives now caught (of {eo['top_n']}) |",
+            "|---|---|---|",
+        ]
+        for m, v in eo["models"].items():
+            lines.append(
+                f"| {LABELS[m]} | {v['reference_fps_still_flagged']} | {v['reference_fns_now_flagged']} |"
+            )
     lines += [
         "",
         "## References",
@@ -532,6 +571,13 @@ def main() -> None:
             "recall_worst_platform": min(rec, key=rec.get),
             "pr_auc_lift_mean": float(np.mean([v["pr_auc_lift"] for v in per.values()])),
         }
+
+    if "error_overlap" in ev:
+        eo = ev["error_overlap"]
+        preds = {m: load_predictions(cfg, data_cfg, eo["scheme"], m) for m in models}
+        res["error_overlap"] = error_overlap(
+            preds, res, eo["scheme"], eo["reference"], eo["models"], eo["top_n"]
+        )
 
     (out / "metrics.json").write_text(json.dumps(res, indent=2) + "\n")
     plot_lopo(

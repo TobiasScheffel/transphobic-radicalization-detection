@@ -28,8 +28,10 @@ from hate_detection.metrics import pr_auc
 
 
 def compute_embeddings(spec: dict, texts: list[str], cache) -> tuple[np.ndarray, float]:
-    if cache.exists():
-        return np.load(cache), 0.0
+    """Embed all texts, or load them from the cache; returns vectors and embedding time."""
+    timing = cache.with_suffix(".json")
+    if cache.exists() and timing.exists():
+        return np.load(cache), json.loads(timing.read_text())["embedding_seconds"]
     start = time.perf_counter()
     tokenizer = AutoTokenizer.from_pretrained(spec["model"], revision=spec["revision"])
     model = AutoModel.from_pretrained(spec["model"], revision=spec["revision"])
@@ -37,9 +39,11 @@ def compute_embeddings(spec: dict, texts: list[str], cache) -> tuple[np.ndarray,
         texts = [f"Instruct: {spec['instruction']}\nQuery:{t}" for t in texts]
     ids = tokenizer(texts, truncation=True, max_length=spec["max_length"])["input_ids"]
     vectors = embed(model, ids, tokenizer.pad_token_id, pooling=spec["pooling"])
+    seconds = round(time.perf_counter() - start, 1)
     cache.parent.mkdir(parents=True, exist_ok=True)
     np.save(cache, vectors)
-    return vectors, round(time.perf_counter() - start, 1)
+    timing.write_text(json.dumps({"embedding_seconds": seconds}) + "\n")
+    return vectors, seconds
 
 
 def main() -> None:

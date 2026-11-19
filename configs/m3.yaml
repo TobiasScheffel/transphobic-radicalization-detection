@@ -25,7 +25,7 @@ encoder:                     # fine-tuned model (D-013)
     freeze_embeddings: true
 
 embeddings:                  # frozen encoders + logistic regression (D-014)
-  C_grid: [0.01, 0.1, 1.0, 10.0]
+  C_grid: [0.01, 0.1, 1.0, 10.0, 100.0]
   encoders:
     mmbert_frozen_lr:
       model: jhu-clsp/mmBERT-small
@@ -69,6 +69,11 @@ evaluation:
   error_analysis:
     scheme: random
     model: mmbert_ft
+    top_n: 25
+  error_overlap:             # do new models fix the M2 baseline's worst errors?
+    scheme: random
+    reference: tfidf_lr
+    models: [tfidf_lr, mmbert_frozen_lr, qwen3_emb_lr, mmbert_ft]
     top_n: 25
 
 report:
