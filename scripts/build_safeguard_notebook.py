@@ -61,12 +61,40 @@ OUT_DIR = "/kaggle/working"
 """),
         code("""
 # Install and start Ollama (serves gpt-oss-safeguard in its MXFP4 build, ~14 GB, fits one T4)
-!curl -fsSL https://ollama.com/install.sh | sh
-import subprocess, time
+import os, shutil, subprocess, time, urllib.request
+
+def run(cmd):
+    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    print((result.stdout + result.stderr)[-3000:])
+    return result.returncode
+
+# 1. Internet must be on (notebook settings; requires a phone-verified Kaggle account).
+assert run("curl -sSfI https://ollama.com > /dev/null") == 0, (
+    "No internet access: switch on 'Internet' in the notebook settings, then run again."
+)
+# 2. The installer needs zstd to unpack Ollama.
+if not shutil.which("zstd"):
+    run("apt-get update -qq && apt-get install -y -qq zstd")
+# 3. Install Ollama and locate the binary explicitly.
+run("curl -fsSL https://ollama.com/install.sh | sh")
+OLLAMA = shutil.which("ollama") or next(
+    (p for p in ("/usr/local/bin/ollama", "/usr/bin/ollama") if os.path.exists(p)), None
+)
+assert OLLAMA, "Ollama installation failed; see the installer output above."
+# 4. Start the server and wait until it answers.
 log_file = open("/kaggle/working/ollama.log", "w")  # noqa: SIM115 - must stay open while the server runs
-server = subprocess.Popen(["ollama", "serve"], stdout=log_file, stderr=subprocess.STDOUT)
-time.sleep(10)
-!ollama pull {MODEL}
+server = subprocess.Popen([OLLAMA, "serve"], stdout=log_file, stderr=subprocess.STDOUT)
+for _ in range(60):
+    try:
+        urllib.request.urlopen("http://localhost:11434/api/version", timeout=2)
+        break
+    except OSError:
+        time.sleep(2)
+else:
+    raise RuntimeError("Ollama server did not start; see /kaggle/working/ollama.log")
+# 5. Download the model (~14 GB, takes a few minutes).
+assert run(f"{OLLAMA} pull {MODEL}") == 0, "Model download failed; see output above."
+print("Ollama ready:", subprocess.run([OLLAMA, "--version"], capture_output=True, text=True).stdout.strip())
 """),
         code(f"""
 # Download TIDEs at the pinned revision and verify its checksum
@@ -142,7 +170,7 @@ info = {
     "seconds_per_item_mean": float(done["seconds"].mean()),
     "seconds_per_item_p95": float(done["seconds"].quantile(0.95)),
     "level_counts": {str(k): int(v) for k, v in done["level"].value_counts(dropna=False).items()},
-    "ollama_version": subprocess.run(["ollama", "--version"], capture_output=True, text=True).stdout.strip(),
+    "ollama_version": subprocess.run([OLLAMA, "--version"], capture_output=True, text=True).stdout.strip(),
     "gpu": subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], capture_output=True, text=True).stdout.strip(),
     "policy_sha256": hashlib.sha256(POLICY.encode()).hexdigest(),
 }
