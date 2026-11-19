@@ -1,0 +1,47 @@
+{
+  "cramers_v": {
+    "platform": 0.6466574375077354,
+    "post_type": 0.46218645996974367,
+    "community": 0.6768814991023581
+  },
+  "metadata_only_cv": {
+    "platform": {
+      "roc_auc": 0.8542789720510191,
+      "pr_auc": 0.7788758199257054,
+      "positive_rate": 0.42718723282986604
+    },
+    "post_type": {
+      "roc_auc": 0.722525132841463,
+      "pr_auc": 0.5821080516426879,
+      "positive_rate": 0.42718723282986604
+    },
+    "community": {
+      "roc_auc": 0.8723178636503939,
+      "pr_auc": 0.7842618153909635,
+      "positive_rate": 0.42718723282986604
+    },
+    "platform + post_type": {
+      "roc_auc": 0.8562288623593174,
+      "pr_auc": 0.7796503620147875,
+      "positive_rate": 0.42718723282986604
+    },
+    "platform + post_type + community": {
+      "roc_auc": 0.8784463274023477,
+      "pr_auc": 0.7966650641272922,
+      "positive_rate": 0.42718723282986604
+    }
+  },
+  "text_length_only_cv": {
+    "roc_auc": 0.5434589892432435,
+    "pr_auc": 0.4709192140247624,
+    "positive_rate": 0.42718723282986604
+  },
+  "groups_crossing_splits": {
+    "random": 0,
+    "lopo_reddit": 0,
+    "lopo_truth_social": 0,
+    "lopo_tumblr": 0,
+    "lopo_youtube": 0
+  },
+  "cv": "5-fold StratifiedGroupKFold, groups = duplicate clusters, logistic regression"
+}

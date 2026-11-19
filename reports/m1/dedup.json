@@ -1,0 +1,43 @@
+{
+  "n_items": 3509,
+  "n_empty_after_normalization": 1,
+  "exact_duplicate_pairs": 21,
+  "near_duplicate_pairs": 163,
+  "n_clusters": 3407,
+  "n_multi_item_clusters": 59,
+  "n_items_in_multi_item_clusters": 161,
+  "largest_cluster_size": 9,
+  "threshold": 0.8,
+  "ngram_range": [
+    3,
+    5
+  ],
+  "multi_item_clusters_with_conflicting_labels": 8,
+  "multi_item_clusters_spanning_platforms": 0,
+  "sensitivity": [
+    {
+      "threshold": 0.7,
+      "near_duplicate_pairs": 261,
+      "n_multi_item_clusters": 67,
+      "n_items_in_multi_item_clusters": 213
+    },
+    {
+      "threshold": 0.8,
+      "near_duplicate_pairs": 163,
+      "n_multi_item_clusters": 59,
+      "n_items_in_multi_item_clusters": 161
+    },
+    {
+      "threshold": 0.9,
+      "near_duplicate_pairs": 98,
+      "n_multi_item_clusters": 44,
+      "n_items_in_multi_item_clusters": 110
+    },
+    {
+      "threshold": 0.95,
+      "near_duplicate_pairs": 71,
+      "n_multi_item_clusters": 35,
+      "n_items_in_multi_item_clusters": 84
+    }
+  ]
+}
