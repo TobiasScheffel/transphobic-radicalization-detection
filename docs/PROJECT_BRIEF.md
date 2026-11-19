@@ -48,27 +48,40 @@ Each milestone gets its own branch and pull request, and is done only when the c
 - TF-IDF (word and character n-grams) with Logistic Regression (class weights).
 - Full evaluation protocol, in-distribution and cross-platform.
 
-**M3 – Fine-tuned transformer (PyTorch / Hugging Face)**
-- A small encoder that fine-tunes on CPU within about 30 minutes (truncated sequences); an optional notebook for a larger model on a free GPU.
-- Same protocol as M2; explain the training loop, loss weighting and early stopping in `docs/decisions.md`.
+**M3 – Modern encoders (PyTorch / Hugging Face)**
+- Fine-tune a modern masked-language-model encoder on CPU within about 30 minutes (mmBERT-small, truncated sequences; Marone et al., 2025).
+- Cheaper reference: frozen sentence embeddings + logistic regression.
+- Same protocol as M2 (random + all four leave-one-platform-out rotations); explain the training loop, loss weighting and early stopping in `docs/decisions.md`.
+- Optional GPU notebook for a larger encoder.
 
-**M4 – Zero-shot comparison**
-- Zero-shot classification with an open NLI-based model (no paid API).
-- Zero-shot grading against VEEM-inspired level descriptions, evaluated on Counter's radicalization levels if available.
-- Compare quality, latency and cost against the trained models.
+**M4 – LLM safety classifiers with a written policy ("bring your own policy")**
+- Write an anti-trans hate policy with graded levels inspired by the VEEM states (hostility → dehumanization / identity denial → call for exclusion or violence), with definitions and examples paraphrased in our own words.
+- Classify against the policy with open-weight safety models: Qwen3Guard-Gen-0.6B on CPU (Qwen Team, 2025) and gpt-oss-safeguard-20b in a GPU notebook (OpenAI, 2025).
+- Compare quality, latency and cost per 1,000 items with the trained models; inspect the models' rationales on the M2 error categories.
 
-**M5 – Label noise and annotator disagreement**
-- Synthetic label-flip experiments (5%, 10%, 20%) on TIDEs and how each model degrades.
-- At least one mitigation (e.g. confident learning or loss reweighting).
+**M5 – Retrieval-augmented classification (RAG)**
+- Retrieve (a) relevant policy sections and a glossary of coded terms, and (b) the most similar labeled training examples as in-context demonstrations.
+- Measure whether retrieval fixes the implicit and coded cases from the M2 error analysis, and whether it generalizes to unseen platforms (retrieval index built from training platforms only).
+
+**M6 – Label noise and annotator disagreement**
+- Synthetic label-flip experiments (5%, 10%, 20%) and how each model degrades.
+- Confident learning to flag likely label errors; an LLM as a second annotator; a small audit sample labeled by the owner.
 - If Counter is available: relate model errors to annotator disagreement.
 
-**M6 – Production-style lifecycle**
+**M7 – Production-style lifecycle**
 - Batch inference CLI and versioned model artifacts with metadata (data hash, config, metrics).
+- **Cascade**: a cheap model handles confident cases and only uncertain items go to the encoder or LLM; report cost, latency and quality of the cascade.
 - Promotion rule: a new model is promoted only if it beats the current one on validation PR-AUC beyond its confidence interval.
-- Drift monitoring (PSI on scores and key text statistics) on a **real shift**: the held-out platform.
+- Drift monitoring (PSI on scores and key text statistics) on a real shift: the held-out platform.
 - Retraining script; Airflow DAG (`dags/`) for train → evaluate → promote and monitor → retrain, testable with `docker compose`; GitHub Actions scheduled drift check.
+- Robustness check against adversarial and "soft", policy-compliant hostility.
 
-**M7 – Documentation**
+**M8 – Multimodal extension (optional)**
+- Only with a dataset that is accessible, documented and licensed for this use (candidates and their status are in `docs/DATA.md`).
+- Images / memes: frozen image-text embeddings with a linear probe on CPU; multimodal safety models in a GPU notebook.
+- Speech: speech-to-text followed by the text models, compared with an audio model where data allows.
+
+**M9 – Documentation**
 - README with the problem, approach, results table (only from real runs), how to reproduce, and limitations.
 - Model card with intended use (decision support for human moderators, not automated enforcement), metrics per platform, failure modes, fairness considerations (e.g. false positives on trans users' own speech and reclaimed language), and privacy (no user-level features).
 
@@ -82,12 +95,19 @@ Makefile  pyproject.toml  README.md  CLAUDE.md
 - No state-of-the-art leaderboard chasing.
 - No paid APIs required.
 - No hosted always-on infrastructure. Everything runs locally, in CI, or in a cloud session.
+- GPU work happens only in optional notebooks on a free GPU service (Kaggle). Their results are reported separately and marked as not reproducible with `make` on CPU; every headline number must have a CPU-reproducible counterpart.
 - No collection of new data from platforms and no user-level profiling.
 
 ## References
 Baruch, B., Ling, T., Warnes, R., & Hofman, J. (2018). Evaluation in an emerging field: Developing a measurement framework for the field of counter-violent-extremism. *Evaluation, 24*(4), 475–495. https://doi.org/10.1177/1356389018803218
 
 Lameiro, F., Dunagan, L., Card, D., Gilbert, E., & Haimson, O. (2025). TIDEs: A transgender and nonbinary community-labeled dataset and model for transphobia identification in digital environments. In *Proceedings of the 2025 ACM Conference on Fairness, Accountability, and Transparency (FAccT '25)*. ACM. https://doi.org/10.1145/3715275.3732095
+
+Marone, M., et al. (2025). *mmBERT: A modern multilingual encoder with annealed language learning*. arXiv. https://arxiv.org/abs/2509.06888
+
+OpenAI. (2025, October 29). *gpt-oss-safeguard technical report*. https://openai.com/index/gpt-oss-safeguard-technical-report
+
+Qwen Team. (2025). *Qwen3Guard technical report*. arXiv. https://arxiv.org/abs/2510.14276
 
 Riabi, A., Mouilleron, V., Mahamdi, M., Antoun, W., & Seddah, D. (2025). Beyond dataset creation: Critical view of annotation variation and bias probing of a dataset for online radical content detection. In *Proceedings of the 31st International Conference on Computational Linguistics* (pp. 8640–8663). Association for Computational Linguistics. https://aclanthology.org/2025.coling-main.578/
 

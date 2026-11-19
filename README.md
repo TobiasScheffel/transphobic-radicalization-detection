@@ -32,11 +32,13 @@ Provenance, terms of use, checksums and known issues are in [`docs/DATA.md`](doc
 | M0 | Scaffold: packaging, lint, tests, CI | done |
 | M1 | Data download, EDA, duplicates, leakage audit, grouped and leave-one-platform-out splits | done |
 | M2 | Baselines: trivial, metadata reference, two lexicons, TF-IDF + LogReg (with and without platform reweighting) | done |
-| M3 | Fine-tuned small transformer on CPU (PyTorch / Hugging Face) | planned |
-| M4 | Zero-shot NLI classifier and zero-shot grading: quality, latency, cost | planned |
-| M5 | Label noise, annotator disagreement and mitigation | planned |
-| M6 | Batch inference, model registry, promotion rule, drift monitoring on a held-out platform, retraining, Airflow DAG | planned |
-| M7 | Final documentation and model card | planned |
+| M3 | Modern encoder (mmBERT-small) fine-tuned on CPU; embedding baseline | planned |
+| M4 | LLM safety classifiers with a written, graded policy (Qwen3Guard, gpt-oss-safeguard) | planned |
+| M5 | Retrieval-augmented classification: policy sections and similar labeled examples | planned |
+| M6 | Label noise, annotator disagreement, confident learning, owner audit | planned |
+| M7 | Production lifecycle: cascade, model registry, promotion rule, drift monitoring, retraining, Airflow DAG | planned |
+| M8 | Multimodal extension (images, speech), if a suitable dataset is accessible | optional |
+| M9 | Final documentation and model card | planned |
 
 The evaluation protocol (PR-AUC, recall at a fixed false-positive rate, ordinal metrics for graded labels, bootstrap confidence intervals, calibration, error analysis) is described in [`docs/PROJECT_BRIEF.md`](docs/PROJECT_BRIEF.md).
 
