@@ -68,3 +68,44 @@ Each entry records the context, the options considered, the choice and the ratio
 **Trade-offs.** TIDEs is small (3,509 items), so confidence intervals will be wide. The strongest graded data (Counter) may not become available; the brief keeps every milestone runnable without it.
 
 **Reference.** Baruch, B., Ling, T., Warnes, R., & Hofman, J. (2018). Evaluation in an emerging field: Developing a measurement framework for the field of counter-violent-extremism. *Evaluation, 24*(4), 475–495. https://doi.org/10.1177/1356389018803218
+
+---
+
+## D-005: Near-duplicate detection with character n-grams and a 0.8 threshold
+
+**Context.** If the same or almost the same text appears in training and test data, the test score measures memorization, not generalization. Social media data is full of reposts and lightly edited copies.
+
+**Options.**
+1. Exact matching only (misses edits such as an added "BREAKING" or a tracking link).
+2. MinHash / locality-sensitive hashing (scales to millions of items, but approximate and an extra dependency).
+3. Exact cosine similarity of character 3–5-gram TF-IDF vectors, then union-find clustering.
+
+**Choice.** Option 3 at a cosine threshold of 0.8. Texts are normalized first (lowercase, URLs and @mentions removed, punctuation collapsed).
+
+**Rationale.**
+- With 3,509 items, an exact pairwise comparison takes seconds, so an approximation is unnecessary. At millions of items, MinHash-LSH would be the right tool.
+- Character n-grams are robust to small edits, typos and tokenization differences, which word-level features miss.
+- **Union-find** turns pairs into clusters transitively: if A≈B and B≈C, all three share one group even when A and C are less similar.
+- **Threshold.** Manual inspection showed that pairs between 0.8 and 0.9 are the same headline with a prefix, suffix or tracking link added, so 0.9 would leave copies on both sides of a split. Over-grouping only costs a little split flexibility, while under-grouping leaks test data. The sensitivity table in `reports/m1/REPORT.md` shows how cluster counts change from 0.7 to 0.95.
+
+---
+
+## D-006: Split design and handling of leaking metadata
+
+**Context.** The M1 audit showed that platform alone predicts the label with ROC-AUC 0.854, community with 0.872 and post type with 0.723 (`reports/m1/leakage.json`).
+
+**Options.**
+1. Random split, metadata allowed as features (highest scores, but they would mostly measure platform recognition).
+2. Random split, text only.
+3. Text only, evaluated on both a grouped random split and leave-one-platform-out (LOPO) splits.
+
+**Choice.** Option 3.
+- **Grouped, stratified split (70/15/15).** `StratifiedGroupKFold` with 20 folds; groups are the duplicate clusters, strata are platform × label. Three folds become test and three validation.
+- **LOPO splits.** One platform is the test set; the other three are split 85/15 into train and validation. Groups that also occur on the held-out platform would be excluded from training ("purged"); in TIDEs no cluster spans platforms, so nothing is excluded.
+- **Features.** Models see only the text. Platform, post type and community are used for auditing and per-platform reporting, never as model inputs.
+- **Reference baseline.** From M2 on, a metadata-only model is reported next to every text model, so that the gain from reading the text is visible.
+
+**Rationale.**
+- Stratifying on platform × label keeps each platform's label mix similar across splits; grouping guarantees that no duplicate cluster crosses a split (checked in tests and reported as "groups crossing splits = 0").
+- LOPO answers the deployment question: what happens on a platform the model never saw? The label rate on the held-out platform differs sharply from training (e.g. 6.3% transphobic on Reddit vs 55.9% in its training set), so LOPO also tests robustness to **prior shift**, which matters for threshold choice and calibration.
+- Using metadata as features would let a model learn "Truth Social ⇒ transphobic". That would fail on any new platform and penalize all content from communities with a high base rate, which is a fairness problem as well as a robustness one.
