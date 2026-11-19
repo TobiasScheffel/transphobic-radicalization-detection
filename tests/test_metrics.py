@@ -1,0 +1,103 @@
+import numpy as np
+import pytest
+
+from hate_detection.metrics import (
+    bootstrap_ci,
+    brier,
+    confusion_at,
+    expected_calibration_error,
+    paired_bootstrap,
+    pr_auc,
+    precision_at_k,
+    recall_at_fpr,
+    reliability_bins,
+    roc_auc,
+    threshold_at_fpr,
+    wilson_interval,
+)
+
+Y = np.array([0, 0, 0, 0, 1, 0, 1, 1, 0, 1])
+S = np.array([0.1, 0.2, 0.3, 0.35, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9])
+
+
+def test_ranking_metrics_on_perfect_and_constant_scores():
+    perfect = Y.astype(float)
+    assert pr_auc(Y, perfect) == pytest.approx(1.0)
+    assert roc_auc(Y, perfect) == pytest.approx(1.0)
+    assert roc_auc(Y, np.zeros(len(Y))) == pytest.approx(0.5)
+    assert recall_at_fpr(Y, np.zeros(len(Y)), 0.05) == 0.0
+
+
+def test_recall_at_fpr_reads_roc_curve():
+    # 6 negatives: FPR 0 allows only the top positive (0.9) -> recall 1/4.
+    assert recall_at_fpr(Y, S, 0.0) == pytest.approx(0.25)
+    # One negative (0.8) allowed: positives 0.9, 0.7, 0.6 above 0.5 -> recall 3/4.
+    assert recall_at_fpr(Y, S, 1 / 6) == pytest.approx(0.75)
+
+
+def test_threshold_at_fpr_respects_target_on_fitting_data():
+    for target in (0.0, 0.1, 0.2, 0.5):
+        t = threshold_at_fpr(Y, S, target)
+        assert confusion_at(Y, S, t)["fpr"] <= target + 1e-12
+    assert threshold_at_fpr(Y, S, 1.0) == float("-inf")
+
+
+def test_threshold_at_fpr_with_ties_stays_conservative():
+    y = np.array([0, 0, 0, 0, 1])
+    s = np.array([1.0, 1.0, 1.0, 1.0, 1.0])
+    t = threshold_at_fpr(y, s, 0.3)
+    assert confusion_at(y, s, t)["fpr"] == 0.0
+
+
+def test_confusion_at_counts():
+    c = confusion_at(Y, S, 0.55)
+    assert (c["tp"], c["fp"], c["fn"], c["tn"]) == (3, 1, 1, 5)
+    assert c["recall"] == pytest.approx(0.75)
+    assert c["precision"] == pytest.approx(0.75)
+
+
+def test_precision_at_k_is_tie_aware():
+    assert precision_at_k(Y, S, 2) == pytest.approx(0.5)
+    constant = np.ones(len(Y))
+    assert precision_at_k(Y, constant, 3) == pytest.approx(Y.mean())
+    with pytest.raises(ValueError):
+        precision_at_k(Y, S, 0)
+
+
+def test_calibration_metrics():
+    p = np.array([0.0, 1.0, 0.0, 1.0])
+    y = np.array([0, 1, 0, 1])
+    assert brier(y, p) == 0.0
+    assert expected_calibration_error(y, p) == 0.0
+    bins = reliability_bins(np.array([0, 1, 1, 1]), np.full(4, 0.5), n_bins=10)
+    assert len(bins) == 1 and bins[0]["observed_rate"] == 0.75
+    assert expected_calibration_error(np.array([0, 1, 1, 1]), np.full(4, 0.5)) == pytest.approx(
+        0.25
+    )
+
+
+def test_bootstrap_ci_brackets_point_estimate():
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 2, 300)
+    s = y + rng.normal(0, 1, 300)
+    ci = bootstrap_ci(roc_auc, y, s, n_boot=200, seed=1)
+    assert ci["ci_low"] <= ci["value"] <= ci["ci_high"]
+    assert ci["n_boot"] == 200
+
+
+def test_paired_bootstrap_detects_better_model():
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 2, 400)
+    good = y + rng.normal(0, 0.5, 400)
+    bad = y + rng.normal(0, 3, 400)
+    res = paired_bootstrap(roc_auc, y, good, bad, n_boot=200)
+    assert res["difference"] > 0 and res["ci_low"] > 0
+    assert res["share_not_better"] == 0.0
+
+
+def test_wilson_interval():
+    low, high = wilson_interval(0, 50)
+    assert low == pytest.approx(0.0, abs=1e-12) and 0 < high < 0.1
+    low, high = wilson_interval(25, 50)
+    assert low < 0.5 < high
+    assert np.isnan(wilson_interval(0, 0)[0])
