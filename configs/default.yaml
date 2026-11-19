@@ -1,0 +1,9 @@
+# Shared settings. Milestone-specific configs extend these values.
+seed: 42
+
+paths:
+  raw_data: data/raw
+  processed_data: data/processed
+  splits: data/splits
+  reports: reports
+  models: models

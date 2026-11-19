@@ -1,0 +1,44 @@
+# CLAUDE.md
+
+## Project
+`listing-fraud-detection` is an end-to-end, reproducible detection system for fraudulent listings. It covers data preparation, feature engineering, baselines, a fine-tuned transformer, a zero-shot comparison, evaluation that is honest about class imbalance and label noise, and a small production-style lifecycle (inference, monitoring, retraining, orchestration).
+
+The full specification is in `docs/PROJECT_BRIEF.md`. Read it before starting or planning any milestone.
+
+## Communication
+- Use English everywhere: chat, code, comments, commit messages, PRs and docs.
+- Keep chat replies short and scannable, because the owner usually reviews from a phone. Put the details in the PR description and the docs.
+
+## Working rules
+- **Honesty:** Report only results that come from actual runs. Never invent or estimate numbers. Every number in the README must be reproducible from committed code and configs with one `make` target. State limitations plainly.
+- **Sources:** Cite external sources (datasets, papers, library docs) in APA style in `docs/`.
+- **Decisions:** Record non-trivial design decisions in `docs/decisions.md` (context, options, choice, rationale). Explain the method behind them clearly enough that someone can defend them in a technical interview.
+- **Scope:** Ask before changing the project scope or adding heavy dependencies. CPU-only PyTorch is expected and fine.
+
+## Git workflow
+- Use one feature branch per milestone, e.g. `m1-data`.
+- Open a pull request when a milestone is done. Its description covers what changed, how to run it, the results, and any open questions.
+- Never push to `main`. The owner reviews and merges.
+- Use Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
+
+## Code conventions
+- Python 3.12 with a `src/` layout (`src/fraud_detection/`) and `pyproject.toml`.
+- Lint with `ruff` and test with `pytest`. Core logic (splitting, features, metrics, thresholding, drift) has unit tests.
+- Pin dependencies. Use `uv` if available, otherwise pip with a pinned requirements file.
+- Configs live in `configs/*.yaml`. Use fixed random seeds. Metrics are written as JSON to `reports/`.
+- Expose the main entry points as `make` targets (`make data`, `make train-baseline`, `make evaluate`, …).
+
+## Data
+- Never commit raw or processed data. `data/` is listed in `.gitignore`.
+- Use a download script with checksum verification.
+- Document provenance, license and known issues of every dataset in `docs/DATA.md`.
+
+## Environment constraints (cloud sessions)
+- The VM has about 4 vCPUs, 16 GB RAM and no GPU. Design every training run to finish within about 30 minutes on CPU. Use small models, truncated sequences and subsets where necessary, and say which you used.
+- Run long jobs in the background and log their progress to a file.
+- If a download fails because of the network allowlist, stop and report the exact host that needs to be allowed.
+- If pushing changes under `.github/workflows/` is rejected, report it. The owner will add the workflow file through the GitHub web UI.
+
+## Orchestration
+- Pipelines (train → evaluate → promote; monitor → retrain) live as an Airflow DAG in `dags/`. They are testable with `docker compose` and covered by a DAG import test in pytest.
+- Scheduled runs (e.g. a weekly drift check on a data sample) use GitHub Actions.
