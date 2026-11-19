@@ -2,12 +2,12 @@ import random
 
 import pytest
 
-import fraud_detection
-from fraud_detection.config import PROJECT_ROOT, load_config, set_seed
+import hate_detection
+from hate_detection.config import PROJECT_ROOT, load_config, set_seed
 
 
 def test_package_has_version():
-    assert fraud_detection.__version__ == "0.1.0"
+    assert hate_detection.__version__ == "0.1.0"
 
 
 def test_default_config_loads_from_relative_path():

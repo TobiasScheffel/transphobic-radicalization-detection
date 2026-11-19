@@ -1,41 +1,85 @@
 # Data
 
-No data is committed to this repository. `scripts/download_data.py` (added in M1) downloads each dataset and verifies a SHA-256 checksum.
+No data is committed to this repository. `scripts/download_data.py` (added in M1) downloads each dataset, pins the revision and verifies a SHA-256 checksum.
 
-> **Status (M0):** The facts below come from web research and have **not** yet been checked against the downloaded files. M1 will replace them with counts, file sizes and checksums measured on the actual downloads.
+Only datasets published in 2025 or later are used (see decision D-004 in `docs/decisions.md`). Each entry states where every fact comes from. "Measured" means computed by us on the downloaded file; it will be reproduced by `make data` in M1.
 
-## Primary dataset: EMSCAD / "Real / Fake Job Posting Prediction"
+---
 
-| Field | Value | Verification |
+## 1. TIDEs — primary dataset
+
+| Field | Value | Source |
 |---|---|---|
-| Origin | Employment Scam Aegean Dataset (EMSCAD), University of the Aegean; job ads from the Workable platform, 2012–2014 (Vidros et al., 2017) | from paper references; paper not yet read in full |
-| Distribution used | Kaggle mirror by Shivam Bansal (Bansal, n.d.) | — |
-| License (Kaggle page) | CC0: Public Domain | reported by search results; to check on the page |
-| Size | 17,880 rows × 18 columns; 866 labelled fraudulent | secondary sources only; to measure in M1 |
-| File | `fake_job_postings.csv` | to measure size and SHA-256 in M1 |
+| Full name | Transphobia Identification in Digital Environments | Lameiro et al. (2025) |
+| Content | Trans-related social media posts and comments, labeled *Transphobic* / *Not Transphobic* by trans and nonbinary annotators | Lameiro (n.d.); Lameiro et al. (2025) |
+| Host | Hugging Face `falseiftrue/tides`, file `tides.csv` | dataset page |
+| Revision | `9d0a12c277473ffd6648b38533cc97130ae899f7` (last modified 2025-07-19) | Hugging Face API |
+| File size | 1,238,710 bytes | measured |
+| SHA-256 | `4be9693e96633775e32f82cf361642a484d3c0e2ce1409b497117b23e78ab870` | measured |
+| Rows × columns | 3,509 × 6 (`id`, `body`, `label`, `from`, `type`, `source`) | measured |
+| Labels | Not Transphobic 2,010 (57.3%), Transphobic 1,499 (42.7%) | measured |
+| Platforms | Truth Social 974, Reddit 932, Tumblr 876, YouTube 727 | measured |
+| Post types | Post 2,170, Video Comment 727, Comment 612 | measured |
+| Terms of use | "Feel free to use it for your own academic or non-academic projects." No formal license is stated, and redistribution is not addressed, so we do not redistribute. | Lameiro (n.d.) |
 
-**Known issues (to audit in M1).**
-- The Kaggle CC0 label applies to a re-upload; the terms of the original EMSCAD release have not yet been checked.
-- Several fields are often empty (e.g. salary, department). Missingness may correlate with the label and must be audited for leakage.
-- Postings may contain duplicates and near-duplicates from the same company.
+**Known issues (measured, to be audited in M1).**
+- **Label strongly depends on platform.** Share labeled transphobic: Truth Social 86% (839 / 974), Tumblr 53% (466 / 876), YouTube 19% (135 / 727), Reddit 6% (59 / 932). A model can score well by recognizing the platform's style instead of transphobia. This is why we use leave-one-platform-out evaluation and keep metadata out of the features.
+- **Community field reveals the label.** `from` holds the community or channel (e.g. subreddits and Tumblr tags). Some names are directly tied to one side of the debate, so `from` must not be used as a feature. It has 5 missing values.
+- **Small dataset.** 3,509 items means wide confidence intervals, especially per platform.
+- No exact duplicate texts in `body`; near-duplicates still need to be checked.
 
-## Optional dataset: Measuring Hate Speech (label-noise milestone only)
+---
 
-| Field | Value | Verification |
+## 2. Counter — graded radicalization track (optional, access on request)
+
+| Field | Value | Source |
 |---|---|---|
-| Publisher | UC Berkeley D-Lab, on Hugging Face | dataset card |
-| License | CC BY 4.0 | dataset card metadata (via search results) |
-| Size | 135,556 rows: 39,565 comments × annotators (7,912 annotators) | dataset card (via search results) |
-| File | `measuring-hate-speech.parquet`, 14.1 MB | Hugging Face file page (via search results) |
+| Content | Pseudonymized posts from forums, Telegram, social media and other sources, in English, French and Arabic, covering far-right and jihadist ideologies | Riabi et al. (2025) |
+| Annotations | Ordinal radicalization level, call for action, ideology and sub-ideologies, keywords, named entities | Riabi et al. (2025); column names verified on the public example files |
+| Host | Inria GitLab `ariabi/counter-dataset-public` (examples only: 5 posts per language) | repository |
+| Access | Full dataset via a request form, signed and emailed as a PDF to the maintainer | repository README |
+| License | CC BY-NC-SA 4.0 | badge in the repository README (the badge image shows 3.0 but links to 4.0; Inria's 2024 activity report says CC BY 4.0 — we follow the README, the primary source, and use the stricter terms) |
+| Size | Not verified yet | to measure after access |
 
-Used only in M5 to study annotator disagreement. CC BY 4.0 requires attribution.
+**Use.** Only non-commercial, no redistribution, cite both papers listed in the README. The pipeline must run without this dataset.
+
+---
+
+## 3. HateDay — realistic-prevalence check (optional, gated)
+
+| Field | Value | Source |
+|---|---|---|
+| Content | Random sample of tweets posted on 21 September 2022 in eight languages and four English-speaking countries; labels hateful / offensive / neutral, target group for hateful tweets | Tonneau et al. (2025) |
+| Version 2 (Nov 2025) | 540K annotated tweets; adds violent vs non-violent hate; random sample (30K per language/country) plus an engagement-weighted sample (15K) | dataset card |
+| Host | Hugging Face `manueltonneau/hateday` (gated) | dataset page |
+| Terms | Access form (name, institution, country, email, intended use) and two confirmations: no sharing of the dataset, and no use that harms human subjects. No license is stated. | dataset page |
+| Prevalence | Hate is about 0.7% of posts on average | Tonneau et al. (2025), via search summaries; to verify |
+
+---
+
+## Datasets considered and not used
+
+| Dataset | Reason |
+|---|---|
+| EMSCAD / Real or Fake Job Postings (2017) | Original project idea; too old and not related to the new focus. |
+| Measuring Hate Speech (UC Berkeley D-Lab, 2020) | Strong design (continuous severity, annotator-level labels) but older than 2025. |
+| LT-EDI 2026 homophobia / transphobia memes | Recent, but image-based, small (560 / 141 English train / test memes), registration-based, and no license found. |
+| Bluesky transphobia set on Hugging Face (2025) | 1,034 human posts, no license, no documentation of how labels were made, partly LLM-generated. |
+
+---
 
 ## References
 
-Bansal, S. (n.d.). *Real / Fake Job Posting Prediction* [Data set]. Kaggle. https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction
+Lameiro, F. (n.d.). *TIDEs: Transphobia identification in digital environments*. Retrieved November 19, 2026, from https://francescalameiro.com/tides/
 
-Kennedy, C. J., et al. (2020). arXiv:2009.10277 [Paper accompanying the Measuring Hate Speech dataset; full reference to be completed in M5]. https://arxiv.org/abs/2009.10277
+Lameiro, F., Dunagan, L., Card, D., Gilbert, E., & Haimson, O. (2025). TIDEs: A transgender and nonbinary community-labeled dataset and model for transphobia identification in digital environments. In *Proceedings of the 2025 ACM Conference on Fairness, Accountability, and Transparency (FAccT '25)*. ACM. https://doi.org/10.1145/3715275.3732095
 
-UC Berkeley D-Lab. (n.d.). *measuring-hate-speech* [Data set]. Hugging Face. https://huggingface.co/datasets/ucberkeley-dlab/measuring-hate-speech
+Riabi, A., Mouilleron, V., Mahamdi, M., Antoun, W., & Seddah, D. (2025). Beyond dataset creation: Critical view of annotation variation and bias probing of a dataset for online radical content detection. In *Proceedings of the 31st International Conference on Computational Linguistics* (pp. 8640–8663). Association for Computational Linguistics. https://aclanthology.org/2025.coling-main.578/
 
-Vidros, S., Kolias, C., Kambourakis, G., & Akoglu, L. (2017). Automatic detection of online recruitment frauds: Characteristics, methods, and a public dataset. *Future Internet, 9*(1), 6. https://doi.org/10.3390/fi9010006
+Riabi, A., Mouilleron, V., Mahamdi, M., Antoun, W., & Seddah, D. (n.d.). *Counter DataSet Public* [Data set repository]. Inria GitLab. Retrieved November 19, 2026, from https://gitlab.inria.fr/ariabi/counter-dataset-public
+
+Tonneau, M., et al. (2025). HateDay: Insights from a global hate speech dataset representative of a day on Twitter. In *Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)* (pp. 2297–2321). Association for Computational Linguistics. https://aclanthology.org/2025.acl-long.115
+
+Tonneau, M. (2025). *HateDay* [Data set]. Hugging Face. https://huggingface.co/datasets/manueltonneau/hateday
+
+TIDEs [Data set]. (2025). Hugging Face. https://huggingface.co/datasets/falseiftrue/tides

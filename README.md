@@ -1,29 +1,44 @@
-# listing-fraud-detection
+# graded-hate-detection
 
-[![CI](https://github.com/TobiasScheffel/listing-fraud-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/TobiasScheffel/listing-fraud-detection/actions/workflows/ci.yml)
+[![CI](https://github.com/TobiasScheffel/graded-hate-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/TobiasScheffel/graded-hate-detection/actions/workflows/ci.yml)
 
-End-to-end, reproducible detection of fraudulent listings, from data audit to a production-style model lifecycle.
+Graded detection of anti-trans hate and online radicalization, from data audit to a production-style model lifecycle.
 
 > **Status:** work in progress. Milestone M0 (scaffold) is in place. No models have been trained yet, so there are no results to report.
 
-## Problem
-Marketplaces have to find harmful listings at scale while keeping friction low for legitimate members. This project uses fraudulent job postings as a stand-in for harmful marketplace listings. Both mix free text with structured metadata, are heavily imbalanced and come with imperfect labels.
+> **Content warning:** the datasets used here contain hateful, transphobic and extremist language. This repository never redistributes them and does not quote them.
 
-**Guiding question:** at an acceptable false-positive rate for legitimate listings, how many fraudulent listings can each approach catch, and how robust is that result?
+## Problem
+Platforms have to find hateful and radicalizing content at scale while avoiding wrongful enforcement against legitimate speech, including the speech of the communities being targeted. Most detectors answer a yes/no question. Moderation teams need more: how severe is a post, and how far along a path towards radicalization does it sit?
+
+**Guiding questions**
+1. At an acceptable false-positive rate, how much transphobic content can each approach catch, and does that hold on a platform the model has never seen?
+2. How well can models grade content by radicalization level, and how much of their error comes from annotator disagreement?
+
+The project builds on the author's MSc thesis (University of Potsdam, 2024), which clustered transphobic posts on X into the radicalization states of the VEEM framework. Here the approach moves to supervised, reproducible models on recent, openly documented datasets.
+
+## Data
+| Dataset | Role | Access |
+|---|---|---|
+| TIDEs (FAccT 2025) | Primary: transphobic vs not, four platforms, community-labeled | Open |
+| Counter (COLING 2025) | Graded: radicalization level and call for action | On request (optional) |
+| HateDay (ACL 2025) | Realistic prevalence check | Gated (optional) |
+
+Provenance, terms of use, checksums and known issues are in [`docs/DATA.md`](docs/DATA.md).
 
 ## Approach (planned)
 | Milestone | Content | Status |
 |---|---|---|
 | M0 | Scaffold: packaging, lint, tests, CI | done |
-| M1 | Data download, EDA, duplicate detection, leakage audit, grouped split | planned |
-| M2 | Baselines: rules, TF-IDF + metadata with Logistic Regression | planned |
+| M1 | Data download, EDA, duplicates, leakage audit, grouped and leave-one-platform-out splits | planned |
+| M2 | Baselines: lexicon, TF-IDF + Logistic Regression | planned |
 | M3 | Fine-tuned small transformer on CPU (PyTorch / Hugging Face) | planned |
-| M4 | Zero-shot NLI classifier: quality, latency, cost | planned |
-| M5 | Label noise experiments and mitigation | planned |
-| M6 | Batch inference, model registry, promotion rule, drift monitoring, retraining, Airflow DAG | planned |
+| M4 | Zero-shot NLI classifier and zero-shot grading: quality, latency, cost | planned |
+| M5 | Label noise, annotator disagreement and mitigation | planned |
+| M6 | Batch inference, model registry, promotion rule, drift monitoring on a held-out platform, retraining, Airflow DAG | planned |
 | M7 | Final documentation and model card | planned |
 
-The evaluation protocol (PR-AUC, recall at a fixed false-positive rate, bootstrap confidence intervals, calibration, error analysis) is described in [`docs/PROJECT_BRIEF.md`](docs/PROJECT_BRIEF.md).
+The evaluation protocol (PR-AUC, recall at a fixed false-positive rate, ordinal metrics for graded labels, bootstrap confidence intervals, calibration, error analysis) is described in [`docs/PROJECT_BRIEF.md`](docs/PROJECT_BRIEF.md).
 
 ## Results
 None yet. Every number added here will come from a committed run that can be reproduced with a single `make` target.
@@ -45,17 +60,17 @@ docs/                 Brief, data card, design decisions
 notebooks/            Exploration and optional GPU notebooks
 reports/              Metrics (JSON) and figures from real runs
 scripts/              Command-line entry points (download, train, evaluate)
-src/fraud_detection/  Library code
+src/hate_detection/   Library code
 tests/                Unit tests
 ```
 
 ## Documentation
 - [`docs/PROJECT_BRIEF.md`](docs/PROJECT_BRIEF.md): specification and milestones
-- [`docs/DATA.md`](docs/DATA.md): datasets, provenance and licenses
+- [`docs/DATA.md`](docs/DATA.md): datasets, provenance and terms of use
 - [`docs/decisions.md`](docs/decisions.md): design decisions and their rationale
 
 ## Limitations
 To be filled in as results come in.
 
 ## License
-Code: [MIT](LICENSE). Datasets keep their own licenses; see [`docs/DATA.md`](docs/DATA.md).
+Code: [MIT](LICENSE). Datasets keep their own terms; see [`docs/DATA.md`](docs/DATA.md).
