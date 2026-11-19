@@ -109,3 +109,74 @@ Each entry records the context, the options considered, the choice and the ratio
 - Stratifying on platform × label keeps each platform's label mix similar across splits; grouping guarantees that no duplicate cluster crosses a split (checked in tests and reported as "groups crossing splits = 0").
 - LOPO answers the deployment question: what happens on a platform the model never saw? The label rate on the held-out platform differs sharply from training (e.g. 6.3% transphobic on Reddit vs 55.9% in its training set), so LOPO also tests robustness to **prior shift**, which matters for threshold choice and calibration.
 - Using metadata as features would let a model learn "Truth Social ⇒ transphobic". That would fail on any new platform and penalize all content from communities with a high base rate, which is a fairness problem as well as a robustness one.
+
+---
+
+## D-007: Two keyword baselines — a curated anti-trans list and HurtLex
+
+**Context.** A keyword baseline shows what simple term matching achieves, which is how many moderation systems start.
+
+**Options.** (A) A small, transparent list written for this project; (B) an established general hate lexicon; (C) both.
+
+**Choice.** Both. `configs/lexicons/anti_trans_terms.txt` holds 51 project-curated terms and phrases (slurs, dehumanizing and pathologizing framing, "groomer" framing, identity denial, framing of gender-affirming care as violence). Ambiguous words that are mostly harmless (e.g. "trap") are excluded. HurtLex English v1.2, conservative level (3,360 lemmas), is downloaded with a checksum at run time and not committed (CC BY-NC-SA 4.0; Bassignana et al., 2018).
+
+**Honesty note.** The curated list is **not** taken from a published source and was not validated by trans community members. GLAAD publishes a list of terms to avoid, but we could not access it from the project environment, so we do not claim to follow it.
+
+**Result (`reports/m2/REPORT.md`).** Both lexicons are weak: test PR-AUC 0.491 (curated) and 0.485 (HurtLex) against a positive rate of 0.430, and no significant difference between them on the random split. The curated list is very precise when it fires (FPR 1.3% at the operating point) but catches few items (recall 12.8%). Most transphobic posts contain no slur; the hostility lives in framing and context.
+
+---
+
+## D-008: Platform-balanced reweighting as a shortcut mitigation
+
+**Context.** Platform alone predicts the label well (D-006). A model may partly learn "this reads like Truth Social" instead of transphobia.
+
+**Method.** Each training item gets the weight N / (K · n_cell), where n_cell is the number of items with its (platform, label) combination and K the number of such cells. Under these weights every platform has a 50% positive rate and the same total weight, so platform no longer helps the training objective. Compared against the same TF-IDF model with ordinary class balancing.
+
+**Result.**
+- In distribution it is **worse**: PR-AUC −0.027 (paired bootstrap 95% CI [−0.044, −0.012]).
+- On unseen platforms it does **not help**: mean ROC-AUC 0.684 vs 0.702, and no rotation improves significantly.
+- It **does** narrow the platform gap among non-transphobic items: on the random test split, the false-positive rate on Truth Social drops from 40% to 30%, while Reddit rises from 0.8% to 6.2% (small samples; see report).
+
+**Conclusion.** Reweighting changes *where* errors happen, not how many. The platforms differ in vocabulary and style (covariate shift), not only in base rate, so balancing the label mix cannot remove the shortcut. It stays in the pipeline as a reference; M3 will test whether models that read context generalize better.
+
+---
+
+## D-009: An evaluation slice for over-enforcement on trans community spaces
+
+**Context.** A detector that flags trans people's own posts harms the community it is meant to protect. TIDEs records the source community, which lets us measure this without using it as a feature.
+
+**Choice.** Slice = Reddit communities run by and for trans people (7 subreddits listed in `configs/m2.yaml`). We report the false-positive rate on non-transphobic slice items at the operating threshold, with Wilson 95% intervals, on the random split (n = 63 negatives) and on the Reddit-held-out split (n = 429 negatives), next to other Reddit communities and all negatives.
+
+**Result.** No baseline over-flags the slice relative to other Reddit communities; the TF-IDF model's slice FPR is 1.9% [0.9%, 3.6%] when Reddit is unseen. HurtLex has the highest slice FPR among text models (3.0%). The slice is small, mostly support and medical-question posts, and does not cover reclaimed language well, so this is a first check, not a fairness guarantee.
+
+---
+
+## D-010: Evaluation mechanics
+
+- **Threshold.** Chosen on validation as the lowest score threshold with validation FPR ≤ 5%, then applied unchanged to test ("operating point"). Ties at the threshold count as negative, so the target is never exceeded on validation.
+- **Threshold-free comparison.** Recall at 1% / 5% FPR read off the test ROC curve; fair for comparing models, but not achievable without labels, so both are reported.
+- **Calibration.** Platt scaling (a one-feature logistic regression on the score) fitted on validation; Brier score, expected calibration error (10 equal-width bins) and a reliability diagram on test.
+- **Uncertainty.** Percentile bootstrap (1,000 resamples) for test metrics. Model comparisons use a **paired** bootstrap: both models are scored on the same resamples, which removes shared sampling noise and gives much tighter intervals for the difference than two separate CIs.
+- **Precision@k with ties.** If the k-th place falls in a block of equal scores, the block contributes its average positive rate, so results do not depend on row order (relevant for constant and count-based scores).
+- **Cross-platform summary.** ROC-AUC and recall@FPR do not depend on the positive rate, so they are averaged across the four leave-one-platform-out rotations together with the worst platform. PR-AUC is reported as lift over each platform's positive rate.
+
+---
+
+## D-011: Label-shift adjustment (EM) tested and rejected for now
+
+**Context.** The share of transphobic items ranges from 6% (Reddit) to 86% (Truth Social). If label shift held, i.e. only the class mix changed while each class looked the same, the EM procedure of Saerens et al. (2002) could estimate a new platform's rate from unlabeled scores. That would give both a monitoring signal and better-calibrated probabilities.
+
+**Method.** TF-IDF scores are Platt-scaled on validation, then EM re-estimates the held-out platform's positive rate. Compared against the naive mean probability and classify-and-count.
+
+**Result.** EM collapses to the boundary on three of four platforms: 0% for Reddit (true 6.3%), 100% for Truth Social (true 86.1%), 0% for YouTube (true 18.6%), and 13% for Tumblr (true 53.2%). It moves in the right direction for Reddit and Truth Social, so Brier improves there, but it is worse than the naive estimate for Tumblr and YouTube.
+
+**Why.** EM is reliable when posteriors are calibrated and the label-shift assumption holds (Alexandari et al., 2020). Here neither holds: the platforms differ in language, not just in class mix, and with a ROC-AUC of about 0.7 on unseen platforms the posteriors are too weak and miscalibrated. Small calibration errors then compound over EM iterations.
+
+**Consequence.** We do not use EM-adjusted probabilities. For monitoring (M6) we will track score distributions (PSI) and a small labeled audit sample per platform instead, and revisit EM with better models (M3+) and bias-corrected calibration.
+
+**References.**
+Alexandari, A., Kundaje, A., & Shrikumar, A. (2020). Maximum likelihood with bias-corrected calibration is hard-to-beat at label shift adaptation. In *Proceedings of the 37th International Conference on Machine Learning (ICML 2020)*. https://arxiv.org/abs/1901.06852
+
+Bassignana, E., Basile, V., & Patti, V. (2018). Hurtlex: A multilingual lexicon of words to hurt. In *Proceedings of the Fifth Italian Conference on Computational Linguistics (CLiC-it 2018)*.
+
+Saerens, M., Latinne, P., & Decaestecker, C. (2002). Adjusting the outputs of a classifier to new a priori probabilities: A simple procedure. *Neural Computation, 14*(1), 21–41. https://doi.org/10.1162/089976602753284446

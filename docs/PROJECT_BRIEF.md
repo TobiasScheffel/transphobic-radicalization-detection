@@ -43,7 +43,7 @@ Each milestone gets its own branch and pull request, and is done only when the c
 - Leakage audit: label association with platform, community and post type; cross-split duplicates.
 - Grouped stratified split and leave-one-platform-out splits, with saved IDs.
 
-**M2 – Baselines (scikit-learn)**
+**M2 – Baselines (scikit-learn)** *(done)*
 - Trivial baseline and a lexicon baseline built from public sources.
 - TF-IDF (word and character n-grams) with Logistic Regression (class weights).
 - Full evaluation protocol, in-distribution and cross-platform.

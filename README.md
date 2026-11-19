@@ -4,7 +4,7 @@
 
 Graded detection of anti-trans hate and online radicalization, from data audit to a production-style model lifecycle.
 
-> **Status:** work in progress. M0 (scaffold) and M1 (data and leakage audit) are done. No models have been trained yet.
+> **Status:** work in progress. M0–M2 are done: scaffold, data and leakage audit, baselines.
 
 > **Content warning:** the datasets used here contain hateful, transphobic and extremist language. This repository never redistributes them and does not quote them.
 
@@ -31,7 +31,7 @@ Provenance, terms of use, checksums and known issues are in [`docs/DATA.md`](doc
 |---|---|---|
 | M0 | Scaffold: packaging, lint, tests, CI | done |
 | M1 | Data download, EDA, duplicates, leakage audit, grouped and leave-one-platform-out splits | done |
-| M2 | Baselines: lexicon, TF-IDF + Logistic Regression | planned |
+| M2 | Baselines: trivial, metadata reference, two lexicons, TF-IDF + LogReg (with and without platform reweighting) | done |
 | M3 | Fine-tuned small transformer on CPU (PyTorch / Hugging Face) | planned |
 | M4 | Zero-shot NLI classifier and zero-shot grading: quality, latency, cost | planned |
 | M5 | Label noise, annotator disagreement and mitigation | planned |
@@ -41,7 +41,24 @@ Provenance, terms of use, checksums and known issues are in [`docs/DATA.md`](doc
 The evaluation protocol (PR-AUC, recall at a fixed false-positive rate, ordinal metrics for graded labels, bootstrap confidence intervals, calibration, error analysis) is described in [`docs/PROJECT_BRIEF.md`](docs/PROJECT_BRIEF.md).
 
 ## Results
-No model results yet. Every number added here will come from a committed run that can be reproduced with a single `make` target.
+Every number here comes from a committed run: `make train-baseline evaluate` (M2) and `make audit` (M1). 95% bootstrap CIs in brackets.
+
+**M2 baselines** ([`reports/m2/REPORT.md`](reports/m2/REPORT.md)). In-distribution = grouped random split (test n = 525, 43.0% transphobic). Unseen platform = mean over the four leave-one-platform-out rotations.
+
+| Model | PR-AUC (in-distribution) | ROC-AUC (in-distribution) | ROC-AUC, unseen platform (mean / worst) |
+|---|---|---|---|
+| Trivial (prior) | 0.430 | 0.500 | 0.500 / 0.500 |
+| Metadata only (reference, not deployable) | 0.771 [0.718, 0.819] | 0.859 | 0.472 / 0.389 |
+| Lexicon: curated | 0.491 [0.439, 0.537] | 0.558 | 0.538 / 0.525 |
+| Lexicon: HurtLex | 0.485 [0.428, 0.544] | 0.546 | 0.594 / 0.548 |
+| TF-IDF + LogReg | **0.859** [0.813, 0.899] | **0.890** | **0.702** / 0.641 |
+| TF-IDF + LogReg, platform-reweighted | 0.832 [0.779, 0.874] | 0.865 | 0.684 / 0.642 |
+
+Key findings:
+- **Reading the text helps, but much of the in-distribution score is platform-specific.** TF-IDF beats metadata-only by +0.088 PR-AUC (paired CI [+0.044, +0.129]), but its ROC-AUC drops from 0.890 to 0.702 on a platform it has not seen.
+- **Keyword lists are weak** (PR-AUC ≈ 0.49 vs a 0.43 positive rate): most transphobic posts contain no slur.
+- **Platform reweighting moves errors between platforms but does not improve generalization**, and **label-shift EM fails** under these platform differences (D-008, D-011).
+- **No baseline over-flags trans community spaces** relative to other Reddit communities (D-009); the slice is small.
 
 **Data audit (M1, `make audit`).** In TIDEs the label depends strongly on the platform: 86.1% of Truth Social items are labeled transphobic versus 6.3% of Reddit items. A logistic regression on the platform alone, without reading any text, reaches ROC-AUC 0.854. Text models therefore use text only and are also evaluated leave-one-platform-out. Details: [`reports/m1/REPORT.md`](reports/m1/REPORT.md).
 
@@ -52,6 +69,7 @@ Requires [uv](https://docs.astral.sh/uv/) and GNU Make. uv installs Python 3.12 
 make setup   # create .venv from uv.lock
 make check   # lint + tests (same as CI)
 make audit   # download TIDEs, deduplicate, split, audit -> reports/m1/
+make train-baseline evaluate   # M2 baselines -> reports/m2/ (~5 min on CPU)
 make help    # list all targets
 ```
 
