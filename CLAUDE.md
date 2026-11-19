@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Project
-`listing-fraud-detection` is an end-to-end, reproducible detection system for fraudulent listings. It covers data preparation, feature engineering, baselines, a fine-tuned transformer, a zero-shot comparison, evaluation that is honest about class imbalance and label noise, and a small production-style lifecycle (inference, monitoring, retraining, orchestration).
+`graded-hate-detection` is an end-to-end, reproducible system for detecting anti-trans hate and grading online radicalization in social media posts. It covers data preparation and leakage auditing, baselines, a fine-tuned transformer, a zero-shot comparison, evaluation that is honest about class imbalance, label noise and annotator disagreement, and a small production-style lifecycle (inference, monitoring, retraining, orchestration).
 
 The full specification is in `docs/PROJECT_BRIEF.md`. Read it before starting or planning any milestone.
 
@@ -22,7 +22,7 @@ The full specification is in `docs/PROJECT_BRIEF.md`. Read it before starting or
 - Use Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
 
 ## Code conventions
-- Python 3.12 with a `src/` layout (`src/fraud_detection/`) and `pyproject.toml`.
+- Python 3.12 with a `src/` layout (`src/hate_detection/`) and `pyproject.toml`.
 - Lint with `ruff` and test with `pytest`. Core logic (splitting, features, metrics, thresholding, drift) has unit tests.
 - Pin dependencies. Use `uv` if available, otherwise pip with a pinned requirements file.
 - Configs live in `configs/*.yaml`. Use fixed random seeds. Metrics are written as JSON to `reports/`.
@@ -30,8 +30,14 @@ The full specification is in `docs/PROJECT_BRIEF.md`. Read it before starting or
 
 ## Data
 - Never commit raw or processed data. `data/` is listed in `.gitignore`.
-- Use a download script with checksum verification.
-- Document provenance, license and known issues of every dataset in `docs/DATA.md`.
+- Use a download script with checksum verification, pinned to a dataset revision where the host supports it.
+- Document provenance, license or terms of use, and known issues of every dataset in `docs/DATA.md`.
+- Respect each dataset's terms. Never redistribute data, including through committed samples, test fixtures or notebook outputs. Use synthetic text in unit tests.
+- Datasets that need a signed form or gated access are optional. The pipeline must run end to end without them.
+
+## Handling harmful content
+- The datasets contain hateful, transphobic and extremist text. Do not quote posts verbatim in the README, docs, PRs or chat. Describe error-analysis categories in your own words, or show short redacted fragments only where they are essential.
+- Do not build features from user identities or profile information. Scoring uses post content and post-level metadata only.
 
 ## Environment constraints (cloud sessions)
 - The VM has about 4 vCPUs, 16 GB RAM and no GPU. Design every training run to finish within about 30 minutes on CPU. Use small models, truncated sequences and subsets where necessary, and say which you used.
