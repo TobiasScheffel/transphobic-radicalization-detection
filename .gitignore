@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project-specific
+# Raw and processed data are never committed (see docs/DATA.md).
+data/
+# Trained model artifacts are rebuilt from code and configs.
+models/
+logs/
+*.log
