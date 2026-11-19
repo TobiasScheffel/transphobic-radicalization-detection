@@ -257,6 +257,8 @@ Qwen Team. (2025). *Qwen3-Embedding-0.6B* [Model card]. Hugging Face. https://hu
 - For deployment on new surfaces, the frozen embedding model is the safer default; fine-tuning needs data from the target platform.
 - Next steps that address the cause rather than adding capacity: linear-probe-then-fine-tune (LP-FT; Kumar et al., 2022) in a GPU notebook, policy-based classification (M4) and retrieval (M5) for implicit cases, and label review (M6) for items whose labels describe the community rather than the text.
 
+**Reproducibility.** Retraining the random-split model from scratch produced byte-identical scores, and recomputing both embedding caches produced byte-identical baseline predictions (same machine type, CPU, fixed seeds).
+
 **Limitations.** One training configuration without hyperparameter search, one seed. The frozen mmBERT probe chose the largest C in the grid (100) on 3 of 5 schemes; the gain from C = 10 to 100 on validation was small (at most +0.013 PR-AUC).
 
 **Reference.**
