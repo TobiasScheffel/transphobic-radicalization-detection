@@ -85,6 +85,7 @@ Key findings (D-020):
 - **Its graded levels are informative:** 88–95% of posts at AT1–AT3 are labelled transphobic, versus 24% at AT0. It applies the policy more strictly than the TIDEs annotators (flags 28% of posts; 43% are labelled transphobic).
 - **A written policy beats a generic guard:** Qwen3-1.7B with our policy outperforms Qwen3Guard (+0.062 PR-AUC, CI [+0.006, +0.113]).
 - **Over-enforcement on trans community spaces is low but not zero for gpt-oss-safeguard** (4 of 63 non-transphobic posts in the in-distribution slice); the slice is small.
+- **More reasoning does not help here:** in a pre-registered paired pilot on 500 train/validation posts (GPU notebook), medium reasoning effort matched low effort (balanced accuracy 0.751 vs 0.752, difference CI [−0.020, +0.018]) at 3.7× the GPU time (D-021).
 - **Scores of confident LLMs saturate:** P(hate) rounded to exactly 1.0 for 1,303 posts, which made low-FPR metrics collapse until scores were switched to log-odds (D-019).
 
 **Data audit (M1, `make audit`).** In TIDEs the label depends strongly on the platform: 86.1% of Truth Social items are labeled transphobic versus 6.3% of Reddit items. A logistic regression on the platform alone, without reading any text, reaches ROC-AUC 0.854. Text models therefore use text only and are also evaluated leave-one-platform-out. Details: [`reports/m1/REPORT.md`](reports/m1/REPORT.md).
