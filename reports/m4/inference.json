@@ -1,0 +1,24 @@
+{
+  "qwen3guard_06b": {
+    "prefix_tokens": 202,
+    "suffix_tokens": 98,
+    "model": "Qwen/Qwen3Guard-Gen-0.6B",
+    "revision": "fada3b2f655b89601929198343c94cd2f64d93cc",
+    "items": 3509,
+    "seconds_per_item_mean": 0.5091,
+    "seconds_per_item_p50": 0.4434,
+    "seconds_per_item_p95": 0.8153,
+    "cpu_threads": 4
+  },
+  "policy_qwen3_17b": {
+    "prefix_tokens": 936,
+    "suffix_tokens": 12,
+    "model": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "items": 3509,
+    "seconds_per_item_mean": 0.8366,
+    "seconds_per_item_p50": 0.6738,
+    "seconds_per_item_p95": 1.6489,
+    "cpu_threads": 4
+  }
+}
