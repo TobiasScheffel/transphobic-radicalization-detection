@@ -1,0 +1,70 @@
+{
+  "note": "run_info_pilot.json of the 500-item effort pilot (notebook v4), copied verbatim; GPU-notebook result, not reproduced by make on CPU.",
+  "model": "gpt-oss-safeguard:20b",
+  "pilot_n": 500,
+  "efforts": [
+    "medium",
+    "low"
+  ],
+  "num_ctx": 8192,
+  "passes": {
+    "medium": {
+      "items": 500,
+      "errors": {},
+      "stopped_early": false,
+      "effort_used": [
+        "medium"
+      ],
+      "parse_failures": 3,
+      "done_reason_counts": {
+        "stop": 497,
+        "length": 3
+      },
+      "parse_failures_by_done_reason": {
+        "length": 3
+      },
+      "eval_tokens_mean": 389.562,
+      "eval_tokens_max": 7159.0,
+      "seconds_per_item_mean": 14.667432000000002,
+      "seconds_per_item_p95": 43.57369999999992,
+      "reasoning_chars_mean": 1675.908,
+      "wall_clock_seconds_this_session": 3672.1,
+      "level_counts": {
+        "0": 355,
+        "1": 77,
+        "2": 58,
+        "3": 7,
+        "<NA>": 3
+      }
+    },
+    "low": {
+      "items": 500,
+      "errors": {},
+      "stopped_early": false,
+      "effort_used": [
+        "low"
+      ],
+      "parse_failures": 0,
+      "done_reason_counts": {
+        "stop": 500
+      },
+      "parse_failures_by_done_reason": {},
+      "eval_tokens_mean": 119.118,
+      "eval_tokens_max": 607.0,
+      "seconds_per_item_mean": 3.9856619999999996,
+      "seconds_per_item_p95": 10.873349999999995,
+      "reasoning_chars_mean": 471.46,
+      "wall_clock_seconds_this_session": 998.7,
+      "level_counts": {
+        "0": 352,
+        "1": 82,
+        "2": 60,
+        "3": 6
+      }
+    }
+  },
+  "ollama_version": "ollama version is 0.40.16",
+  "n_gpu_servers": 2,
+  "gpu": "Tesla T4\nTesla T4",
+  "policy_sha256": "3ffeb9b5188d5059b6a7b57af7fcf2f9eb127ab3116045a4a2320124f53c3e85"
+}

@@ -57,7 +57,7 @@ score-llm: prepare ## M4: score all items with policy-based LLMs on CPU (resumab
 evaluate-llm: ## M4: evaluate LLM classifiers vs trained models -> reports/m4/REPORT.md (needs M2, M3)
 	$(UV) run python scripts/evaluate.py --config configs/m4.yaml
 
-safeguard-notebook: ## M4: rebuild the Kaggle notebook for gpt-oss-safeguard from the policy
+safeguard-notebook: ## M4: rebuild the Kaggle notebooks for gpt-oss-safeguard (full run, effort pilot) from the policy
 	$(UV) run python scripts/build_safeguard_notebook.py
 
 clean: ## Remove caches (keeps data/ and models/)
