@@ -45,11 +45,14 @@ RUN_LABELS = {
 
 
 def read_levels(path: str | Path, expected_effort: str | None) -> pd.DataFrame:
-    df = pd.read_csv(path, dtype={"id": str})
+    df = pd.read_csv(path, dtype={"id": str, "error": str})
     if df["id"].duplicated().any():
         raise ValueError(f"{path}: duplicate ids")
+    if "error" not in df.columns:
+        df["error"] = ""
+    df["error"] = df["error"].fillna("")
     if expected_effort and "effort_used" in df.columns:
-        used = set(df["effort_used"])
+        used = set(df.loc[df["error"] == "", "effort_used"])
         if used != {expected_effort}:
             raise ValueError(f"{path}: expected effort {expected_effort!r}, found {sorted(used)}")
     return df
@@ -88,9 +91,16 @@ def main() -> None:
         "low_repeat": read_levels(args.low_repeat_csv, "low"),
         "medium": read_levels(args.medium_csv, "medium"),
     }
-    ids = set(runs["medium"]["id"])
-    if set(runs["low_repeat"]["id"]) != ids:
+    if set(runs["low_repeat"]["id"]) != set(runs["medium"]["id"]):
         raise ValueError("The two pilot files do not cover the same items.")
+    # Failed requests (timeouts, server errors) are not model answers: exclude those items
+    # from every comparison and report them (D-021).
+    failed = {
+        name: set(runs[name].loc[runs[name]["error"] != "", "id"])
+        for name in ("medium", "low_repeat")
+    }
+    excluded = failed["medium"] | failed["low_repeat"]
+    ids = set(runs["medium"]["id"]) - excluded
     if not ids <= set(runs["low_full"]["id"]):
         raise ValueError("Some pilot items are missing from the full run.")
     split = pd.read_csv(
@@ -123,7 +133,7 @@ def main() -> None:
             "level_counts": {str(k): int((levels[name] == k).sum()) for k in range(4)},
         }
         if name != "low_full":
-            df = runs[name]
+            df = runs[name][runs[name]["id"].isin(ids)]
             per_run[name]["seconds_per_item_mean"] = round(float(df["seconds"].mean()), 3)
             per_run[name]["seconds_per_item_p95"] = round(float(df["seconds"].quantile(0.95)), 3)
             per_run[name]["reasoning_chars_mean"] = round(float(df["reasoning_chars"].mean()), 1)
@@ -133,6 +143,11 @@ def main() -> None:
     effect_vs_full = paired_decision_comparison(y, flags["medium"], flags["low_full"], seed=seed)
     result = {
         "n_items": int(len(y)),
+        "excluded_failed_requests": {
+            "medium": len(failed["medium"]),
+            "low_repeat": len(failed["low_repeat"]),
+            "items_excluded": len(excluded),
+        },
         "positive_rate": float(y.mean()),
         "per_run": per_run,
         "run_to_run_low_repeat_minus_low_full": noise,
@@ -176,7 +191,9 @@ def report(r: dict) -> str:
         "`make` on CPU does not reproduce it. Decision rule fixed before the run: D-021.",
         "",
         f"Items: {r['n_items']} (random sample of the random split's train and validation items), "
-        f"share transphobic {r['positive_rate']:.3f}. Decision = level ≥ 1 against the TIDEs label.",
+        f"share transphobic {r['positive_rate']:.3f}. Decision = level ≥ 1 against the TIDEs label. "
+        f"Items excluded because a request failed (timeout or server error): "
+        f"{r['excluded_failed_requests']['items_excluded']}.",
         "",
         "| Run | Recall | FPR | Balanced accuracy | Flag rate | Mean s/item per GPU | Mean reasoning chars |",
         "|---|---|---|---|---|---|---|",

@@ -188,7 +188,14 @@ print(len(df), "items")
             else []
         ),
         code(
-            CLASSIFY_DEFS.rstrip("\n") + "\n\n" + (PILOT_LOOP if pilot else FULL_LOOP).lstrip("\n")
+            # the pilot gives each request its own time limit; the full-run notebook keeps its original text
+            (
+                CLASSIFY_DEFS.replace("timeout=900", "timeout=REQUEST_TIMEOUT")
+                if pilot
+                else CLASSIFY_DEFS
+            ).rstrip("\n")
+            + "\n\n"
+            + (PILOT_LOOP if pilot else FULL_LOOP).lstrip("\n")
         ),
         code(PILOT_RUN_INFO if pilot else FULL_RUN_INFO),
     ]
@@ -299,6 +306,11 @@ noise. The full run already scored these items at low effort.
 (Commit)**. The low-effort pass took about 4.4 s per item per GPU in the full run (about 20 min for 500 items on
 two GPUs); the medium pass is expected to take longer, which is one of the things the pilot measures.
 
+**If something fails:** each item has a time limit (`REQUEST_TIMEOUT`); a failed item is recorded with its
+error type and the run continues. After `MAX_CONSECUTIVE_ERRORS` failures in a row the pass stops and prints
+the end of the Ollama logs: send a screenshot of that output. Running the scoring cell again keeps finished
+items and retries failed ones. The stop button works at any time.
+
 **Output:** `safeguard_pilot_medium_levels.csv`, `safeguard_pilot_low_levels.csv` (item id, level, timing —
 **no post text, no model reasoning**) and `run_info_pilot.json`. Download all three and give them to the project;
 `scripts/analyze_effort_pilot.py` compares them.
@@ -313,44 +325,94 @@ EFFORTS = ["medium", "low"]    # medium first, then low again to measure run-to-
 MODEL = "gpt-oss-safeguard:20b"
 OUT_DIR = "/kaggle/working"
 REASONING_EFFORT = EFFORTS[0]  # set per pass in the scoring cell; classify() reads it
+REQUEST_TIMEOUT = 600          # seconds per item before the request counts as failed
+MAX_CONSECUTIVE_ERRORS = 3     # stop the pass and show the Ollama logs after this many failures in a row
 """
 
 PILOT_LOOP = """
 # Score the same PILOT_N items once per effort level. Each pass is resumable from its own file.
+# Robust version: every request has a time limit; a failed request is recorded (error type only,
+# no text) instead of stopping the run; progress is printed after every item; after
+# MAX_CONSECUTIVE_ERRORS failures in a row the pass stops and prints the end of the Ollama logs.
 from concurrent.futures import ThreadPoolExecutor, as_completed
+
+def safe_classify(item_id, text, port):
+    start = time.perf_counter()
+    try:
+        row = classify(item_id, text, port)
+        row["error"] = ""
+        return row
+    except Exception as exc:  # timeout, lost connection, server error: record and continue
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        return {
+            "id": item_id, "level": None, "parse_ok": False,
+            "seconds": round(time.perf_counter() - start, 3), "reasoning_chars": 0,
+            "effort_used": REASONING_EFFORT, "gpu_port": port,
+            "error": type(exc).__name__ + (f" HTTP {status}" if status else ""),
+        }
+
+def show_ollama_logs(lines=15):
+    for i in range(len(PORTS)):
+        print(f"--- end of /kaggle/working/ollama_gpu{i}.log ---")
+        print(subprocess.run(["tail", "-n", str(lines), f"/kaggle/working/ollama_gpu{i}.log"],
+                             capture_output=True, text=True).stdout)
 
 pilot = df.set_index("id").loc[PILOT_IDS[:PILOT_N]].reset_index()
 pass_info = {}
 for REASONING_EFFORT in EFFORTS:
     out_csv = f"{OUT_DIR}/safeguard_pilot_{REASONING_EFFORT}_levels.csv"
-    done = pd.read_csv(out_csv, dtype={"id": str}) if os.path.exists(out_csv) else pd.DataFrame()
+    done = pd.read_csv(out_csv, dtype={"id": str, "error": str}) if os.path.exists(out_csv) else pd.DataFrame()
+    if not done.empty:  # retry items that failed in an earlier session
+        done = done[done["error"].fillna("") == ""]
     todo = pilot if done.empty else pilot[~pilot["id"].isin(done["id"])]
-    print(f"=== effort {REASONING_EFFORT}: {len(todo)} items to score on {len(PORTS)} GPU(s)", flush=True)
+    print(f"=== effort {REASONING_EFFORT}: {len(todo)} items to score on {len(PORTS)} GPU(s), "
+          f"time limit {REQUEST_TIMEOUT}s per item", flush=True)
     wall_start = time.perf_counter()
-    rows = []
-    with ThreadPoolExecutor(max_workers=len(PORTS)) as pool:
+    rows, consecutive_errors, stopped = [], 0, False
+    pool = ThreadPoolExecutor(max_workers=len(PORTS))
+    try:
         futures = [
-            pool.submit(classify, item_id, text, PORTS[i % len(PORTS)])
+            pool.submit(safe_classify, item_id, text, PORTS[i % len(PORTS)])
             for i, (item_id, text) in enumerate(zip(todo["id"], todo["body"], strict=True))
         ]
         for n, future in enumerate(as_completed(futures), 1):
-            rows.append(future.result())
-            if n % 50 == 0 or n == len(futures):
+            row = future.result()
+            rows.append(row)
+            consecutive_errors = consecutive_errors + 1 if row["error"] else 0
+            status = row["error"] or f"level {row['level']}"
+            print(time.strftime("%H:%M:%S"), f"[{REASONING_EFFORT}] {n}/{len(futures)}: {status}, "
+                  f"{row['seconds']:.1f}s", flush=True)
+            if n % 10 == 0 or n == len(futures) or row["error"]:
                 done = pd.concat([done, pd.DataFrame(rows)], ignore_index=True)
                 done.to_csv(out_csv, index=False)
                 rows = []
-                print(time.strftime("%H:%M:%S"), f"{len(done)} scored, mean {done['seconds'].mean():.2f}s/item per GPU, "
-                      f"parse failures {int((~done['parse_ok'].astype(bool)).sum())}", flush=True)
+            if consecutive_errors >= MAX_CONSECUTIVE_ERRORS:
+                print(f"Stopping this pass: {consecutive_errors} failed requests in a row.")
+                show_ollama_logs()
+                stopped = True
+                break
+    finally:  # do not wait for running requests, so that the stop button works
+        pool.shutdown(wait=False, cancel_futures=True)
+    if rows:
+        done = pd.concat([done, pd.DataFrame(rows)], ignore_index=True)
+        done.to_csv(out_csv, index=False)
+    ok = done[done["error"].fillna("") == ""]
     pass_info[REASONING_EFFORT] = {
         "items": int(len(done)),
-        "effort_used": sorted(done["effort_used"].unique().tolist()),
-        "parse_failures": int((~done["parse_ok"].astype(bool)).sum()),
-        "seconds_per_item_mean": float(done["seconds"].mean()),
-        "seconds_per_item_p95": float(done["seconds"].quantile(0.95)),
-        "reasoning_chars_mean": float(done["reasoning_chars"].mean()),
+        "errors": {str(k): int(v) for k, v in done.loc[done["error"].fillna("") != "", "error"].value_counts().items()},
+        "stopped_early": stopped,
+        "effort_used": sorted(ok["effort_used"].unique().tolist()),
+        "parse_failures": int((~ok["parse_ok"].astype(bool)).sum()),
+        "seconds_per_item_mean": float(ok["seconds"].mean()),
+        "seconds_per_item_p95": float(ok["seconds"].quantile(0.95)),
+        "reasoning_chars_mean": float(ok["reasoning_chars"].mean()),
         "wall_clock_seconds_this_session": round(time.perf_counter() - wall_start, 1),
-        "level_counts": {str(k): int(v) for k, v in done["level"].value_counts(dropna=False).items()},
+        "level_counts": {str(k): int(v) for k, v in ok["level"].astype("Int64").value_counts(dropna=False).items()},
     }
+    print(f"=== effort {REASONING_EFFORT} finished:", pass_info[REASONING_EFFORT], flush=True)
+    if stopped:
+        print("Fix the problem shown above, then run this cell again: finished items are kept.")
+        break
 """
 
 PILOT_RUN_INFO = """
