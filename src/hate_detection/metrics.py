@@ -240,3 +240,75 @@ def graded_level_table(
             "flagged_share": float(flagged.mean()),
         },
     }
+
+
+def balanced_accuracy(y: np.ndarray, flag: np.ndarray) -> float:
+    """Mean of recall and specificity for a binary decision."""
+    y, flag = np.asarray(y, dtype=bool), np.asarray(flag, dtype=bool)
+    return float((flag[y].mean() + (~flag[~y]).mean()) / 2)
+
+
+def paired_decision_comparison(
+    y: np.ndarray,
+    flag_a: np.ndarray,
+    flag_b: np.ndarray,
+    n_boot: int = 2000,
+    alpha: float = 0.05,
+    seed: int = 42,
+) -> dict:
+    """Compare two binary decision rules on the same items (A minus B).
+
+    Paired bootstrap CIs for the differences in recall, false-positive rate and
+    balanced accuracy, and an exact McNemar test on the items where exactly one
+    rule is correct.
+    """
+    from scipy.stats import binomtest
+
+    y = np.asarray(y, dtype=bool)
+    a, b = np.asarray(flag_a, dtype=bool), np.asarray(flag_b, dtype=bool)
+    if not (y.shape == a.shape == b.shape):
+        raise ValueError("y, flag_a and flag_b must have the same shape")
+
+    def stats(idx: np.ndarray) -> np.ndarray:
+        yy, aa, bb = y[idx], a[idx], b[idx]
+        rec = aa[yy].mean() - bb[yy].mean()
+        fpr = aa[~yy].mean() - bb[~yy].mean()
+        bal = balanced_accuracy(yy, aa) - balanced_accuracy(yy, bb)
+        return np.array([rec, fpr, bal])
+
+    point = stats(np.arange(len(y)))
+    rng = np.random.default_rng(seed)
+    boots = []
+    for _ in range(n_boot):
+        idx = rng.integers(0, len(y), len(y))
+        if y[idx].any() and (~y[idx]).any():  # both classes needed for recall and FPR
+            boots.append(stats(idx))
+    boots = np.array(boots)
+    lo, hi = np.quantile(boots, [alpha / 2, 1 - alpha / 2], axis=0)
+    a_correct, b_correct = a == y, b == y
+    only_a, only_b = int((a_correct & ~b_correct).sum()), int((~a_correct & b_correct).sum())
+    p = binomtest(only_a, only_a + only_b, 0.5).pvalue if only_a + only_b else 1.0
+    out = {
+        name: {"diff": float(point[i]), "ci_low": float(lo[i]), "ci_high": float(hi[i])}
+        for i, name in enumerate(["recall", "fpr", "balanced_accuracy"])
+    }
+    out["mcnemar"] = {"only_a_correct": only_a, "only_b_correct": only_b, "p_value": float(p)}
+    out["decision_agreement"] = float((a == b).mean())
+    out["n"] = int(len(y))
+    return out
+
+
+def ordinal_agreement(levels_a: np.ndarray, levels_b: np.ndarray) -> dict:
+    """Agreement between two graded ratings of the same items."""
+    from sklearn.metrics import cohen_kappa_score
+
+    a, b = np.asarray(levels_a, dtype=int), np.asarray(levels_b, dtype=int)
+    if a.shape != b.shape:
+        raise ValueError("levels_a and levels_b must have the same shape")
+    return {
+        "exact_agreement": float((a == b).mean()),
+        "within_one_level": float((np.abs(a - b) <= 1).mean()),
+        "quadratic_weighted_kappa": float(cohen_kappa_score(a, b, weights="quadratic")),
+        "mean_level_a": float(a.mean()),
+        "mean_level_b": float(b.mean()),
+    }

@@ -2,12 +2,15 @@ import numpy as np
 import pytest
 
 from hate_detection.metrics import (
+    balanced_accuracy,
     bootstrap_ci,
     brier,
     confusion_at,
     expected_calibration_error,
     graded_level_table,
+    ordinal_agreement,
     paired_bootstrap,
+    paired_decision_comparison,
     pr_auc,
     precision_at_k,
     recall_at_fpr,
@@ -116,3 +119,37 @@ def test_graded_level_table():
     assert t["flag_level_ge_1"]["fpr"] == pytest.approx(0.5)
     with pytest.raises(ValueError):
         graded_level_table(np.array([4]), np.array([1]), n_levels=4)
+
+
+def test_balanced_accuracy():
+    y = np.array([1, 1, 0, 0])
+    assert balanced_accuracy(y, np.array([1, 0, 0, 0])) == pytest.approx(0.75)
+
+
+def test_paired_decision_comparison_identical_rules_have_no_difference():
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 2, 200)
+    flag = rng.integers(0, 2, 200)
+    out = paired_decision_comparison(y, flag, flag, n_boot=200)
+    assert out["balanced_accuracy"]["diff"] == 0
+    assert out["mcnemar"]["p_value"] == 1.0 and out["decision_agreement"] == 1.0
+
+
+def test_paired_decision_comparison_detects_better_rule():
+    rng = np.random.default_rng(1)
+    y = rng.integers(0, 2, 400).astype(bool)
+    good = y.copy()
+    good[:20] = ~good[:20]  # 5% errors
+    bad = y.copy()
+    bad[:120] = ~bad[:120]  # 30% errors, superset of good's errors
+    out = paired_decision_comparison(y, good, bad, n_boot=500)
+    assert out["balanced_accuracy"]["ci_low"] > 0
+    assert out["mcnemar"]["only_b_correct"] == 0 and out["mcnemar"]["p_value"] < 1e-6
+
+
+def test_ordinal_agreement():
+    a = np.array([0, 1, 2, 3, 0])
+    out = ordinal_agreement(a, a)
+    assert out["exact_agreement"] == 1.0 and out["quadratic_weighted_kappa"] == pytest.approx(1.0)
+    out = ordinal_agreement(a, np.array([0, 2, 2, 3, 1]))
+    assert out["exact_agreement"] == pytest.approx(0.6) and out["within_one_level"] == 1.0
