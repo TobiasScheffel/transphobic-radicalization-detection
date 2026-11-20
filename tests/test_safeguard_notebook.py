@@ -7,7 +7,7 @@ from hate_detection.config import PROJECT_ROOT
 
 NOTEBOOKS = [
     PROJECT_ROOT / "notebooks" / "m4_gpt_oss_safeguard_kaggle.ipynb",
-    PROJECT_ROOT / "notebooks" / "m4b_safeguard_effort_pilot_kaggle.ipynb",
+    PROJECT_ROOT / "notebooks" / "m4b_gpt_oss_safeguard_effort_pilot_kaggle.ipynb",
 ]
 POLICY = PROJECT_ROOT / "configs" / "policies" / "anti_trans_hate_v1.md"
 

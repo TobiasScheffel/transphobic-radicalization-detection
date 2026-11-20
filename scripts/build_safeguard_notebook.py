@@ -5,7 +5,7 @@ Usage: python scripts/build_safeguard_notebook.py
 The policy text is embedded verbatim, so the notebooks and configs/policies/ never
 drift apart (tests/test_safeguard_notebook.py checks this). Outputs:
 - notebooks/m4_gpt_oss_safeguard_kaggle.ipynb: full run, all items, one effort level
-- notebooks/m4b_safeguard_effort_pilot_kaggle.ipynb: reasoning-effort pilot (D-021),
+- notebooks/m4b_gpt_oss_safeguard_effort_pilot_kaggle.ipynb: reasoning-effort pilot (D-021),
   500 items sampled from the random split's train and validation sets (never test), scored
   at medium effort and again at low effort. Only the item ids are embedded. Building it
   needs data/splits/random.csv (`make audit`).
@@ -19,7 +19,7 @@ from hate_detection.config import PROJECT_ROOT, load_config
 
 POLICY_PATH = "configs/policies/anti_trans_hate_v1.md"
 NOTEBOOK_PATH = "notebooks/m4_gpt_oss_safeguard_kaggle.ipynb"
-PILOT_NOTEBOOK_PATH = "notebooks/m4b_safeguard_effort_pilot_kaggle.ipynb"
+PILOT_NOTEBOOK_PATH = "notebooks/m4b_gpt_oss_safeguard_effort_pilot_kaggle.ipynb"
 PILOT_SIZE = 500
 PILOT_SEED = 42
 
