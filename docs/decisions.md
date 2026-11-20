@@ -307,3 +307,84 @@ Kumar, A., Raghunathan, A., Jones, R., Ma, T., & Liang, P. (2022). Fine-tuning c
 **Addendum to D-015 (after M3b).** Two statements in D-015 relied on the single seed 42 and do not hold across seeds:
 - "Fine-tuned mmBERT is the weakest text model on unseen platforms": across three seeds it is on par with TF-IDF and frozen mmBERT (mean ROC-AUC 0.686 vs 0.702 and 0.703). Seed 42 was its worst seed. The conclusion that frozen Qwen3 embeddings generalize best still holds.
 - The trans-community slice warning (3.0% vs 1.4% FPR): across fine-tuning seeds the slice FPR ranges from 1.2% to 3.0%, so the earlier gap is within seed noise.
+
+---
+
+## D-018: A written, graded anti-trans hate policy
+
+**Context.** Platforms enforce written policies, not labels. Policy-following models such as gpt-oss-safeguard classify content against a policy supplied at inference time (OpenAI, 2025), so the policy itself becomes a reviewable artifact that can change without retraining.
+
+**Choice.** `configs/policies/anti_trans_hate_v1.md` defines four levels, following the structure of OpenAI's sample policy for gpt-oss-safeguard (goal, definitions, coded levels with sub-codes, decision rules, output format):
+- **AT0 — not anti-trans hate**, explicitly covering neutral news, support, **counter-speech**, **reclaimed in-group language** and policy disagreement without hostility. These are the false-positive categories found in M2 (`reports/m2/ERROR_ANALYSIS.md`).
+- **AT1 — hostility**, the VEEM *initial state*: contempt, ridicule, anger, othering.
+- **AT2 — dehumanization and identity denial**, a VEEM *initial manifestation*: slurs, pathologizing, predator/groomer framing, identity denial, "ideology/cult/contagion" framing, promoting anti-trans campaigns.
+- **AT3 — exclusion and violence**, a VEEM *extremist manifestation*: calls for exclusion, removal of rights as punishment, targeting individuals, threats or celebration of violence.
+
+**Rationale.**
+- The levels operationalize the VEEM states used in the owner's MSc thesis, so the graded output connects detection to radicalization stages instead of a yes/no label.
+- Examples are **descriptions of behavior**, not quoted or invented posts, so the policy is publishable and does not double as a list of hateful sentences.
+- Decision rules settle the cases M2 got wrong: choose the highest applicable level; quoting counts as AT0 only when the content rejects or neutrally reports it; ambiguous or very short content is AT0.
+
+**Mapping to TIDEs.** TIDEs is binary, so P(level ≥ 1) is the binary score. The graded output is reported descriptively and can be checked against Counter's radicalization levels if access is granted.
+
+**Limitations.** The policy was written by the project, not by a trust and safety team or trans community members, and has not been tested on a golden set yet. Policy wording is a hyperparameter: changing it changes results, so it is versioned (`v1`).
+
+---
+
+## D-019: Scoring LLM classifiers by answer-token probabilities, with prefix caching
+
+**Context.** Generative models answer in text, but the evaluation protocol needs a continuous score (PR-AUC, thresholds, calibration). The CPU budget also rules out reprocessing a ~900-token policy for each of 3,509 items.
+
+**Choice.**
+- **Answer-token probabilities.** The prompt ends right before the answer ("Level: " for the policy model, "Safety:" for Qwen3Guard). One forward pass gives the log-probabilities of the allowed answer tokens: digits 0–3, or Safe / Controversial / Unsafe (softmax over the candidates only). The binary score is the **log-odds** log P(level ≥ 1) − log P(level 0); the graded score is the expected level. (The first version used P(level ≥ 1) directly; see the correction below.) No text is generated, so scoring is deterministic and cheaper than generation. Token boundaries were checked against the real tokenizers: Qwen3 splits "Level: 2" into `Level`, `:`, ` `, `2`, so the prompt ends with the space and the candidates are bare digits.
+- **Prefix caching.** Everything before the content is identical for all items. Its key/value cache is computed once and copied for each item, so only the item's own tokens and a short suffix are processed. A unit test checks that cached and uncached scoring give the same probabilities.
+
+**Models.**
+- **Qwen3Guard-Gen-0.6B** (Apache-2.0): an off-the-shelf guard with a **fixed** built-in policy (categories such as Violent, Unethical Acts, Politically Sensitive Topics; no dedicated hate category, no custom policy). It shows what a generic guard catches without our definitions. Its instructions follow the content in its template, so only the 202 tokens before the content are cached.
+- **Qwen3-1.7B** (Apache-2.0, thinking disabled): a small instruction model reading our policy as the system message, i.e. "bring your own policy" on CPU. Qwen3.5-2B (2026) is newer but multimodal with hybrid linear attention; it will be benchmarked for CPU speed before being considered.
+- **gpt-oss-safeguard-20b** (Apache-2.0): the purpose-built policy reasoner, run in a Kaggle GPU notebook through Ollama (its MXFP4 build is ~14 GB and fits one T4). The notebook embeds the same policy (a test keeps them identical) and stores only item ids, levels and timings — no post text and no model reasoning. Its levels are discrete, so its ranking metrics include ties. These are GPU-notebook results, not reproduced by `make` on CPU.
+
+**First Kaggle tests (5 items, `LIMIT = 5`).** The first run fell back to the CPU: the Ollama installer did not detect the GPU, the log reported `library=cpu` with 0 B VRAM, and items took 35–242 s. The notebook now requires a GPU, installs `pciutils` so the installer detects it, and checks `ollama ps`. On a T4 the same 5 items took 10.3 s on average (Ollama 0.40.16, reasoning effort "low", no parse failures). **The levels differed between the CPU and GPU runs** even at temperature 0, because floating-point differences change long reasoning chains. Results from reasoning models are therefore tied to hardware and runtime, and the run metadata records both. The full run uses both T4s (one Ollama server per GPU) and a fixed random item order.
+
+**Correction: log-odds instead of probabilities.** The first full CPU run scored items by P(level ≥ 1), stored rounded to six decimals. Qwen3-1.7B with the policy is extremely confident: for 1,303 of 3,509 items, P(level 0) rounded to 0, so all of them had the score 1.0. The top of the ranking was one large tie that contained more than 5% of the negatives, so tie-aware recall at 5% FPR was 0 and no validation threshold met the FPR target (the model flagged nothing). The probabilities themselves were fine; the information was lost by saturation. Log-odds computed in float64 from the log-softmax keep the ordering (the scores span roughly −35 to +36, with no ties among 3,509 items), and log-odds is monotone in P(level ≥ 1), so nothing else in the method changes. The re-run reproduced the first run's probabilities to within 1e-6. Lesson: with confident generative models, check score ties before reading low-FPR metrics. A unit test now covers saturated probabilities.
+
+**Not used.** Free-text generation with parsing on CPU (slower, non-deterministic formatting failures) and NLI zero-shot classifiers (superseded, D-012).
+
+**References.**
+OpenAI. (2025, October 29). *gpt-oss-safeguard technical report*. https://openai.com/index/gpt-oss-safeguard-technical-report
+
+OpenAI. (n.d.). *gpt-oss-safeguard* [Code repository, including an example spam policy]. GitHub. Retrieved November 19, 2026, from https://github.com/openai/gpt-oss-safeguard
+
+Qwen Team. (2025). *Qwen3Guard technical report*. arXiv. https://arxiv.org/abs/2510.14276
+
+---
+
+## D-020: M4 results — zero-shot policy models generalize; gpt-oss-safeguard is a strong decision rule
+
+**Context.** Three zero-shot models were scored on all 3,509 TIDEs items and evaluated with the same protocol as the trained models (`reports/m4/REPORT.md`). Qwen3Guard-Gen-0.6B and Qwen3-1.7B + policy run on CPU (`make score-llm evaluate-llm`, log-odds scores, D-019). gpt-oss-safeguard-20b ran in the Kaggle GPU notebook (2 × T4, Ollama 0.40.16, reasoning effort "low", policy hash checked, 0 unparsed answers); its levels were imported with `scripts/import_safeguard.py`. These are **GPU-notebook results** that `make` on CPU does not reproduce; `make evaluate-llm` skips the model when its levels have not been imported.
+
+**Results (all from `reports/m4/REPORT.md`).** Operating point = threshold chosen on validation for ≤5% FPR.
+
+| Model | Test PR-AUC (random split) | Operating point: test recall / FPR | LOPO ROC-AUC mean / worst | LOPO recall @5% FPR mean | Time per item |
+|---|---|---|---|---|---|
+| TF-IDF + LogReg (trained) | 0.859 | 0.527 / 0.037 | 0.702 / 0.641 | 0.165 | – |
+| Qwen3-Embedding-0.6B + LogReg (trained head) | 0.863 | 0.434 / 0.040 | 0.750 / 0.625 | 0.205 | – |
+| mmBERT-small fine-tuned (seed 42) | 0.877 | 0.580 / 0.057 | 0.663 / 0.583 | 0.133 | – |
+| Qwen3Guard-Gen-0.6B, built-in policy | 0.706 | 0.226 / 0.064 | 0.745 / 0.579 | 0.166 | 0.51 s (CPU, 4 threads) |
+| Qwen3-1.7B + our policy | 0.767 | 0.257 / 0.030 | 0.765 / 0.611 | 0.244 | 0.84 s (CPU, 4 threads) |
+| gpt-oss-safeguard-20b + our policy | 0.703 | 0.584 / 0.054 | 0.713 / 0.644 | 0.326 | 4.4 s (one T4; p95 12.1 s) |
+
+**Interpretation.**
+- **In distribution, trained models rank best.** Both policy models are clearly below TF-IDF in PR-AUC (Qwen3-1.7B −0.091, CI [−0.148, −0.033]; gpt-oss-safeguard −0.155, CI [−0.207, −0.102]). A model trained on 2,458 labelled items from the same platforms has learned the annotators' boundary, including platform cues (D-008), which a zero-shot model cannot know.
+- **Ranking metrics understate gpt-oss-safeguard.** It answers one of four levels, so its "score" has only four values. PR-AUC and ROC-AUC interpolate across large ties, which penalizes it. As a **decision rule** it is strong: at "level ≥ 1" (the threshold validation picked) it reaches test recall 0.584 at FPR 0.054 with precision 0.89 — the same operating point as fine-tuned mmBERT (0.580 / 0.057), with no training at all. It also has the highest mean recall at 5% FPR on unseen platforms (0.326) and the best worst-platform ROC-AUC (0.644, level with TF-IDF's 0.641). For a moderation system the decision quality at a fixed FPR matters more than a full ranking.
+- **Hard cases.** Of the 25 transphobic test posts that TF-IDF ranked lowest (the M2 error-analysis set), gpt-oss-safeguard flags 10; the next best model flags 4. Reasoning over the policy helps where surface cues fail. It still flags 5 of TF-IDF's 25 worst false positives.
+- **Unseen platforms.** Zero-shot models cannot learn the platform shortcut, and they generalize at least as well as anything trained on TIDEs. Qwen3-1.7B + policy has the highest mean LOPO ROC-AUC (0.765) and beats TF-IDF in PR-AUC on held-out Reddit (+0.125, CI [+0.009, +0.229]) and Truth Social (+0.034, CI [+0.013, +0.056]). gpt-oss-safeguard beats TF-IDF and frozen Qwen3 embeddings on held-out Truth Social (CIs exclude 0); elsewhere the CIs include 0. Its fixed threshold transfers imperfectly: test FPR at "level ≥ 1" ranges from 0.3% (YouTube, where validation chose level ≥ 2) to 9.6% (Truth Social), so a new platform still needs a threshold check on a labelled sample (D-017).
+- **The written policy matters.** Same model family and scoring: our policy on Qwen3-1.7B beats the generic Qwen3Guard by +0.062 PR-AUC in distribution (CI [+0.006, +0.113]); on held-out platforms its PR-AUC is higher on 3 of 4, with CIs excluding zero on Reddit and YouTube. Model size differs (1.7B vs 0.6B), so this is not a clean ablation of the policy alone.
+- **Graded levels (section 7).** gpt-oss-safeguard: 23.8% of AT0 items are labelled transphobic, versus 87.8% (AT1), 95.4% (AT2) and 89.7% (AT3, only 39 items). It flags 28.1% of all items while 42.7% are labelled transphobic: it applies the policy more strictly than the TIDEs annotators, whose definition of transphobia is broader than our AT1 threshold. Qwen3-1.7B's levels are much noisier (AT1 55.4% positive) and it uses AT3 far more often (854 items vs 39). TIDEs has binary labels only, so this checks monotonicity, not the grading itself; Counter (graded, optional) would be needed for that.
+- **Over-enforcement.** At the operating point, gpt-oss-safeguard flags 4 of 63 non-transphobic posts from trans-community subreddits (6.3%, Wilson CI [2.5%, 15.2%]) versus 0 of 67 from other Reddit communities in the random split; with Reddit held out it is 2.6% vs 2.0%. Qwen3-1.7B flags 0 of 63. The slice is small, so this is a signal to monitor, not a conclusion. Reclaimed in-group language is a known failure mode of policy classifiers and belongs in the M6 audit.
+
+**Cost.** Compute time per 1,000 posts, from the measured mean times: Qwen3Guard-0.6B 8.5 min and Qwen3-1.7B 13.9 min on 4 CPU threads; gpt-oss-safeguard-20b 73 min on one T4 at low reasoning effort (37 min with two T4s in parallel). Inference time of the trained models was not measured separately; it is a single small forward pass per post (M7 will measure it for the cascade). Neither is cheap enough to score every post on a large platform; both fit a cascade where a cheap model screens and the policy model judges the uncertain or high-risk band (M7).
+
+**Limitations.** One policy version and one prompt; no prompt tuning, by design, to avoid fitting the test set. Content truncated at 512 tokens for the CPU models. gpt-oss-safeguard results depend on hardware and runtime (D-019) and were produced once. Qwen3Guard's built-in categories do not target hate, so it is a reference point, not a fair competitor. Qwen3-1.7B's scores are poorly calibrated (test ECE 0.067 after Platt scaling on validation, vs 0.037–0.049 for the trained models).
+
+**Consequence for M7.** Trained models are best in distribution; policy models are best on new platforms and on hard cases. This argues for a cascade (trained model first, policy model on the uncertain band) and for using a policy model on a new platform until labelled data exists, with the threshold checked on an audit sample (D-017).

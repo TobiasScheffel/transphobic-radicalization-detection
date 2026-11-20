@@ -6,6 +6,7 @@ from hate_detection.metrics import (
     brier,
     confusion_at,
     expected_calibration_error,
+    graded_level_table,
     paired_bootstrap,
     pr_auc,
     precision_at_k,
@@ -101,3 +102,17 @@ def test_wilson_interval():
     low, high = wilson_interval(25, 50)
     assert low < 0.5 < high
     assert np.isnan(wilson_interval(0, 0)[0])
+
+
+def test_graded_level_table():
+    levels = np.array([0, 0, 0, 1, 1, 3, 3, 3])
+    labels = np.array([0, 0, 1, 0, 1, 1, 1, 0])
+    t = graded_level_table(levels, labels, n_levels=4)
+    assert t["per_level"]["0"]["n"] == 3 and t["per_level"]["0"]["positives"] == 1
+    assert t["per_level"]["2"]["n"] == 0 and np.isnan(t["per_level"]["2"]["share_positive"])
+    assert t["per_level"]["3"]["share_positive"] == pytest.approx(2 / 3)
+    # level >= 1 flags 3 of 4 positives and 2 of 4 negatives
+    assert t["flag_level_ge_1"]["recall"] == pytest.approx(0.75)
+    assert t["flag_level_ge_1"]["fpr"] == pytest.approx(0.5)
+    with pytest.raises(ValueError):
+        graded_level_table(np.array([4]), np.array([1]), n_levels=4)

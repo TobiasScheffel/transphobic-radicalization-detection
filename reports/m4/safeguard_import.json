@@ -1,0 +1,20 @@
+{
+  "source_file_sha256": "2c935d0203cba66fa469d24dd62269319b73436c0d7442aa4d5b1f61b5b1fc02",
+  "items": 3509,
+  "parse_failures_counted_as_level_0": 0,
+  "level_counts": {
+    "0": 2522,
+    "1": 539,
+    "2": 409,
+    "3": 39
+  },
+  "seconds_per_item_mean": 4.404,
+  "val_test_items_missing_by_scheme": {
+    "random": 0,
+    "lopo_reddit": 0,
+    "lopo_truth_social": 0,
+    "lopo_tumblr": 0,
+    "lopo_youtube": 0
+  },
+  "note": "GPU-notebook result (Kaggle); not reproduced by make on CPU."
+}

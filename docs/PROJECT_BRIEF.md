@@ -58,6 +58,7 @@ Each milestone gets its own branch and pull request, and is done only when the c
 - Write an anti-trans hate policy with graded levels inspired by the VEEM states (hostility → dehumanization / identity denial → call for exclusion or violence), with definitions and examples paraphrased in our own words.
 - Classify against the policy with open-weight safety models: Qwen3Guard-Gen-0.6B on CPU (Qwen Team, 2025) and gpt-oss-safeguard-20b in a GPU notebook (OpenAI, 2025).
 - Compare quality, latency and cost per 1,000 items with the trained models; inspect the models' rationales on the M2 error categories.
+- *Status: done (D-018–D-020).* Added Qwen3-1.7B with the policy on CPU, because Qwen3Guard has a fixed built-in policy. Deviation: the GPU notebook stores levels and timings but **not the reasoning text**, because rationales can quote the post; instead, each model is checked on the M2 error-analysis items (`reports/m4/REPORT.md`, section 6). Cost is reported as compute time per 1,000 items, not money.
 
 **M5 – Retrieval-augmented classification (RAG)**
 - Retrieve (a) relevant policy sections and a glossary of coded terms, and (b) the most similar labeled training examples as in-context demonstrations.
