@@ -68,6 +68,9 @@ evaluation:
     reference: tfidf_lr
     models: [tfidf_lr, qwen3_emb_lr, qwen3guard_06b, policy_qwen3_17b]
     top_n: 25
+  graded_levels:               # level-vs-label tables over all items (zero-shot models only)
+    models:
+      policy_qwen3_17b: {file: data/predictions/m4/all/policy_qwen3_17b.csv, n_levels: 4}
 
 report:
   title: "# M4 policy-based LLM classifiers: results"

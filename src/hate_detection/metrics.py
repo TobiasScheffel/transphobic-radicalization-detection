@@ -201,3 +201,42 @@ def wilson_interval(successes: int, n: int, alpha: float = 0.05) -> tuple[float,
     centre = (phat + z**2 / (2 * n)) / denom
     half = z * np.sqrt(phat * (1 - phat) / n + z**2 / (4 * n**2)) / denom
     return float(centre - half), float(centre + half)
+
+
+def graded_level_table(
+    levels: np.ndarray, labels: np.ndarray, n_levels: int, alpha: float = 0.05
+) -> dict:
+    """How a graded classifier's levels line up with binary labels.
+
+    For each level: item count, share of items labelled positive (with Wilson CI). Also
+    the classifier's own binary decision "level >= 1" (no threshold tuning): recall and
+    false-positive rate. Levels must be integers in 0..n_levels-1.
+    """
+    levels = np.asarray(levels, dtype=int)
+    labels = np.asarray(labels, dtype=int)
+    if levels.shape != labels.shape:
+        raise ValueError("levels and labels must have the same shape")
+    if levels.min() < 0 or levels.max() >= n_levels:
+        raise ValueError(f"levels must lie in 0..{n_levels - 1}")
+    per_level = {}
+    for k in range(n_levels):
+        mask = levels == k
+        n, pos = int(mask.sum()), int(labels[mask].sum())
+        low, high = wilson_interval(pos, n, alpha)
+        per_level[str(k)] = {
+            "n": n,
+            "positives": pos,
+            "share_positive": pos / n if n else float("nan"),
+            "ci_low": low,
+            "ci_high": high,
+        }
+    flagged = levels >= 1
+    n_pos, n_neg = int((labels == 1).sum()), int((labels == 0).sum())
+    return {
+        "per_level": per_level,
+        "flag_level_ge_1": {
+            "recall": float(flagged[labels == 1].mean()) if n_pos else float("nan"),
+            "fpr": float(flagged[labels == 0].mean()) if n_neg else float("nan"),
+            "flagged_share": float(flagged.mean()),
+        },
+    }

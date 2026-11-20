@@ -6,7 +6,9 @@ LEVELS_CSV is gpt_oss_safeguard_20b_levels.csv downloaded from the Kaggle notebo
 
 The CSV holds item ids and policy levels 0-3 (no text). The level is used as an
 ordinal score; items whose answer could not be parsed count as level 0 and are
-reported. Writes data/predictions/m4/<scheme>/gpt_oss_safeguard_20b.csv and
+reported. Writes data/predictions/m4/<scheme>/gpt_oss_safeguard_20b.csv, the
+id/level table data/predictions/m4/all/gpt_oss_safeguard_20b.csv (for the graded-level
+section of the report) and
 reports/m4/safeguard_import.json. These are GPU-notebook results: `make` on CPU
 does not reproduce them.
 """
@@ -42,6 +44,8 @@ def main() -> None:
     levels["score"] = levels["level"].fillna(0).astype(int)
 
     pred_dir = PROJECT_ROOT / cfg["predictions_dir"]
+    (pred_dir / "all").mkdir(parents=True, exist_ok=True)
+    levels[["id", "level"]].to_csv(pred_dir / "all" / f"{NAME}.csv", index=False)
     missing_ids = {}
     for scheme in cfg["split_schemes"]:
         split = pd.read_csv(

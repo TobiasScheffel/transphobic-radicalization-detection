@@ -27,6 +27,7 @@ from hate_detection.metrics import (  # noqa: E402
     brier,
     confusion_at,
     expected_calibration_error,
+    graded_level_table,
     paired_bootstrap,
     pr_auc,
     precision_at_k,
@@ -203,6 +204,47 @@ def error_overlap(
 
 
 # ---------------------------------------------------------------- figures
+
+
+def graded_levels(data_cfg: dict, gl_cfg: dict, alpha: float) -> dict:
+    """Level-vs-label tables for graded (policy) classifiers over all items.
+
+    The models are zero-shot (never trained on TIDEs), so all items can be used. A
+    levels file holds either a ``level`` column (missing = unparsed answer, counted as
+    level 0 and reported) or log-probabilities ``logp_*`` (level = argmax).
+    """
+    items = pd.read_csv(
+        PROJECT_ROOT / data_cfg["paths"]["processed"] / "tides.csv", dtype={"id": str}
+    )[["id", "label", "platform"]]
+    out = {}
+    for m, spec in gl_cfg["models"].items():
+        lv = pd.read_csv(PROJECT_ROOT / spec["file"], dtype={"id": str})
+        if "level" in lv.columns:
+            unparsed = int(lv["level"].isna().sum())
+            lv["level_used"] = lv["level"].fillna(0).astype(int)
+        else:
+            unparsed = 0
+            lv["level_used"] = (
+                lv[[c for c in lv.columns if c.startswith("logp_")]].to_numpy().argmax(1)
+            )
+        merged = items.merge(lv[["id", "level_used"]], on="id", validate="one_to_one")
+        table = graded_level_table(
+            merged["level_used"].to_numpy(), merged["label"].to_numpy(), spec["n_levels"], alpha
+        )
+        dist = pd.crosstab(merged["platform"], merged["level_used"], normalize="index")
+        dist = dist.reindex(columns=range(spec["n_levels"]), fill_value=0.0)
+        table.update(
+            {
+                "items": int(len(merged)),
+                "unparsed_counted_as_level_0": unparsed,
+                "level_share_by_platform": {
+                    p: {str(k): float(v) for k, v in row.items()} for p, row in dist.iterrows()
+                },
+                "positive_rate_by_platform": merged.groupby("platform")["label"].mean().to_dict(),
+            }
+        )
+        out[m] = table
+    return out
 
 
 def _style(ax) -> None:
@@ -487,6 +529,50 @@ def build_report(res: dict, cfg: dict, rc: dict, config_path: str) -> str:
             lines.append(
                 f"| {LABELS[m]} | {v['reference_fps_still_flagged']} | {v['reference_fns_now_flagged']} |"
             )
+    if "graded_levels" in res:
+        lines += [
+            "",
+            "## 7. Graded levels vs binary labels",
+            "Policy levels AT0–AT3 (`configs/policies/anti_trans_hate_v1.md`) against the TIDEs binary label, over "
+            "**all items** (the models are zero-shot, so no item was seen in training). The level is the model's "
+            "most likely answer. TIDEs has no graded labels, so this checks only that higher levels mean "
+            "more transphobic items, not that the grading is right.",
+        ]
+        for m, g in res["graded_levels"].items():
+            f = g["flag_level_ge_1"]
+            lines += [
+                "",
+                f"**{LABELS[m]}** ({g['items']} items"
+                + (
+                    f", {g['unparsed_counted_as_level_0']} unparsed answers counted as level 0"
+                    if g["unparsed_counted_as_level_0"]
+                    else ""
+                )
+                + f'). Own decision "level ≥ 1" without threshold tuning: recall {f["recall"]:.3f}, '
+                f"FPR {f['fpr']:.3f}, flags {f['flagged_share']:.1%} of items.",
+                "",
+                "| Level | Items | Share transphobic (95% CI) |",
+                "|---|---|---|",
+            ]
+            for k, v in g["per_level"].items():
+                share = (
+                    f"{v['share_positive']:.3f} [{v['ci_low']:.3f}, {v['ci_high']:.3f}]"
+                    if v["n"]
+                    else "–"
+                )
+                lines.append(f"| AT{k} | {v['n']} | {share} |")
+            levels = list(next(iter(g["level_share_by_platform"].values())))
+            lines += [
+                "",
+                "| Platform | Positive rate | " + " | ".join(f"Share AT{k}" for k in levels) + " |",
+                "|---|---|" + "---|" * len(levels),
+            ]
+            for p, row in g["level_share_by_platform"].items():
+                lines.append(
+                    f"| {p} | {g['positive_rate_by_platform'][p]:.3f} | "
+                    + " | ".join(f"{row[k]:.2f}" for k in levels)
+                    + " |"
+                )
     lines += [
         "",
         "## References",
@@ -578,6 +664,9 @@ def main() -> None:
         res["error_overlap"] = error_overlap(
             preds, res, eo["scheme"], eo["reference"], eo["models"], eo["top_n"]
         )
+
+    if "graded_levels" in ev:
+        res["graded_levels"] = graded_levels(data_cfg, ev["graded_levels"], ev["alpha"])
 
     (out / "metrics.json").write_text(json.dumps(res, indent=2) + "\n")
     plot_lopo(
