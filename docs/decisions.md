@@ -292,7 +292,7 @@ Kumar, A., Raghunathan, A., Jones, R., Ma, T., & Liang, P. (2022). Fine-tuning c
 **Context.** Generative models answer in text, but the evaluation protocol needs a continuous score (PR-AUC, thresholds, calibration). The CPU budget also rules out reprocessing a ~900-token policy for each of 3,509 items.
 
 **Choice.**
-- **Answer-token probabilities.** The prompt ends right before the answer ("Level: " for the policy model, "Safety:" for Qwen3Guard). One forward pass gives the probabilities of the allowed answer tokens: digits 0–3, or Safe / Controversial / Unsafe. The binary score is P(level ≥ 1); the graded score is the expected level. No text is generated, so scoring is deterministic and cheaper than generation. Token boundaries were checked against the real tokenizers: Qwen3 splits "Level: 2" into `Level`, `:`, ` `, `2`, so the prompt ends with the space and the candidates are bare digits.
+- **Answer-token probabilities.** The prompt ends right before the answer ("Level: " for the policy model, "Safety:" for Qwen3Guard). One forward pass gives the log-probabilities of the allowed answer tokens: digits 0–3, or Safe / Controversial / Unsafe (softmax over the candidates only). The binary score is the **log-odds** log P(level ≥ 1) − log P(level 0); the graded score is the expected level. (The first version used P(level ≥ 1) directly; see the correction below.) No text is generated, so scoring is deterministic and cheaper than generation. Token boundaries were checked against the real tokenizers: Qwen3 splits "Level: 2" into `Level`, `:`, ` `, `2`, so the prompt ends with the space and the candidates are bare digits.
 - **Prefix caching.** Everything before the content is identical for all items. Its key/value cache is computed once and copied for each item, so only the item's own tokens and a short suffix are processed. A unit test checks that cached and uncached scoring give the same probabilities.
 
 **Models.**
@@ -302,6 +302,8 @@ Kumar, A., Raghunathan, A., Jones, R., Ma, T., & Liang, P. (2022). Fine-tuning c
 
 **First Kaggle tests (5 items, `LIMIT = 5`).** The first run fell back to the CPU: the Ollama installer did not detect the GPU, the log reported `library=cpu` with 0 B VRAM, and items took 35–242 s. The notebook now requires a GPU, installs `pciutils` so the installer detects it, and checks `ollama ps`. On a T4 the same 5 items took 10.3 s on average (Ollama 0.40.16, reasoning effort "low", no parse failures). **The levels differed between the CPU and GPU runs** even at temperature 0, because floating-point differences change long reasoning chains. Results from reasoning models are therefore tied to hardware and runtime, and the run metadata records both. The full run uses both T4s (one Ollama server per GPU) and a fixed random item order.
 
+**Correction: log-odds instead of probabilities.** The first full CPU run scored items by P(level ≥ 1), stored rounded to six decimals. Qwen3-1.7B with the policy is extremely confident: for 1,303 of 3,509 items, P(level 0) rounded to 0, so all of them had the score 1.0. The top of the ranking was one large tie that contained more than 5% of the negatives, so tie-aware recall at 5% FPR was 0 and no validation threshold met the FPR target (the model flagged nothing). The probabilities themselves were fine; the information was lost by saturation. Log-odds computed in float64 from the log-softmax keep the ordering (the scores span roughly −35 to +36, with no ties among 3,509 items), and log-odds is monotone in P(level ≥ 1), so nothing else in the method changes. The re-run reproduced the first run's probabilities to within 1e-6. Lesson: with confident generative models, check score ties before reading low-FPR metrics. A unit test now covers saturated probabilities.
+
 **Not used.** Free-text generation with parsing on CPU (slower, non-deterministic formatting failures) and NLI zero-shot classifiers (superseded, D-012).
 
 **References.**
@@ -310,3 +312,28 @@ OpenAI. (2025, October 29). *gpt-oss-safeguard technical report*. https://openai
 OpenAI. (n.d.). *gpt-oss-safeguard* [Code repository, including an example spam policy]. GitHub. Retrieved November 19, 2026, from https://github.com/openai/gpt-oss-safeguard
 
 Qwen Team. (2025). *Qwen3Guard technical report*. arXiv. https://arxiv.org/abs/2510.14276
+
+## D-020: M4 results (CPU models) — a written policy helps a small LLM most on unseen platforms
+
+**Context.** Two zero-shot CPU models were scored on all 3,509 TIDEs items with the log-odds score of D-019 and evaluated with the same protocol as the trained models (`make score-llm`, `make evaluate-llm`; `reports/m4/REPORT.md`). gpt-oss-safeguard-20b (Kaggle GPU) is added once its full run is imported.
+
+**Results (all from `reports/m4/REPORT.md`).**
+
+| Model | Test PR-AUC (random split) | LOPO ROC-AUC mean / worst | LOPO recall @5% FPR mean | CPU s/item |
+|---|---|---|---|---|
+| TF-IDF + LogReg (trained) | 0.859 | 0.702 / 0.641 | 0.165 | – |
+| Qwen3-Embedding-0.6B + LogReg (trained head) | 0.863 | 0.750 / 0.625 | 0.205 | – |
+| mmBERT-small fine-tuned (seed 42) | 0.877 | 0.663 / 0.583 | 0.133 | – |
+| Qwen3Guard-Gen-0.6B, built-in policy | 0.706 | 0.745 / 0.579 | 0.166 | 0.51 |
+| Qwen3-1.7B + our policy | 0.767 | 0.765 / 0.611 | 0.244 | 0.84 |
+
+**Interpretation.**
+- **In distribution, trained models win clearly.** The policy LLM is 0.09 PR-AUC below TF-IDF (paired bootstrap 95% CI [−0.148, −0.033]). A model that has seen 2,458 labelled training items from the same platforms has learned the annotators' boundary, including platform cues (D-008), which a zero-shot model cannot know.
+- **On unseen platforms the zero-shot policy model is competitive or better.** It has the highest mean LOPO ROC-AUC and recall at 5% FPR of all models so far, and it beats TF-IDF in PR-AUC on held-out Reddit (+0.125, CI [+0.009, +0.229]) and Truth Social (+0.034, CI [+0.013, +0.056]). It is worse on Tumblr (−0.055), where all models struggle. Differences to frozen Qwen3 embeddings are within the CIs except on Truth Social. This fits the expectation that a model without training on the label cannot learn the label's platform shortcut.
+- **The written policy matters.** Same model family, same scoring: our policy on Qwen3-1.7B beats the generic Qwen3Guard by +0.062 PR-AUC in distribution (CI [+0.006, +0.113]); on held-out platforms its PR-AUC is higher on 3 of 4, with CIs excluding zero on Reddit and YouTube. Model size differs too (1.7B vs 0.6B), so this is not a clean ablation of the policy alone.
+- **Over-enforcement.** At the operating threshold the policy model has 0 false positives in the trans-community Reddit slice (n = 63; Wilson CI up to 0.057). Qwen3Guard flags 2 of them (3.2%); a generic guard has no notion of reclaimed or in-group language.
+- **Graded levels (section 7).** The share of transphobic items rises from AT0 (18%) to AT1 (55%) and AT2/AT3 (93% / 79%; AT2 is rare, 30 items). The ordering AT2 > AT3 is within noise for AT2. TIDEs has binary labels, so this does not validate the grading itself; it shows the levels are not arbitrary. The policy's own decision "level ≥ 1" catches 78% of transphobic items at 28% FPR — far too many false positives for automatic action, but plausible for a review queue.
+
+**Limitations.** One prompt and one policy version; no prompt tuning (by design, to avoid fitting the test set). Truncation at 512 content tokens. Qwen3Guard's built-in categories do not target hate, so it is a reference point, not a fair competitor. The policy model's scores are poorly calibrated (test ECE 0.067 after Platt scaling on validation, vs 0.037–0.049 for the trained models).
+
+**Consequence for M7.** The pattern — trained models in distribution, policy LLM out of distribution — argues for a cascade or for using the policy LLM on new platforms until labelled data exists, which the onboarding process (D-017) can test.
