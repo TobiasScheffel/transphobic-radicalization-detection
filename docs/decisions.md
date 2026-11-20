@@ -289,3 +289,21 @@ Kumar, A., Raghunathan, A., Jones, R., Ma, T., & Liang, P. (2022). Fine-tuning c
 **Platform as context, not as a feature.** Using the platform to route content, set thresholds, calibrate and report is legitimate, because it reflects different operating conditions. Using it as a model input lets the model learn "content from this platform is usually hateful", which penalizes everyone on high-rate platforms for others' behavior (D-006).
 
 **Experiment (M7).** Simulate audit samples of 50, 100 and 200 items per held-out platform and measure how quickly per-platform thresholds meet the FPR target and how much each model improves with target data.
+
+**Results (M3b; `reports/m3/REPORT.md`, sections 1, 2 and 7).**
+
+| Model (3 seeds) | PR-AUC in-distribution, mean [min, max] | ROC-AUC unseen platform, mean [min, max] | Worst platform ROC-AUC, mean [min, max] |
+|---|---|---|---|
+| mmBERT-small fine-tuned | 0.870 [0.867, 0.877] | 0.686 [0.663, 0.702] | 0.618 [0.583, 0.640] |
+| mmBERT-small LP-FT | 0.876 [0.866, 0.881] | 0.681 [0.667, 0.691] | 0.621 [0.576, 0.647] |
+| *Reference: TF-IDF + LogReg (deterministic)* | 0.859 | 0.702 | 0.641 |
+| *Reference: Qwen3-Embedding-0.6B + LogReg (deterministic)* | 0.863 | 0.750 | 0.625 |
+
+- **Seeds matter as much as the method.** The spread across seeds on unseen platforms (0.663–0.702) is as large as the differences between models in D-015. Single-seed comparisons of fine-tuned models are therefore unreliable on this dataset.
+- **LP-FT does not help here.** Averaged over seeds it matches plain fine-tuning (0.681 vs 0.686). Per platform (seed 42) it is significantly better on Truth Social (+0.053 PR-AUC, paired CI [+0.030, +0.074]) and significantly worse on YouTube (−0.109, [−0.162, −0.051]), so the effect is platform-specific, not a general fix.
+- **The frozen embedding model remains the most robust choice for new platforms:** its mean ROC-AUC on unseen platforms (0.750) is above every fine-tuned and LP-FT run.
+- **Why LP-FT may not help:** with ~2,200 training texts the probe stage converged early (best probe step 75–300), and the full fine-tuning afterwards reused the plain fine-tuning learning rate (5e-5) instead of a rate tuned for the LP-FT stage, which may still move the features far from the pretrained ones regardless of the head's starting point. A smaller fine-tuning learning rate and more data per platform are the untested levers.
+
+**Addendum to D-015 (after M3b).** Two statements in D-015 relied on the single seed 42 and do not hold across seeds:
+- "Fine-tuned mmBERT is the weakest text model on unseen platforms": across three seeds it is on par with TF-IDF and frozen mmBERT (mean ROC-AUC 0.686 vs 0.702 and 0.703). Seed 42 was its worst seed. The conclusion that frozen Qwen3 embeddings generalize best still holds.
+- The trans-community slice warning (3.0% vs 1.4% FPR): across fine-tuning seeds the slice FPR ranges from 1.2% to 3.0%, so the earlier gap is within seed noise.
