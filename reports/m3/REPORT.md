@@ -12,6 +12,11 @@ Test items: 525, share transphobic 0.430. Recall@FPR is threshold-free (best poi
 | mmBERT-small frozen + LogReg | 0.799 [0.741, 0.854] | 0.867 [0.838, 0.895] | 0.044 [0.004, 0.252] | 0.407 [0.236, 0.532] | 0.87 | 0.341 / 0.040 | 0.149 | 0.054 |
 | Qwen3-Embedding-0.6B + LogReg | 0.863 [0.819, 0.901] | 0.896 [0.872, 0.920] | 0.301 [0.106, 0.396] | 0.491 [0.372, 0.629] | 0.90 | 0.434 / 0.040 | 0.132 | 0.049 |
 | mmBERT-small fine-tuned | 0.877 [0.833, 0.915] | 0.905 [0.879, 0.929] | 0.296 [0.075, 0.476] | 0.553 [0.441, 0.708] | 0.95 | 0.580 / 0.057 | 0.124 | 0.037 |
+| mmBERT-small fine-tuned (seed 43) | 0.868 [0.821, 0.908] | 0.897 [0.870, 0.922] | 0.261 [0.049, 0.475] | 0.624 [0.456, 0.697] | 0.94 | 0.553 / 0.037 | 0.127 | 0.022 |
+| mmBERT-small fine-tuned (seed 44) | 0.867 [0.822, 0.903] | 0.902 [0.876, 0.925] | 0.190 [0.125, 0.396] | 0.500 [0.388, 0.655] | 0.90 | 0.491 / 0.037 | 0.129 | 0.049 |
+| mmBERT-small LP-FT | 0.881 [0.841, 0.913] | 0.904 [0.878, 0.928] | 0.350 [0.191, 0.455] | 0.566 [0.418, 0.672] | 0.93 | 0.531 / 0.047 | 0.126 | 0.029 |
+| mmBERT-small LP-FT (seed 43) | 0.866 [0.816, 0.909] | 0.899 [0.872, 0.924] | 0.190 [0.028, 0.468] | 0.580 [0.425, 0.690] | 0.94 | 0.509 / 0.040 | 0.128 | 0.035 |
+| mmBERT-small LP-FT (seed 44) | 0.880 [0.841, 0.912] | 0.904 [0.879, 0.927] | 0.314 [0.225, 0.459] | 0.571 [0.437, 0.639] | 0.94 | 0.540 / 0.047 | 0.126 | 0.029 |
 
 ![Reliability diagram](figures/reliability_mmbert_ft_random.png)
 
@@ -23,22 +28,37 @@ Test items: 525, share transphobic 0.430. Recall@FPR is threshold-free (best poi
 | random | Qwen3-Embedding-0.6B + LogReg vs TF-IDF + LogReg | +0.005 | [-0.032, +0.042] | 0.384 |
 | random | mmBERT-small fine-tuned vs mmBERT-small frozen + LogReg | +0.078 | [+0.028, +0.123] | 0.000 |
 | random | mmBERT-small fine-tuned vs Qwen3-Embedding-0.6B + LogReg | +0.013 | [-0.023, +0.046] | 0.218 |
+| random | mmBERT-small LP-FT vs mmBERT-small fine-tuned | +0.004 | [-0.019, +0.030] | 0.399 |
+| random | mmBERT-small LP-FT vs Qwen3-Embedding-0.6B + LogReg | +0.017 | [-0.016, +0.054] | 0.153 |
+| random | mmBERT-small LP-FT vs TF-IDF + LogReg | +0.022 | [-0.010, +0.054] | 0.085 |
 | lopo_reddit | mmBERT-small fine-tuned vs TF-IDF + LogReg | -0.023 | [-0.097, +0.031] | 0.796 |
 | lopo_reddit | Qwen3-Embedding-0.6B + LogReg vs TF-IDF + LogReg | +0.154 | [+0.047, +0.253] | 0.003 |
 | lopo_reddit | mmBERT-small fine-tuned vs mmBERT-small frozen + LogReg | -0.087 | [-0.164, -0.031] | 1.000 |
 | lopo_reddit | mmBERT-small fine-tuned vs Qwen3-Embedding-0.6B + LogReg | -0.177 | [-0.277, -0.082] | 1.000 |
+| lopo_reddit | mmBERT-small LP-FT vs mmBERT-small fine-tuned | +0.060 | [-0.002, +0.135] | 0.033 |
+| lopo_reddit | mmBERT-small LP-FT vs Qwen3-Embedding-0.6B + LogReg | -0.117 | [-0.228, -0.006] | 0.985 |
+| lopo_reddit | mmBERT-small LP-FT vs TF-IDF + LogReg | +0.037 | [-0.057, +0.123] | 0.230 |
 | lopo_truth_social | mmBERT-small fine-tuned vs TF-IDF + LogReg | -0.038 | [-0.064, -0.011] | 0.998 |
 | lopo_truth_social | Qwen3-Embedding-0.6B + LogReg vs TF-IDF + LogReg | +0.012 | [-0.010, +0.037] | 0.156 |
 | lopo_truth_social | mmBERT-small fine-tuned vs mmBERT-small frozen + LogReg | -0.046 | [-0.066, -0.025] | 1.000 |
 | lopo_truth_social | mmBERT-small fine-tuned vs Qwen3-Embedding-0.6B + LogReg | -0.050 | [-0.075, -0.023] | 1.000 |
+| lopo_truth_social | mmBERT-small LP-FT vs mmBERT-small fine-tuned | +0.053 | [+0.030, +0.074] | 0.000 |
+| lopo_truth_social | mmBERT-small LP-FT vs Qwen3-Embedding-0.6B + LogReg | +0.003 | [-0.019, +0.023] | 0.390 |
+| lopo_truth_social | mmBERT-small LP-FT vs TF-IDF + LogReg | +0.015 | [+0.000, +0.030] | 0.020 |
 | lopo_tumblr | mmBERT-small fine-tuned vs TF-IDF + LogReg | -0.037 | [-0.071, +0.001] | 0.969 |
 | lopo_tumblr | Qwen3-Embedding-0.6B + LogReg vs TF-IDF + LogReg | -0.036 | [-0.072, -0.000] | 0.975 |
 | lopo_tumblr | mmBERT-small fine-tuned vs mmBERT-small frozen + LogReg | +0.021 | [-0.009, +0.055] | 0.083 |
 | lopo_tumblr | mmBERT-small fine-tuned vs Qwen3-Embedding-0.6B + LogReg | -0.001 | [-0.033, +0.035] | 0.493 |
+| lopo_tumblr | mmBERT-small LP-FT vs mmBERT-small fine-tuned | +0.007 | [-0.016, +0.029] | 0.254 |
+| lopo_tumblr | mmBERT-small LP-FT vs Qwen3-Embedding-0.6B + LogReg | +0.006 | [-0.028, +0.042] | 0.345 |
+| lopo_tumblr | mmBERT-small LP-FT vs TF-IDF + LogReg | -0.030 | [-0.064, +0.006] | 0.946 |
 | lopo_youtube | mmBERT-small fine-tuned vs TF-IDF + LogReg | -0.019 | [-0.087, +0.047] | 0.718 |
 | lopo_youtube | Qwen3-Embedding-0.6B + LogReg vs TF-IDF + LogReg | +0.017 | [-0.053, +0.088] | 0.343 |
 | lopo_youtube | mmBERT-small fine-tuned vs mmBERT-small frozen + LogReg | +0.045 | [-0.016, +0.106] | 0.065 |
 | lopo_youtube | mmBERT-small fine-tuned vs Qwen3-Embedding-0.6B + LogReg | -0.036 | [-0.096, +0.024] | 0.872 |
+| lopo_youtube | mmBERT-small LP-FT vs mmBERT-small fine-tuned | -0.109 | [-0.162, -0.051] | 0.999 |
+| lopo_youtube | mmBERT-small LP-FT vs Qwen3-Embedding-0.6B + LogReg | -0.145 | [-0.210, -0.069] | 1.000 |
+| lopo_youtube | mmBERT-small LP-FT vs TF-IDF + LogReg | -0.128 | [-0.199, -0.053] | 1.000 |
 
 ## 2. Unseen platforms (leave-one-platform-out)
 ROC-AUC and recall@FPR do not depend on the positive rate, so they are comparable across platforms; PR-AUC is shown as lift over the platform's positive rate. Mean and **worst** platform across the four rotations.
@@ -50,6 +70,11 @@ ROC-AUC and recall@FPR do not depend on the positive rate, so they are comparabl
 | mmBERT-small frozen + LogReg | 0.703 | 0.616 (Tumblr) | 0.164 | 0.073 (Tumblr) | 1.91× |
 | Qwen3-Embedding-0.6B + LogReg | 0.750 | 0.625 (Tumblr) | 0.205 | 0.105 (Tumblr) | 2.38× |
 | mmBERT-small fine-tuned | 0.663 | 0.583 (Truth Social) | 0.133 | 0.063 (Truth Social) | 1.62× |
+| mmBERT-small fine-tuned (seed 43) | 0.691 | 0.631 (Truth Social) | 0.143 | 0.069 (Tumblr) | 1.83× |
+| mmBERT-small fine-tuned (seed 44) | 0.702 | 0.640 (Tumblr) | 0.131 | 0.064 (Truth Social) | 1.75× |
+| mmBERT-small LP-FT | 0.685 | 0.640 (Tumblr) | 0.135 | 0.099 (Tumblr) | 1.73× |
+| mmBERT-small LP-FT (seed 43) | 0.691 | 0.647 (Tumblr) | 0.150 | 0.103 (Tumblr) | 1.52× |
+| mmBERT-small LP-FT (seed 44) | 0.667 | 0.576 (Tumblr) | 0.121 | 0.034 (Tumblr) | 1.79× |
 
 ![LOPO recall](figures/lopo_recall_at_5pct_fpr.png)
 
@@ -79,6 +104,10 @@ If a model has learned the platform, non-transphobic items from high-rate platfo
 | mmBERT-small fine-tuned | Truth Social | 146 | 0.863 | 0.817 | 0.300 | 0.475 |
 | mmBERT-small fine-tuned | Tumblr | 131 | 0.534 | 0.286 | 0.082 | 0.319 |
 | mmBERT-small fine-tuned | Youtube | 109 | 0.193 | 0.381 | 0.057 | 0.213 |
+| mmBERT-small LP-FT | Reddit | 139 | 0.065 | 0.000 | 0.000 | 0.113 |
+| mmBERT-small LP-FT | Truth Social | 146 | 0.863 | 0.778 | 0.300 | 0.458 |
+| mmBERT-small LP-FT | Tumblr | 131 | 0.534 | 0.229 | 0.066 | 0.357 |
+| mmBERT-small LP-FT | Youtube | 109 | 0.193 | 0.286 | 0.045 | 0.216 |
 
 ## 4. Label shift: estimating an unseen platform's rate without labels
 Scores are Platt-scaled on validation (rate = validation rate), then the EM procedure of Saerens et al. (2002) re-estimates the held-out platform's rate from its unlabeled scores. mmBERT-small fine-tuned.
@@ -101,10 +130,12 @@ False-positive rate on **non-transphobic** test items at the operating threshold
 | random | mmBERT-small frozen + LogReg | 0.000 [0.000, 0.057] (n=63) | 0.000 [0.000, 0.054] (n=67) | 0.040 [0.023, 0.069] (n=299) |
 | random | Qwen3-Embedding-0.6B + LogReg | 0.000 [0.000, 0.057] (n=63) | 0.000 [0.000, 0.054] (n=67) | 0.040 [0.023, 0.069] (n=299) |
 | random | mmBERT-small fine-tuned | 0.016 [0.003, 0.085] (n=63) | 0.000 [0.000, 0.054] (n=67) | 0.057 [0.036, 0.089] (n=299) |
+| random | mmBERT-small LP-FT | 0.000 [0.000, 0.057] (n=63) | 0.000 [0.000, 0.054] (n=67) | 0.047 [0.028, 0.077] (n=299) |
 | lopo_reddit | TF-IDF + LogReg | 0.019 [0.009, 0.036] (n=429) | 0.023 [0.012, 0.041] (n=444) | 0.021 [0.013, 0.032] (n=873) |
 | lopo_reddit | mmBERT-small frozen + LogReg | 0.002 [0.000, 0.013] (n=429) | 0.007 [0.002, 0.020] (n=444) | 0.005 [0.002, 0.012] (n=873) |
 | lopo_reddit | Qwen3-Embedding-0.6B + LogReg | 0.005 [0.001, 0.017] (n=429) | 0.027 [0.016, 0.047] (n=444) | 0.016 [0.010, 0.027] (n=873) |
 | lopo_reddit | mmBERT-small fine-tuned | 0.030 [0.018, 0.051] (n=429) | 0.014 [0.006, 0.029] (n=444) | 0.022 [0.014, 0.034] (n=873) |
+| lopo_reddit | mmBERT-small LP-FT | 0.030 [0.018, 0.051] (n=429) | 0.016 [0.008, 0.032] (n=444) | 0.023 [0.015, 0.035] (n=873) |
 
 ## 6. Do the new models fix the baseline's worst errors?
 The 25 highest-scored non-transphobic and 25 lowest-scored transphobic test items of **TF-IDF + LogReg** (random split; the items reviewed by hand in `reports/m2/ERROR_ANALYSIS.md`). Each model is applied at its own operating threshold.
@@ -115,6 +146,15 @@ The 25 highest-scored non-transphobic and 25 lowest-scored transphobic test item
 | mmBERT-small frozen + LogReg | 8 | 0 |
 | Qwen3-Embedding-0.6B + LogReg | 7 | 1 |
 | mmBERT-small fine-tuned | 11 | 1 |
+| mmBERT-small LP-FT | 9 | 0 |
+
+## 7. Seed variation
+Runs that differ only in the random seed (initialization of the classification head and batch order). Mean [min, max] across seeds.
+
+| Model | Seeds | PR-AUC in-distribution | ROC-AUC in-distribution | ROC-AUC unseen platform (mean) | ROC-AUC unseen platform (worst) | Recall @5% FPR unseen platform (mean) |
+|---|---|---|---|---|---|---|
+| mmBERT-small fine-tuned | 3 | 0.870 [0.867, 0.877] | 0.901 [0.897, 0.905] | 0.686 [0.663, 0.702] | 0.618 [0.583, 0.640] | 0.136 [0.131, 0.143] |
+| mmBERT-small LP-FT | 3 | 0.876 [0.866, 0.881] | 0.902 [0.899, 0.904] | 0.681 [0.667, 0.691] | 0.621 [0.576, 0.647] | 0.135 [0.121, 0.150] |
 
 ## References
 Saerens, M., Latinne, P., & Decaestecker, C. (2002). Adjusting the outputs of a classifier to new a priori probabilities: A simple procedure. *Neural Computation, 14*(1), 21–41. https://doi.org/10.1162/089976602753284446

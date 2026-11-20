@@ -32,7 +32,7 @@ Provenance, terms of use, checksums and known issues are in [`docs/DATA.md`](doc
 | M0 | Scaffold: packaging, lint, tests, CI | done |
 | M1 | Data download, EDA, duplicates, leakage audit, grouped and leave-one-platform-out splits | done |
 | M2 | Baselines: trivial, metadata reference, two lexicons, TF-IDF + LogReg (with and without platform reweighting) | done |
-| M3 | Modern encoder (mmBERT-small) fine-tuned on CPU; frozen-embedding baselines (mmBERT, Qwen3-Embedding) | done |
+| M3 | Modern encoder (mmBERT-small) fine-tuned on CPU; frozen-embedding baselines (mmBERT, Qwen3-Embedding); 3 seeds and LP-FT | done |
 | M4 | LLM safety classifiers with a written, graded policy (Qwen3Guard, gpt-oss-safeguard) | planned |
 | M5 | Retrieval-augmented classification: policy sections and similar labeled examples | planned |
 | M6 | Label noise, annotator disagreement, confident learning, owner audit | planned |
@@ -57,14 +57,17 @@ Every number here comes from a committed run: `make audit` (M1), `make train-bas
 | TF-IDF + LogReg, platform-reweighted | 0.832 [0.779, 0.874] | 0.865 | 0.684 / 0.642 |
 | mmBERT-small frozen + LogReg | 0.799 [0.741, 0.854] | 0.867 | 0.703 / 0.616 |
 | Qwen3-Embedding-0.6B frozen + LogReg | 0.863 [0.819, 0.901] | 0.896 | **0.750** / 0.625 |
-| mmBERT-small fine-tuned | **0.877** [0.833, 0.915] | **0.905** | 0.663 / 0.583 |
+| mmBERT-small fine-tuned (seed 42) | **0.877** [0.833, 0.915] | **0.905** | 0.663 / 0.583 |
+| mmBERT-small fine-tuned, 3 seeds: mean [min, max] | 0.870 [0.867, 0.877] | 0.901 [0.897, 0.905] | 0.686 [0.663, 0.702] / 0.618 |
+| mmBERT-small LP-FT, 3 seeds: mean [min, max] | 0.876 [0.866, 0.881] | 0.902 [0.899, 0.904] | 0.681 [0.667, 0.691] / 0.621 |
 
 Key findings:
 - **Reading the text helps, but much of the in-distribution score is platform-specific.** TF-IDF beats metadata-only by +0.088 PR-AUC (paired CI [+0.044, +0.129]), but its ROC-AUC drops from 0.890 to 0.702 on a platform it has not seen.
 - **Keyword lists are weak** (PR-AUC ≈ 0.49 vs a 0.43 positive rate): most transphobic posts contain no slur.
 - **Platform reweighting moves errors between platforms but does not improve generalization**, and **label-shift EM fails** under these platform differences (D-008, D-011).
 - **No baseline over-flags trans community spaces** relative to other Reddit communities (D-009); the slice is small.
-- **Fine-tuning wins in distribution, frozen embeddings generalize better** (D-015). Fine-tuned mmBERT is best on the random split but not significantly better than TF-IDF, and it is the weakest text model on unseen platforms; frozen Qwen3 embeddings are best there. The hardest misses from M2 stay unsolved by all encoders.
+- **Fine-tuning wins slightly in distribution, frozen embeddings generalize best** (D-015, D-016). Fine-tuned mmBERT is best on the random split but not significantly better than TF-IDF; on unseen platforms it is on par with TF-IDF across three seeds, while frozen Qwen3 embeddings beat every fine-tuned run. LP-FT gives no consistent gain. The hardest misses from M2 stay unsolved by all encoders.
+- **Seed variation is as large as many model differences** on this dataset (ROC-AUC 0.663–0.702 on unseen platforms for the same fine-tuning setup), so fine-tuned models are compared over three seeds.
 
 **Data audit (M1, `make audit`).** In TIDEs the label depends strongly on the platform: 86.1% of Truth Social items are labeled transphobic versus 6.3% of Reddit items. A logistic regression on the platform alone, without reading any text, reaches ROC-AUC 0.854. Text models therefore use text only and are also evaluated leave-one-platform-out. Details: [`reports/m1/REPORT.md`](reports/m1/REPORT.md).
 
