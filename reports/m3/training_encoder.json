@@ -794,6 +794,246 @@
         "train_seconds": 437.9,
         "total_seconds": 506.2,
         "truncated_share": 0.0265
+      },
+      "lopo_youtube": {
+        "probe": {
+          "best_step": 225,
+          "best_val_pr_auc": 0.86369,
+          "history": [
+            {
+              "step": 25,
+              "train_loss": 1.13844,
+              "val_pr_auc": 0.81436
+            },
+            {
+              "step": 50,
+              "train_loss": 0.46252,
+              "val_pr_auc": 0.84107
+            },
+            {
+              "step": 75,
+              "train_loss": 0.41065,
+              "val_pr_auc": 0.85315
+            },
+            {
+              "step": 100,
+              "train_loss": 0.39604,
+              "val_pr_auc": 0.85656
+            },
+            {
+              "step": 125,
+              "train_loss": 0.38678,
+              "val_pr_auc": 0.85868
+            },
+            {
+              "step": 150,
+              "train_loss": 0.37892,
+              "val_pr_auc": 0.86137
+            },
+            {
+              "step": 175,
+              "train_loss": 0.3718,
+              "val_pr_auc": 0.86208
+            },
+            {
+              "step": 200,
+              "train_loss": 0.36528,
+              "val_pr_auc": 0.86277
+            },
+            {
+              "step": 225,
+              "train_loss": 0.35928,
+              "val_pr_auc": 0.86369
+            },
+            {
+              "step": 250,
+              "train_loss": 0.35371,
+              "val_pr_auc": 0.86235
+            },
+            {
+              "step": 275,
+              "train_loss": 0.34849,
+              "val_pr_auc": 0.86187
+            },
+            {
+              "step": 300,
+              "train_loss": 0.34355,
+              "val_pr_auc": 0.86021
+            },
+            {
+              "step": 325,
+              "train_loss": 0.33883,
+              "val_pr_auc": 0.85877
+            }
+          ]
+        },
+        "seed": 42,
+        "best_epoch": 1,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.48127,
+            "val_pr_auc": 0.88724,
+            "elapsed_s": 162.3
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.30843,
+            "val_pr_auc": 0.88114,
+            "elapsed_s": 323.6
+          }
+        ],
+        "train_seconds": 324.2,
+        "total_seconds": 440.8,
+        "truncated_share": 0.0265
+      }
+    },
+    "mmbert_lpft_s43": {
+      "random": {
+        "probe": {
+          "best_step": 100,
+          "best_val_pr_auc": 0.83277,
+          "history": [
+            {
+              "step": 25,
+              "train_loss": 0.93814,
+              "val_pr_auc": 0.77576
+            },
+            {
+              "step": 50,
+              "train_loss": 0.48632,
+              "val_pr_auc": 0.79369
+            },
+            {
+              "step": 75,
+              "train_loss": 0.41593,
+              "val_pr_auc": 0.81915
+            },
+            {
+              "step": 100,
+              "train_loss": 0.40307,
+              "val_pr_auc": 0.83277
+            },
+            {
+              "step": 125,
+              "train_loss": 0.39442,
+              "val_pr_auc": 0.83126
+            },
+            {
+              "step": 150,
+              "train_loss": 0.3871,
+              "val_pr_auc": 0.83247
+            },
+            {
+              "step": 175,
+              "train_loss": 0.38053,
+              "val_pr_auc": 0.83173
+            },
+            {
+              "step": 200,
+              "train_loss": 0.37455,
+              "val_pr_auc": 0.83007
+            }
+          ]
+        },
+        "seed": 43,
+        "best_epoch": 2,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.4999,
+            "val_pr_auc": 0.86116,
+            "elapsed_s": 150.8
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.33335,
+            "val_pr_auc": 0.88975,
+            "elapsed_s": 300.2
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.14736,
+            "val_pr_auc": 0.87267,
+            "elapsed_s": 443.5
+          }
+        ],
+        "train_seconds": 444.0,
+        "total_seconds": 508.8,
+        "truncated_share": 0.0265
+      },
+      "lopo_reddit": {
+        "probe": {
+          "best_step": 100,
+          "best_val_pr_auc": 0.87728,
+          "history": [
+            {
+              "step": 25,
+              "train_loss": 0.91304,
+              "val_pr_auc": 0.8534
+            },
+            {
+              "step": 50,
+              "train_loss": 0.54387,
+              "val_pr_auc": 0.85303
+            },
+            {
+              "step": 75,
+              "train_loss": 0.46549,
+              "val_pr_auc": 0.87367
+            },
+            {
+              "step": 100,
+              "train_loss": 0.45141,
+              "val_pr_auc": 0.87728
+            },
+            {
+              "step": 125,
+              "train_loss": 0.44297,
+              "val_pr_auc": 0.87619
+            },
+            {
+              "step": 150,
+              "train_loss": 0.43597,
+              "val_pr_auc": 0.87488
+            },
+            {
+              "step": 175,
+              "train_loss": 0.4297,
+              "val_pr_auc": 0.87374
+            },
+            {
+              "step": 200,
+              "train_loss": 0.42402,
+              "val_pr_auc": 0.87283
+            }
+          ]
+        },
+        "seed": 43,
+        "best_epoch": 2,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.56175,
+            "val_pr_auc": 0.89076,
+            "elapsed_s": 118.0
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.41738,
+            "val_pr_auc": 0.91417,
+            "elapsed_s": 238.4
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.21602,
+            "val_pr_auc": 0.91017,
+            "elapsed_s": 356.4
+          }
+        ],
+        "train_seconds": 357.0,
+        "total_seconds": 414.3,
+        "truncated_share": 0.0265
       }
     }
   },
