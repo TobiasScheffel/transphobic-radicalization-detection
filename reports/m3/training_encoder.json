@@ -700,6 +700,100 @@
         "train_seconds": 534.8,
         "total_seconds": 597.7,
         "truncated_share": 0.0265
+      },
+      "lopo_tumblr": {
+        "probe": {
+          "best_step": 175,
+          "best_val_pr_auc": 0.94825,
+          "history": [
+            {
+              "step": 25,
+              "train_loss": 0.83067,
+              "val_pr_auc": 0.87347
+            },
+            {
+              "step": 50,
+              "train_loss": 0.35308,
+              "val_pr_auc": 0.93841
+            },
+            {
+              "step": 75,
+              "train_loss": 0.31375,
+              "val_pr_auc": 0.94459
+            },
+            {
+              "step": 100,
+              "train_loss": 0.29858,
+              "val_pr_auc": 0.94608
+            },
+            {
+              "step": 125,
+              "train_loss": 0.28947,
+              "val_pr_auc": 0.94716
+            },
+            {
+              "step": 150,
+              "train_loss": 0.28151,
+              "val_pr_auc": 0.94792
+            },
+            {
+              "step": 175,
+              "train_loss": 0.27437,
+              "val_pr_auc": 0.94825
+            },
+            {
+              "step": 200,
+              "train_loss": 0.26786,
+              "val_pr_auc": 0.94707
+            },
+            {
+              "step": 225,
+              "train_loss": 0.26184,
+              "val_pr_auc": 0.9459
+            },
+            {
+              "step": 250,
+              "train_loss": 0.25618,
+              "val_pr_auc": 0.94454
+            },
+            {
+              "step": 275,
+              "train_loss": 0.25077,
+              "val_pr_auc": 0.94312
+            }
+          ]
+        },
+        "seed": 42,
+        "best_epoch": 4,
+        "history": [
+          {
+            "epoch": 1,
+            "train_loss": 0.4739,
+            "val_pr_auc": 0.93466,
+            "elapsed_s": 110.9
+          },
+          {
+            "epoch": 2,
+            "train_loss": 0.28109,
+            "val_pr_auc": 0.95684,
+            "elapsed_s": 220.3
+          },
+          {
+            "epoch": 3,
+            "train_loss": 0.11289,
+            "val_pr_auc": 0.96497,
+            "elapsed_s": 329.1
+          },
+          {
+            "epoch": 4,
+            "train_loss": 0.01326,
+            "val_pr_auc": 0.96775,
+            "elapsed_s": 437.3
+          }
+        ],
+        "train_seconds": 437.9,
+        "total_seconds": 506.2,
+        "truncated_share": 0.0265
       }
     }
   },
