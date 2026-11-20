@@ -71,12 +71,12 @@ def test_prefix_cache_matches_full_forward_pass(model, tokenizer):
         cached = scorer.score_one(text)
         full = scorer.score_uncached(text)
         assert np.allclose(cached, full, atol=1e-5)
-        assert cached.sum() == pytest.approx(1.0)
+        assert np.exp(cached).sum() == pytest.approx(1.0)
     # The cache is reused, not mutated: scoring twice gives the same result.
     assert np.allclose(scorer.score_one("hello"), scorer.score_one("hello"))
 
 
-def test_score_returns_probabilities_and_timings(model, tokenizer):
+def test_score_returns_log_probabilities_and_timings(model, tokenizer):
     scorer = PrefixCachedScorer(
         model, tokenizer, MESSAGES, "level:", ["0", "1"], max_content_tokens=5
     )
@@ -87,8 +87,17 @@ def test_score_returns_probabilities_and_timings(model, tokenizer):
 
 
 def test_level_scores():
-    probs = np.array([[0.7, 0.2, 0.1, 0.0], [0.1, 0.1, 0.2, 0.6]])
-    s = level_scores(probs)
+    probs = np.array([[0.7, 0.2, 0.1, 1e-9], [0.1, 0.1, 0.2, 0.6]])
+    s = level_scores(np.log(probs))
     assert np.allclose(s["p_positive"], [0.3, 0.9])
+    assert np.allclose(s["log_odds"], np.log([0.3 / 0.7, 0.9 / 0.1]))
     assert np.allclose(s["expected_level"], [0.4, 2.3])
     assert s["argmax_level"].tolist() == [0, 3]
+
+
+def test_log_odds_rank_items_whose_probabilities_saturate():
+    """P(level 0) of 1e-20 and 1e-40 are both 1.0 as p_positive but differ in log-odds."""
+    logprobs = np.log(np.array([[1e-20, 1.0, 1e-30, 1e-30], [1e-40, 1.0, 1e-30, 1e-30]]))
+    s = level_scores(logprobs)
+    assert np.float32(s["p_positive"][0]) == np.float32(s["p_positive"][1]) == 1.0
+    assert s["log_odds"][1] > s["log_odds"][0] + 40

@@ -3,7 +3,7 @@
 Usage: python scripts/score_llm.py [--config configs/m4.yaml] [--models NAME ...] [--limit N]
 
 No training: each model scores all items once. Results are written to
-data/predictions/m4/all/<model>.csv (level probabilities, scores, seconds per item)
+data/predictions/m4/all/<model>.csv (level log-probabilities, scores, seconds per item)
 and split into data/predictions/m4/<scheme>/<model>.csv (val/test rows with a
 ``score`` column) for scripts/evaluate.py. Progress is checkpointed so an interrupted
 run resumes where it stopped. Latency statistics go to reports/m4/inference.json.
@@ -62,6 +62,8 @@ def main() -> None:
         out_all = pred_dir / "all" / f"{name}{'_limit' if args.limit else ''}.csv"
         done = pd.read_csv(out_all, dtype={"id": str}) if out_all.exists() else None
         todo = df if done is None else df[~df["id"].isin(done["id"])]
+        if done is not None and not any(c.startswith("logp_") for c in done.columns):
+            raise RuntimeError(f"{out_all} holds old rounded probabilities; move it away first.")
         print(f"=== {name}: {len(todo)} of {len(df)} items to score", flush=True)
         if len(todo):
             tokenizer = AutoTokenizer.from_pretrained(spec["model"], revision=spec["revision"])
@@ -82,9 +84,9 @@ def main() -> None:
             step = llm["checkpoint_every"]
             for start in range(0, len(todo), step):
                 chunk = todo.iloc[start : start + step]
-                probs, seconds = scorer.score(chunk["text"].tolist())
+                logprobs, seconds = scorer.score(chunk["text"].tolist())
                 rows = pd.DataFrame(
-                    probs.round(6), columns=[f"p_{i}" for i in range(probs.shape[1])]
+                    logprobs.round(6), columns=[f"logp_{i}" for i in range(logprobs.shape[1])]
                 )
                 rows.insert(0, "id", chunk["id"].to_numpy())
                 rows["seconds"] = seconds.round(4)
@@ -97,10 +99,14 @@ def main() -> None:
 
         if args.limit:
             continue
-        probs = done[[c for c in done.columns if c.startswith("p_")]].to_numpy()
-        scores = level_scores(probs)
-        done["score"] = scores["p_positive"].round(6)
+        logprobs = done[[c for c in done.columns if c.startswith("logp_")]].to_numpy()
+        scores = level_scores(logprobs)
+        # Log-odds keep the ranking where probabilities saturate (see hate_detection.llm).
+        done["score"] = scores["log_odds"].round(6)
+        done["p_positive"] = scores["p_positive"].round(6)
         done["expected_level"] = scores["expected_level"].round(6)
+        done["argmax_level"] = scores["argmax_level"]
+        argmax_counts = done["argmax_level"].value_counts().sort_index()
         report[name].update(
             {
                 "model": spec["model"],
@@ -110,12 +116,16 @@ def main() -> None:
                 "seconds_per_item_p50": round(float(done["seconds"].median()), 4),
                 "seconds_per_item_p95": round(float(np.percentile(done["seconds"], 95)), 4),
                 "cpu_threads": cfg["torch_threads"],
+                "level_counts_argmax": {str(k): int(v) for k, v in argmax_counts.items()},
+                "items_with_p_positive_rounding_to_1": int((done["p_positive"] >= 1 - 1e-6).sum()),
             }
         )
         for scheme in cfg["split_schemes"]:
             split = pd.read_csv(
                 PROJECT_ROOT / data_cfg["paths"]["splits"] / f"{scheme}.csv", dtype={"id": str}
             )
+            if len(done) != len(df):
+                raise RuntimeError(f"{name}: expected {len(df)} scored items, got {len(done)}")
             rows = split[split["split"].isin(["val", "test"])].merge(
                 done[["id", "score"]], on="id", validate="one_to_one"
             )

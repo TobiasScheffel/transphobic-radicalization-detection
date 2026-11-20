@@ -1,9 +1,16 @@
 """Policy-based classification with instruction-following language models (CPU).
 
-The model reads a prompt that ends right before its answer (e.g. "... Level:") and we
-read the probabilities of the allowed answer tokens (" 0", " 1", " 2", " 3") from a
+The model reads a prompt that ends right before its answer (e.g. "... Level: ") and we
+read the log-probabilities of the allowed answer tokens ("0", "1", "2", "3") from a
 single forward pass. No free text is generated, so scoring is deterministic and yields
 a continuous score, which the same evaluation code as for trained models can use.
+
+**Log-odds, not probabilities.** Instruction-tuned models are often extremely
+confident: P(level 0) can be 1e-12 for one item and 1e-30 for another. As
+probabilities (float32, or rounded for storage) both become exactly 0, which creates
+large ties at the top of the ranking and destroys low-FPR metrics. The binary score is
+therefore the log-odds log P(level >= 1) - log P(level 0), computed in float64 from
+the log-softmax over the candidates.
 
 **Prefix caching.** Everything before the content (system prompt with the policy,
 chat-template tokens) is identical for every item. Its key/value cache is computed
@@ -95,17 +102,17 @@ class PrefixCachedScorer:
         logits = self.model(
             input_ids=torch.tensor([ids]), past_key_values=cache, use_cache=True
         ).logits[0, -1]
-        return torch.softmax(logits.float()[self.candidate_ids], dim=-1).numpy()
+        return torch.log_softmax(logits.double()[self.candidate_ids], dim=-1).numpy()
 
     @torch.no_grad()
     def score_uncached(self, text: str) -> np.ndarray:
         """Reference implementation without the cache (used in tests)."""
         ids = self.prefix_ids + self.content_ids(text) + self.suffix_ids
         logits = self.model(input_ids=torch.tensor([ids])).logits[0, -1]
-        return torch.softmax(logits.float()[self.candidate_ids], dim=-1).numpy()
+        return torch.log_softmax(logits.double()[self.candidate_ids], dim=-1).numpy()
 
     def score(self, texts: Sequence[str], log_every: int = 0) -> tuple[np.ndarray, np.ndarray]:
-        """Candidate probabilities (n × candidates) and seconds per item."""
+        """Candidate log-probabilities (n × candidates) and seconds per item."""
         probs = np.empty((len(texts), len(self.candidate_ids)))
         seconds = np.empty(len(texts))
         for i, text in enumerate(texts):
@@ -119,15 +126,20 @@ class PrefixCachedScorer:
         return probs, seconds
 
 
-def level_scores(probs: np.ndarray) -> dict[str, np.ndarray]:
-    """Summaries of a distribution over ordered levels 0..K-1.
+def level_scores(logprobs: np.ndarray) -> dict[str, np.ndarray]:
+    """Summaries of a distribution over ordered levels 0..K-1, given log-probabilities.
 
-    ``p_positive`` = P(level ≥ 1) is the binary score; ``expected_level`` is the
-    probability-weighted mean level, a graded score.
+    ``log_odds`` = log P(level >= 1) - log P(level 0) is the binary score (no ties from
+    saturation); ``p_positive`` = P(level >= 1) is the same on the probability scale;
+    ``expected_level`` is the probability-weighted mean level, a graded score.
     """
+    logprobs = np.asarray(logprobs, dtype=np.float64)
+    probs = np.exp(logprobs)
     levels = np.arange(probs.shape[1])
+    log_pos = np.logaddexp.reduce(logprobs[:, 1:], axis=1)
     return {
-        "p_positive": 1.0 - probs[:, 0],
+        "log_odds": log_pos - logprobs[:, 0],
+        "p_positive": np.exp(log_pos),
         "expected_level": probs @ levels,
-        "argmax_level": probs.argmax(axis=1),
+        "argmax_level": logprobs.argmax(axis=1),
     }
