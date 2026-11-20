@@ -322,6 +322,7 @@ MODEL = "gpt-oss-safeguard:20b"
 OUT_DIR = "/kaggle/working"
 REASONING_EFFORT = EFFORTS[0]  # set per pass in the scoring cell; classify() reads it
 REQUEST_TIMEOUT = 600          # seconds per item before the request counts as failed
+NUM_CTX = 8192                 # context window in tokens (Ollama's default on a T4 is 4,096; see D-021)
 MAX_CONSECUTIVE_ERRORS = 3     # stop the pass and show the Ollama logs after this many failures in a row
 """
 
@@ -424,6 +425,7 @@ info = {
     "model": MODEL,
     "pilot_n": PILOT_N,
     "efforts": EFFORTS,
+    "num_ctx": NUM_CTX,
     "passes": pass_info,
     "ollama_version": subprocess.run([OLLAMA, "--version"], capture_output=True, text=True).stdout.strip(),
     "n_gpu_servers": len(PORTS),
@@ -437,11 +439,13 @@ info
 
 
 def pilot_classify_defs() -> str:
-    """The full run's classification code with two pilot-only changes: a per-request time
-    limit, and diagnostics without text (why generation stopped, tokens generated, answer
-    length), so that unparsable answers can be explained."""
+    """The full run's classification code with three pilot-only changes: a per-request time
+    limit, a larger context window (NUM_CTX; Ollama chose 4,096 tokens on a T4, which cut
+    off long medium-effort reasoning), and diagnostics without text (why generation
+    stopped, tokens generated, answer length)."""
     replacements = {
         "timeout=900": "timeout=REQUEST_TIMEOUT",
+        '"options": {"temperature": 0}': '"options": {"temperature": 0, "num_ctx": NUM_CTX}',
         '    return r.json()["message"]': (
             "    body = r.json()\n"
             '    message = body["message"]\n'
