@@ -1,0 +1,32 @@
+{
+  "note": "run_info_pilot.json of the 5-item format check of the effort pilot (notebook v1), copied verbatim; GPU-notebook result, not reproduced by make on CPU. A smoke test, not a result: it motivated the diagnostics described in D-021.",
+  "model": "gpt-oss-safeguard:20b",
+  "pilot_n": 5,
+  "efforts": ["medium", "low"],
+  "passes": {
+    "medium": {
+      "items": 5,
+      "effort_used": ["medium"],
+      "parse_failures": 1,
+      "seconds_per_item_mean": 45.6418,
+      "seconds_per_item_p95": 91.2546,
+      "reasoning_chars_mean": 3694.2,
+      "wall_clock_seconds_this_session": 115.2,
+      "level_counts": {"1.0": 2, "0.0": 2, "nan": 1}
+    },
+    "low": {
+      "items": 5,
+      "effort_used": ["low"],
+      "parse_failures": 0,
+      "seconds_per_item_mean": 5.1628,
+      "seconds_per_item_p95": 7.6442,
+      "reasoning_chars_mean": 643.4,
+      "wall_clock_seconds_this_session": 13.5,
+      "level_counts": {"2": 3, "0": 2}
+    }
+  },
+  "ollama_version": "ollama version is 0.40.16",
+  "n_gpu_servers": 2,
+  "gpu": "Tesla T4\nTesla T4",
+  "policy_sha256": "3ffeb9b5188d5059b6a7b57af7fcf2f9eb127ab3116045a4a2320124f53c3e85"
+}

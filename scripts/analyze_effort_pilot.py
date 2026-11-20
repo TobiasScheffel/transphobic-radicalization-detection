@@ -25,6 +25,7 @@ import argparse
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from hate_detection.config import PROJECT_ROOT, load_config
@@ -137,10 +138,25 @@ def main() -> None:
             per_run[name]["seconds_per_item_mean"] = round(float(df["seconds"].mean()), 3)
             per_run[name]["seconds_per_item_p95"] = round(float(df["seconds"].quantile(0.95)), 3)
             per_run[name]["reasoning_chars_mean"] = round(float(df["reasoning_chars"].mean()), 1)
+            if "done_reason" in df.columns:  # diagnostics added to the pilot notebook (D-021)
+                unparsed_rows = df[~df["parse_ok"].astype(bool)]
+                per_run[name]["unparsed_by_done_reason"] = {
+                    str(k): int(v)
+                    for k, v in unparsed_rows["done_reason"].value_counts(dropna=False).items()
+                }
+                per_run[name]["eval_tokens_mean"] = round(float(df["eval_count"].mean()), 1)
 
     noise = paired_decision_comparison(y, flags["low_repeat"], flags["low_full"], seed=seed)
     effect = paired_decision_comparison(y, flags["medium"], flags["low_repeat"], seed=seed)
     effect_vs_full = paired_decision_comparison(y, flags["medium"], flags["low_full"], seed=seed)
+    # Secondary analysis, not part of the decision rule: only items that both pilot passes
+    # answered in the expected format.
+    parsed_both = np.ones(len(y), dtype=bool)
+    for name in ("medium", "low_repeat"):
+        parsed_both &= ~runs[name].set_index("id").loc[items["id"], "level"].isna().to_numpy()
+    effect_parsed = paired_decision_comparison(
+        y[parsed_both], flags["medium"][parsed_both], flags["low_repeat"][parsed_both], seed=seed
+    )
     result = {
         "n_items": int(len(y)),
         "excluded_failed_requests": {
@@ -162,6 +178,10 @@ def main() -> None:
             / per_run["low_repeat"]["seconds_per_item_mean"],
             2,
         ),
+        "secondary_effort_effect_parsed_answers_only": {
+            "n_items": int(parsed_both.sum()),
+            **effect_parsed,
+        },
         "decision": decide(noise, effect),
         "sources": {
             "medium_csv_sha256": sha256_file(args.medium_csv),
@@ -242,6 +262,21 @@ def report(r: dict) -> str:
             f"| {title} | {a['exact_agreement']:.3f} | {a['within_one_level']:.3f} | "
             f"{a['quadratic_weighted_kappa']:.3f} |"
         )
+    sec = r["secondary_effort_effect_parsed_answers_only"]
+    lines += [
+        "",
+        f"Secondary (not used for the decision): medium − low (repeat) on the {sec['n_items']} items that both "
+        f"passes answered in the expected format: balanced accuracy {ci(sec['balanced_accuracy'])}, "
+        f"recall {ci(sec['recall'])}, FPR {ci(sec['fpr'])}.",
+    ]
+    for name in ("medium", "low_repeat"):
+        p = r["per_run"][name]
+        if "unparsed_by_done_reason" in p:
+            lines.append(
+                f"Unparsed answers, {RUN_LABELS[name]}: {p['unparsed_counted_as_level_0']} "
+                f"(by stop reason: {p['unparsed_by_done_reason']}; 'length' = cut off at the length limit); "
+                f"mean tokens generated {p['eval_tokens_mean']}."
+            )
     d = r["decision"]
     lines += [
         "",

@@ -188,12 +188,8 @@ print(len(df), "items")
             else []
         ),
         code(
-            # the pilot gives each request its own time limit; the full-run notebook keeps its original text
-            (
-                CLASSIFY_DEFS.replace("timeout=900", "timeout=REQUEST_TIMEOUT")
-                if pilot
-                else CLASSIFY_DEFS
-            ).rstrip("\n")
+            # pilot-only changes (time limit, diagnostics); the full-run notebook keeps its original text
+            (pilot_classify_defs() if pilot else CLASSIFY_DEFS).rstrip("\n")
             + "\n\n"
             + (PILOT_LOOP if pilot else FULL_LOOP).lstrip("\n")
         ),
@@ -348,6 +344,7 @@ def safe_classify(item_id, text, port):
             "id": item_id, "level": None, "parse_ok": False,
             "seconds": round(time.perf_counter() - start, 3), "reasoning_chars": 0,
             "effort_used": REASONING_EFFORT, "gpu_port": port,
+            "done_reason": None, "eval_count": None, "answer_chars": None,
             "error": type(exc).__name__ + (f" HTTP {status}" if status else ""),
         }
 
@@ -379,7 +376,7 @@ for REASONING_EFFORT in EFFORTS:
             row = future.result()
             rows.append(row)
             consecutive_errors = consecutive_errors + 1 if row["error"] else 0
-            status = row["error"] or f"level {row['level']}"
+            status = row["error"] or (f"level {row['level']}" if row["parse_ok"] else f"no level found (stop reason: {row.get('done_reason')})")
             print(time.strftime("%H:%M:%S"), f"[{REASONING_EFFORT}] {n}/{len(futures)}: {status}, "
                   f"{row['seconds']:.1f}s", flush=True)
             if n % 10 == 0 or n == len(futures) or row["error"]:
@@ -403,6 +400,12 @@ for REASONING_EFFORT in EFFORTS:
         "stopped_early": stopped,
         "effort_used": sorted(ok["effort_used"].unique().tolist()),
         "parse_failures": int((~ok["parse_ok"].astype(bool)).sum()),
+        "done_reason_counts": {str(k): int(v) for k, v in ok["done_reason"].value_counts(dropna=False).items()},
+        "parse_failures_by_done_reason": {
+            str(k): int(v) for k, v in ok.loc[~ok["parse_ok"].astype(bool), "done_reason"].value_counts(dropna=False).items()
+        },
+        "eval_tokens_mean": float(ok["eval_count"].mean()),
+        "eval_tokens_max": float(ok["eval_count"].max()),
         "seconds_per_item_mean": float(ok["seconds"].mean()),
         "seconds_per_item_p95": float(ok["seconds"].quantile(0.95)),
         "reasoning_chars_mean": float(ok["reasoning_chars"].mean()),
@@ -431,6 +434,34 @@ with open(f"{OUT_DIR}/run_info_pilot.json", "w") as fh:
     json.dump(info, fh, indent=2)
 info
 """
+
+
+def pilot_classify_defs() -> str:
+    """The full run's classification code with two pilot-only changes: a per-request time
+    limit, and diagnostics without text (why generation stopped, tokens generated, answer
+    length), so that unparsable answers can be explained."""
+    replacements = {
+        "timeout=900": "timeout=REQUEST_TIMEOUT",
+        '    return r.json()["message"]': (
+            "    body = r.json()\n"
+            '    message = body["message"]\n'
+            '    message["_done_reason"] = body.get("done_reason")  # "stop" = finished, "length" = cut off\n'
+            '    message["_eval_count"] = body.get("eval_count")  # tokens generated (reasoning + answer)\n'
+            "    return message"
+        ),
+        '        "gpu_port": port,\n': (
+            '        "gpu_port": port,\n'
+            '        "done_reason": message.get("_done_reason"),\n'
+            '        "eval_count": message.get("_eval_count"),\n'
+            '        "answer_chars": len(answer),  # length only; the answer text is not stored\n'
+        ),
+    }
+    text = CLASSIFY_DEFS
+    for old, new in replacements.items():
+        if text.count(old) != 1:
+            raise ValueError(f"pilot change not applicable: {old!r}")
+        text = text.replace(old, new)
+    return text
 
 
 def notebook(cells: list[dict]) -> dict:
