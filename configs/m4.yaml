@@ -43,6 +43,9 @@ models:                      # evaluated together; trained models reuse their sa
     label: "Qwen3Guard-Gen-0.6B (built-in policy, zero-shot)"
   policy_qwen3_17b:
     label: "Qwen3-1.7B + anti-trans policy (zero-shot)"
+  gpt_oss_safeguard_20b:     # GPU-notebook result: make score-llm does not produce it, see scripts/import_safeguard.py
+    label: "gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU)"
+    optional: true
 
 evaluation:
   fpr_targets: [0.01, 0.05]
@@ -56,6 +59,9 @@ evaluation:
     - [policy_qwen3_17b, tfidf_lr]
     - [policy_qwen3_17b, qwen3_emb_lr]
     - [qwen3guard_06b, tfidf_lr]
+    - [gpt_oss_safeguard_20b, policy_qwen3_17b]
+    - [gpt_oss_safeguard_20b, tfidf_lr]
+    - [gpt_oss_safeguard_20b, qwen3_emb_lr]
   trans_community_slice:
     platform: Reddit
     communities: [ask_transgender, Transgender_Surgeries, trans, TransSpace, TransSupport, transgender, genderfluid]
@@ -66,11 +72,12 @@ evaluation:
   error_overlap:
     scheme: random
     reference: tfidf_lr
-    models: [tfidf_lr, qwen3_emb_lr, qwen3guard_06b, policy_qwen3_17b]
+    models: [tfidf_lr, qwen3_emb_lr, qwen3guard_06b, policy_qwen3_17b, gpt_oss_safeguard_20b]
     top_n: 25
   graded_levels:               # level-vs-label tables over all items (zero-shot models only)
     models:
       policy_qwen3_17b: {file: data/predictions/m4/all/policy_qwen3_17b.csv, n_levels: 4}
+      gpt_oss_safeguard_20b: {file: data/predictions/m4/all/gpt_oss_safeguard_20b.csv, n_levels: 4}
 
 report:
   title: "# M4 policy-based LLM classifiers: results"
@@ -79,8 +86,8 @@ report:
   pair: [tfidf_lr, policy_qwen3_17b]
   pair_title: "TF-IDF + LogReg vs Qwen3-1.7B + policy"
   pair_suffix: "policy LLM"
-  per_platform_models: [tfidf_lr, qwen3guard_06b, policy_qwen3_17b]
+  per_platform_models: [tfidf_lr, qwen3guard_06b, policy_qwen3_17b, gpt_oss_safeguard_20b]
   label_shift_models: [policy_qwen3_17b]
-  slice_models: [tfidf_lr, qwen3_emb_lr, qwen3guard_06b, policy_qwen3_17b]
-  lopo_figure_models: [tfidf_lr, qwen3_emb_lr, qwen3guard_06b, policy_qwen3_17b]
+  slice_models: [tfidf_lr, qwen3_emb_lr, qwen3guard_06b, policy_qwen3_17b, gpt_oss_safeguard_20b]
+  lopo_figure_models: [tfidf_lr, qwen3_emb_lr, policy_qwen3_17b, gpt_oss_safeguard_20b]   # at most 4 colours
   error_candidates_file: m4_error_candidates.csv

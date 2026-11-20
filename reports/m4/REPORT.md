@@ -12,6 +12,7 @@ Test items: 525, share transphobic 0.430. Recall@FPR is threshold-free (best poi
 | mmBERT-small fine-tuned | 0.877 [0.833, 0.915] | 0.905 [0.879, 0.929] | 0.296 [0.075, 0.476] | 0.553 [0.441, 0.708] | 0.95 | 0.580 / 0.057 | 0.124 | 0.037 |
 | Qwen3Guard-Gen-0.6B (built-in policy, zero-shot) | 0.706 [0.642, 0.774] | 0.810 [0.772, 0.846] | 0.018 [0.000, 0.137] | 0.177 [0.116, 0.311] | 0.74 | 0.226 / 0.064 | 0.175 | 0.053 |
 | Qwen3-1.7B + anti-trans policy (zero-shot) | 0.767 [0.709, 0.829] | 0.831 [0.798, 0.864] | 0.044 [0.013, 0.253] | 0.310 [0.219, 0.463] | 0.81 | 0.257 / 0.030 | 0.170 | 0.067 |
+| gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) | 0.703 [0.648, 0.754] | 0.766 [0.734, 0.801] | 0.022 [0.000, 0.297] | 0.305 [0.250, 0.634] | 0.90 | 0.584 / 0.054 | 0.163 | 0.029 |
 
 ![Reliability diagram](figures/reliability_policy_qwen3_17b_random.png)
 
@@ -23,22 +24,37 @@ Test items: 525, share transphobic 0.430. Recall@FPR is threshold-free (best poi
 | random | Qwen3-1.7B + anti-trans policy (zero-shot) vs TF-IDF + LogReg | -0.091 | [-0.148, -0.033] | 0.999 |
 | random | Qwen3-1.7B + anti-trans policy (zero-shot) vs Qwen3-Embedding-0.6B + LogReg | -0.096 | [-0.143, -0.050] | 1.000 |
 | random | Qwen3Guard-Gen-0.6B (built-in policy, zero-shot) vs TF-IDF + LogReg | -0.153 | [-0.217, -0.079] | 1.000 |
+| random | gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) vs Qwen3-1.7B + anti-trans policy (zero-shot) | -0.064 | [-0.117, -0.007] | 0.988 |
+| random | gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) vs TF-IDF + LogReg | -0.155 | [-0.207, -0.102] | 1.000 |
+| random | gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) vs Qwen3-Embedding-0.6B + LogReg | -0.160 | [-0.207, -0.114] | 1.000 |
 | lopo_reddit | Qwen3-1.7B + anti-trans policy (zero-shot) vs Qwen3Guard-Gen-0.6B (built-in policy, zero-shot) | +0.086 | [+0.011, +0.171] | 0.008 |
 | lopo_reddit | Qwen3-1.7B + anti-trans policy (zero-shot) vs TF-IDF + LogReg | +0.125 | [+0.009, +0.229] | 0.016 |
 | lopo_reddit | Qwen3-1.7B + anti-trans policy (zero-shot) vs Qwen3-Embedding-0.6B + LogReg | -0.029 | [-0.125, +0.068] | 0.686 |
 | lopo_reddit | Qwen3Guard-Gen-0.6B (built-in policy, zero-shot) vs TF-IDF + LogReg | +0.039 | [-0.057, +0.120] | 0.212 |
+| lopo_reddit | gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) vs Qwen3-1.7B + anti-trans policy (zero-shot) | -0.050 | [-0.163, +0.061] | 0.828 |
+| lopo_reddit | gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) vs TF-IDF + LogReg | +0.075 | [-0.040, +0.183] | 0.120 |
+| lopo_reddit | gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) vs Qwen3-Embedding-0.6B + LogReg | -0.079 | [-0.199, +0.026] | 0.927 |
 | lopo_truth_social | Qwen3-1.7B + anti-trans policy (zero-shot) vs Qwen3Guard-Gen-0.6B (built-in policy, zero-shot) | -0.001 | [-0.012, +0.013] | 0.592 |
 | lopo_truth_social | Qwen3-1.7B + anti-trans policy (zero-shot) vs TF-IDF + LogReg | +0.034 | [+0.013, +0.056] | 0.000 |
 | lopo_truth_social | Qwen3-1.7B + anti-trans policy (zero-shot) vs Qwen3-Embedding-0.6B + LogReg | +0.022 | [+0.002, +0.043] | 0.010 |
 | lopo_truth_social | Qwen3Guard-Gen-0.6B (built-in policy, zero-shot) vs TF-IDF + LogReg | +0.036 | [+0.014, +0.058] | 0.001 |
+| lopo_truth_social | gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) vs Qwen3-1.7B + anti-trans policy (zero-shot) | -0.003 | [-0.014, +0.008] | 0.731 |
+| lopo_truth_social | gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) vs TF-IDF + LogReg | +0.031 | [+0.008, +0.053] | 0.002 |
+| lopo_truth_social | gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) vs Qwen3-Embedding-0.6B + LogReg | +0.019 | [+0.001, +0.040] | 0.019 |
 | lopo_tumblr | Qwen3-1.7B + anti-trans policy (zero-shot) vs Qwen3Guard-Gen-0.6B (built-in policy, zero-shot) | +0.033 | [-0.003, +0.069] | 0.040 |
 | lopo_tumblr | Qwen3-1.7B + anti-trans policy (zero-shot) vs TF-IDF + LogReg | -0.055 | [-0.097, -0.010] | 0.997 |
 | lopo_tumblr | Qwen3-1.7B + anti-trans policy (zero-shot) vs Qwen3-Embedding-0.6B + LogReg | -0.018 | [-0.054, +0.018] | 0.816 |
 | lopo_tumblr | Qwen3Guard-Gen-0.6B (built-in policy, zero-shot) vs TF-IDF + LogReg | -0.088 | [-0.135, -0.041] | 1.000 |
+| lopo_tumblr | gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) vs Qwen3-1.7B + anti-trans policy (zero-shot) | +0.027 | [-0.015, +0.066] | 0.116 |
+| lopo_tumblr | gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) vs TF-IDF + LogReg | -0.028 | [-0.067, +0.011] | 0.910 |
+| lopo_tumblr | gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) vs Qwen3-Embedding-0.6B + LogReg | +0.009 | [-0.033, +0.046] | 0.346 |
 | lopo_youtube | Qwen3-1.7B + anti-trans policy (zero-shot) vs Qwen3Guard-Gen-0.6B (built-in policy, zero-shot) | +0.075 | [+0.009, +0.132] | 0.011 |
 | lopo_youtube | Qwen3-1.7B + anti-trans policy (zero-shot) vs TF-IDF + LogReg | +0.010 | [-0.072, +0.101] | 0.426 |
 | lopo_youtube | Qwen3-1.7B + anti-trans policy (zero-shot) vs Qwen3-Embedding-0.6B + LogReg | -0.007 | [-0.078, +0.072] | 0.563 |
 | lopo_youtube | Qwen3Guard-Gen-0.6B (built-in policy, zero-shot) vs TF-IDF + LogReg | -0.064 | [-0.144, +0.021] | 0.930 |
+| lopo_youtube | gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) vs Qwen3-1.7B + anti-trans policy (zero-shot) | +0.039 | [-0.048, +0.124] | 0.201 |
+| lopo_youtube | gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) vs TF-IDF + LogReg | +0.050 | [-0.048, +0.144] | 0.175 |
+| lopo_youtube | gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) vs Qwen3-Embedding-0.6B + LogReg | +0.033 | [-0.054, +0.119] | 0.217 |
 
 ## 2. Unseen platforms (leave-one-platform-out)
 ROC-AUC and recall@FPR do not depend on the positive rate, so they are comparable across platforms; PR-AUC is shown as lift over the platform's positive rate. Mean and **worst** platform across the four rotations.
@@ -50,6 +66,7 @@ ROC-AUC and recall@FPR do not depend on the positive rate, so they are comparabl
 | mmBERT-small fine-tuned | 0.663 | 0.583 (Truth Social) | 0.133 | 0.063 (Truth Social) | 1.62× |
 | Qwen3Guard-Gen-0.6B (built-in policy, zero-shot) | 0.745 | 0.579 (Tumblr) | 0.166 | 0.064 (Tumblr) | 1.80× |
 | Qwen3-1.7B + anti-trans policy (zero-shot) | 0.765 | 0.611 (Tumblr) | 0.244 | 0.088 (Tumblr) | 2.26× |
+| gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) | 0.713 | 0.644 (Tumblr) | 0.326 | 0.120 (Tumblr) | 2.13× |
 
 ![LOPO recall](figures/lopo_recall_at_5pct_fpr.png)
 
@@ -79,6 +96,10 @@ If a model has learned the platform, non-transphobic items from high-rate platfo
 | Qwen3-1.7B + anti-trans policy (zero-shot) | Truth Social | 146 | 0.863 | 0.373 | 0.100 | 0.398 |
 | Qwen3-1.7B + anti-trans policy (zero-shot) | Tumblr | 131 | 0.534 | 0.129 | 0.082 | 0.381 |
 | Qwen3-1.7B + anti-trans policy (zero-shot) | Youtube | 109 | 0.193 | 0.095 | 0.000 | 0.290 |
+| gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) | Reddit | 139 | 0.065 | 0.556 | 0.031 | 0.255 |
+| gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) | Truth Social | 146 | 0.863 | 0.746 | 0.200 | 0.378 |
+| gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) | Tumblr | 131 | 0.534 | 0.286 | 0.098 | 0.305 |
+| gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) | Youtube | 109 | 0.193 | 0.619 | 0.023 | 0.250 |
 
 ## 4. Label shift: estimating an unseen platform's rate without labels
 Scores are Platt-scaled on validation (rate = validation rate), then the EM procedure of Saerens et al. (2002) re-estimates the held-out platform's rate from its unlabeled scores. Qwen3-1.7B + anti-trans policy (zero-shot).
@@ -101,10 +122,12 @@ False-positive rate on **non-transphobic** test items at the operating threshold
 | random | Qwen3-Embedding-0.6B + LogReg | 0.000 [0.000, 0.057] (n=63) | 0.000 [0.000, 0.054] (n=67) | 0.040 [0.023, 0.069] (n=299) |
 | random | Qwen3Guard-Gen-0.6B (built-in policy, zero-shot) | 0.032 [0.009, 0.109] (n=63) | 0.060 [0.023, 0.144] (n=67) | 0.064 [0.041, 0.097] (n=299) |
 | random | Qwen3-1.7B + anti-trans policy (zero-shot) | 0.000 [0.000, 0.057] (n=63) | 0.030 [0.008, 0.102] (n=67) | 0.030 [0.016, 0.056] (n=299) |
+| random | gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) | 0.063 [0.025, 0.152] (n=63) | 0.000 [0.000, 0.054] (n=67) | 0.054 [0.033, 0.085] (n=299) |
 | lopo_reddit | TF-IDF + LogReg | 0.019 [0.009, 0.036] (n=429) | 0.023 [0.012, 0.041] (n=444) | 0.021 [0.013, 0.032] (n=873) |
 | lopo_reddit | Qwen3-Embedding-0.6B + LogReg | 0.005 [0.001, 0.017] (n=429) | 0.027 [0.016, 0.047] (n=444) | 0.016 [0.010, 0.027] (n=873) |
 | lopo_reddit | Qwen3Guard-Gen-0.6B (built-in policy, zero-shot) | 0.014 [0.006, 0.030] (n=429) | 0.032 [0.019, 0.052] (n=444) | 0.023 [0.015, 0.035] (n=873) |
 | lopo_reddit | Qwen3-1.7B + anti-trans policy (zero-shot) | 0.002 [0.000, 0.013] (n=429) | 0.027 [0.016, 0.047] (n=444) | 0.015 [0.009, 0.025] (n=873) |
+| lopo_reddit | gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) | 0.026 [0.014, 0.045] (n=429) | 0.020 [0.011, 0.038] (n=444) | 0.023 [0.015, 0.035] (n=873) |
 
 ## 6. Do the new models fix the baseline's worst errors?
 The 25 highest-scored non-transphobic and 25 lowest-scored transphobic test items of **TF-IDF + LogReg** (random split; the items reviewed by hand in `reports/m2/ERROR_ANALYSIS.md`). Each model is applied at its own operating threshold.
@@ -115,6 +138,7 @@ The 25 highest-scored non-transphobic and 25 lowest-scored transphobic test item
 | Qwen3-Embedding-0.6B + LogReg | 7 | 1 |
 | Qwen3Guard-Gen-0.6B (built-in policy, zero-shot) | 5 | 4 |
 | Qwen3-1.7B + anti-trans policy (zero-shot) | 4 | 2 |
+| gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU) | 5 | 10 |
 
 ## 7. Graded levels vs binary labels
 Policy levels AT0–AT3 (`configs/policies/anti_trans_hate_v1.md`) against the TIDEs binary label, over **all items** (the models are zero-shot, so no item was seen in training). The level is the model's most likely answer. TIDEs has no graded labels, so this checks only that higher levels mean more transphobic items, not that the grading is right.
@@ -134,6 +158,22 @@ Policy levels AT0–AT3 (`configs/policies/anti_trans_hate_v1.md`) against the T
 | Truth Social | 0.861 | 0.19 | 0.23 | 0.02 | 0.56 |
 | Tumblr | 0.532 | 0.42 | 0.34 | 0.01 | 0.23 |
 | Youtube | 0.186 | 0.65 | 0.26 | 0.00 | 0.08 |
+
+**gpt-oss-safeguard-20b + anti-trans policy (zero-shot, Kaggle GPU)** (3509 items). Own decision "level ≥ 1" without threshold tuning: recall 0.599, FPR 0.044, flags 28.1% of items.
+
+| Level | Items | Share transphobic (95% CI) |
+|---|---|---|
+| AT0 | 2522 | 0.238 [0.222, 0.255] |
+| AT1 | 539 | 0.878 [0.847, 0.903] |
+| AT2 | 409 | 0.954 [0.929, 0.970] |
+| AT3 | 39 | 0.897 [0.764, 0.959] |
+
+| Platform | Positive rate | Share AT0 | Share AT1 | Share AT2 | Share AT3 |
+|---|---|---|---|---|---|
+| Reddit | 0.063 | 0.96 | 0.03 | 0.01 | 0.00 |
+| Truth Social | 0.861 | 0.33 | 0.33 | 0.31 | 0.03 |
+| Tumblr | 0.532 | 0.76 | 0.16 | 0.07 | 0.01 |
+| Youtube | 0.186 | 0.89 | 0.07 | 0.05 | 0.00 |
 
 ## References
 Saerens, M., Latinne, P., & Decaestecker, C. (2002). Adjusting the outputs of a classifier to new a priori probabilities: A simple procedure. *Neural Computation, 14*(1), 21–41. https://doi.org/10.1162/089976602753284446

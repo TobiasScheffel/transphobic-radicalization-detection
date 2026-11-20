@@ -4,7 +4,7 @@
 
 Graded detection of anti-trans hate and online radicalization, from data audit to a production-style model lifecycle.
 
-> **Status:** work in progress. M0–M3 are done: scaffold, data and leakage audit, baselines, modern encoders.
+> **Status:** work in progress. M0–M4 are done: scaffold, data and leakage audit, baselines, modern encoders, policy-based LLM classifiers.
 
 > **Content warning:** the datasets used here contain hateful, transphobic and extremist language. This repository never redistributes them and does not quote them.
 
@@ -33,7 +33,7 @@ Provenance, terms of use, checksums and known issues are in [`docs/DATA.md`](doc
 | M1 | Data download, EDA, duplicates, leakage audit, grouped and leave-one-platform-out splits | done |
 | M2 | Baselines: trivial, metadata reference, two lexicons, TF-IDF + LogReg (with and without platform reweighting) | done |
 | M3 | Modern encoder (mmBERT-small) fine-tuned on CPU; frozen-embedding baselines (mmBERT, Qwen3-Embedding) | done |
-| M4 | LLM safety classifiers with a written, graded policy (Qwen3Guard, gpt-oss-safeguard) | planned |
+| M4 | LLM safety classifiers with a written, graded policy (Qwen3Guard, Qwen3-1.7B, gpt-oss-safeguard) | done |
 | M5 | Retrieval-augmented classification: policy sections and similar labeled examples | planned |
 | M6 | Label noise, annotator disagreement, confident learning, owner audit | planned |
 | M7 | Production lifecycle: cascade, model registry, promotion rule, drift monitoring, retraining, Airflow DAG | planned |
@@ -43,7 +43,7 @@ Provenance, terms of use, checksums and known issues are in [`docs/DATA.md`](doc
 The evaluation protocol (PR-AUC, recall at a fixed false-positive rate, ordinal metrics for graded labels, bootstrap confidence intervals, calibration, error analysis) is described in [`docs/PROJECT_BRIEF.md`](docs/PROJECT_BRIEF.md).
 
 ## Results
-Every number here comes from a committed run: `make audit` (M1), `make train-baseline evaluate` (M2) and `make train-encoder embed-baseline evaluate-encoder` (M3). 95% bootstrap CIs in brackets.
+Every number here comes from a committed run: `make audit` (M1), `make train-baseline evaluate` (M2), `make train-encoder embed-baseline evaluate-encoder` (M3) and `make score-llm evaluate-llm` (M4). The gpt-oss-safeguard-20b rows are **GPU-notebook results** (Kaggle, `notebooks/m4_gpt_oss_safeguard_kaggle.ipynb`) that `make` on CPU does not reproduce; `make evaluate-llm` includes them once their levels are imported with `scripts/import_safeguard.py`. 95% bootstrap CIs in brackets.
 
 **Baselines and encoders** ([`reports/m2/REPORT.md`](reports/m2/REPORT.md), [`reports/m3/REPORT.md`](reports/m3/REPORT.md)). In-distribution = grouped random split (test n = 525, 43.0% transphobic). Unseen platform = mean over the four leave-one-platform-out rotations.
 
@@ -66,6 +66,24 @@ Key findings:
 - **No baseline over-flags trans community spaces** relative to other Reddit communities (D-009); the slice is small.
 - **Fine-tuning wins in distribution, frozen embeddings generalize better** (D-015). Fine-tuned mmBERT is best on the random split but not significantly better than TF-IDF, and it is the weakest text model on unseen platforms; frozen Qwen3 embeddings are best there. The hardest misses from M2 stay unsolved by all encoders.
 
+**Policy-based LLM classifiers, zero-shot (M4)** ([`reports/m4/REPORT.md`](reports/m4/REPORT.md)). The models read our written, graded policy ([`configs/policies/anti_trans_hate_v1.md`](configs/policies/anti_trans_hate_v1.md), levels AT0–AT3) and never see a TIDEs label. Operating point = threshold chosen on validation for ≤5% FPR, applied to test.
+
+| Model | PR-AUC (in-distribution) | Operating point: recall / FPR (in-distribution) | ROC-AUC, unseen platform (mean / worst) | Recall @5% FPR, unseen platform (mean) | Speed |
+|---|---|---|---|---|---|
+| TF-IDF + LogReg (trained, for reference) | **0.859** [0.813, 0.899] | 0.527 / 0.037 | 0.702 / 0.641 | 0.165 | – |
+| mmBERT-small fine-tuned (trained, for reference) | **0.877** [0.833, 0.915] | 0.580 / 0.057 | 0.663 / 0.583 | 0.133 | – |
+| Qwen3Guard-Gen-0.6B, built-in generic policy | 0.706 [0.642, 0.774] | 0.226 / 0.064 | 0.745 / 0.579 | 0.166 | 0.51 s/post (CPU) |
+| Qwen3-1.7B + our policy | 0.767 [0.709, 0.829] | 0.257 / 0.030 | **0.765** / 0.611 | 0.244 | 0.84 s/post (CPU) |
+| gpt-oss-safeguard-20b + our policy (GPU notebook) | 0.703 [0.648, 0.754] | **0.584 / 0.054** | 0.713 / **0.644** | **0.326** | 4.4 s/post (one T4) |
+
+Key findings (D-020):
+- **Trained models still rank best in distribution**, but **zero-shot policy models generalize to unseen platforms at least as well** as anything trained on TIDEs, because they cannot learn the platform shortcut.
+- **gpt-oss-safeguard is a strong decision rule, not a ranker.** It answers one of four levels, so ranking metrics (PR-AUC, ROC-AUC) understate it. As a classifier it matches fine-tuned mmBERT's operating point without any training, has the best recall at 5% FPR on unseen platforms, and catches 10 of the 25 transphobic posts that TF-IDF ranked lowest.
+- **Its graded levels are informative:** 88–95% of posts at AT1–AT3 are labelled transphobic, versus 24% at AT0. It applies the policy more strictly than the TIDEs annotators (flags 28% of posts; 43% are labelled transphobic).
+- **A written policy beats a generic guard:** Qwen3-1.7B with our policy outperforms Qwen3Guard (+0.062 PR-AUC, CI [+0.006, +0.113]).
+- **Over-enforcement on trans community spaces is low but not zero for gpt-oss-safeguard** (4 of 63 non-transphobic posts in the in-distribution slice); the slice is small.
+- **Scores of confident LLMs saturate:** P(hate) rounded to exactly 1.0 for 1,303 posts, which made low-FPR metrics collapse until scores were switched to log-odds (D-019).
+
 **Data audit (M1, `make audit`).** In TIDEs the label depends strongly on the platform: 86.1% of Truth Social items are labeled transphobic versus 6.3% of Reddit items. A logistic regression on the platform alone, without reading any text, reaches ROC-AUC 0.854. Text models therefore use text only and are also evaluated leave-one-platform-out. Details: [`reports/m1/REPORT.md`](reports/m1/REPORT.md).
 
 ## How to run
@@ -77,6 +95,8 @@ make check   # lint + tests (same as CI)
 make audit   # download TIDEs, deduplicate, split, audit -> reports/m1/
 make train-baseline evaluate   # M2 baselines -> reports/m2/ (~5 min on CPU)
 make train-encoder embed-baseline evaluate-encoder   # M3 -> reports/m3/ (~1 h on CPU)
+make score-llm evaluate-llm   # M4 CPU models -> reports/m4/ (~1.5 h on CPU)
+make safeguard-notebook   # M4: rebuild the Kaggle GPU notebook for gpt-oss-safeguard-20b
 make help    # list all targets
 ```
 
