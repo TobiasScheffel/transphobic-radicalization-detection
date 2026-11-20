@@ -266,6 +266,50 @@ Kumar, A., Raghunathan, A., Jones, R., Ma, T., & Liang, P. (2022). Fine-tuning c
 
 ---
 
+## D-016: Seed variation and LP-FT (M3b)
+
+**Context.** M3 compared single runs, so it could not separate real differences from luck of the random seed, and the fine-tuned model generalized worst to unseen platforms (D-015).
+
+**Choice.**
+- **Three seeds** (42, 43, 44) for every fine-tuned variant. The seed controls the random initialization of the classification head and the batch order; the data splits stay fixed. Frozen-embedding and TF-IDF models are deterministic given the split, so they need no seed runs.
+- **LP-FT** (Kumar et al., 2022): first train only the classification head on frozen pooled features (Adam, learning rate 1e-3, full batch, best step by validation PR-AUC, at most 500 steps), then fine-tune the whole model exactly as in D-013. Only the starting point differs, so any difference is attributable to the probe stage.
+
+**Why LP-FT should help.** At the start of ordinary fine-tuning the head is random, so its large and noisy gradients flow into the pretrained layers and reshape features that were useful beyond the training distribution. A head that already fits the frozen features produces small, informative gradients, so the pretrained features change less.
+
+**No broad hyperparameter sweep.** With ~500 validation items, choosing among many configurations risks fitting the validation set; seeds and LP-FT answer the open questions more directly.
+
+---
+
+## D-017: Platform onboarding instead of a fixed default model
+
+**Context.** Leave-one-platform-out evaluation (D-006) simulates content without labels. In deployment the platform is always known: a platform moderates its own content. The realistic version of an "unseen platform" is a new surface without labels: a new product feature (e.g. livestream chat), a new market or language, a new client of a moderation vendor, or drifted content after an event.
+
+**Choice.** Treat a new surface as an onboarding process (brief, M7): drift check → small labeled audit sample → evaluation of all candidate models → per-platform threshold and calibration → model choice or adaptation → shadow mode → monitoring. The frozen-embedding model is the **cold-start default** while labels are collected, not the permanent choice.
+
+**Platform as context, not as a feature.** Using the platform to route content, set thresholds, calibrate and report is legitimate, because it reflects different operating conditions. Using it as a model input lets the model learn "content from this platform is usually hateful", which penalizes everyone on high-rate platforms for others' behavior (D-006).
+
+**Experiment (M7).** Simulate audit samples of 50, 100 and 200 items per held-out platform and measure how quickly per-platform thresholds meet the FPR target and how much each model improves with target data.
+
+**Results (M3b; `reports/m3/REPORT.md`, sections 1, 2 and 7).**
+
+| Model (3 seeds) | PR-AUC in-distribution, mean [min, max] | ROC-AUC unseen platform, mean [min, max] | Worst platform ROC-AUC, mean [min, max] |
+|---|---|---|---|
+| mmBERT-small fine-tuned | 0.870 [0.867, 0.877] | 0.686 [0.663, 0.702] | 0.618 [0.583, 0.640] |
+| mmBERT-small LP-FT | 0.876 [0.866, 0.881] | 0.681 [0.667, 0.691] | 0.621 [0.576, 0.647] |
+| *Reference: TF-IDF + LogReg (deterministic)* | 0.859 | 0.702 | 0.641 |
+| *Reference: Qwen3-Embedding-0.6B + LogReg (deterministic)* | 0.863 | 0.750 | 0.625 |
+
+- **Seeds matter as much as the method.** The spread across seeds on unseen platforms (0.663–0.702) is as large as the differences between models in D-015. Single-seed comparisons of fine-tuned models are therefore unreliable on this dataset.
+- **LP-FT does not help here.** Averaged over seeds it matches plain fine-tuning (0.681 vs 0.686). Per platform (seed 42) it is significantly better on Truth Social (+0.053 PR-AUC, paired CI [+0.030, +0.074]) and significantly worse on YouTube (−0.109, [−0.162, −0.051]), so the effect is platform-specific, not a general fix.
+- **The frozen embedding model remains the most robust choice for new platforms:** its mean ROC-AUC on unseen platforms (0.750) is above every fine-tuned and LP-FT run.
+- **Why LP-FT may not help:** with ~2,200 training texts the probe stage converged early (best probe step 75–300), and the full fine-tuning afterwards reused the plain fine-tuning learning rate (5e-5) instead of a rate tuned for the LP-FT stage, which may still move the features far from the pretrained ones regardless of the head's starting point. A smaller fine-tuning learning rate and more data per platform are the untested levers.
+
+**Addendum to D-015 (after M3b).** Two statements in D-015 relied on the single seed 42 and do not hold across seeds:
+- "Fine-tuned mmBERT is the weakest text model on unseen platforms": across three seeds it is on par with TF-IDF and frozen mmBERT (mean ROC-AUC 0.686 vs 0.702 and 0.703). Seed 42 was its worst seed. The conclusion that frozen Qwen3 embeddings generalize best still holds.
+- The trans-community slice warning (3.0% vs 1.4% FPR): across fine-tuning seeds the slice FPR ranges from 1.2% to 3.0%, so the earlier gap is within seed noise.
+
+---
+
 ## D-018: A written, graded anti-trans hate policy
 
 **Context.** Platforms enforce written policies, not labels. Policy-following models such as gpt-oss-safeguard classify content against a policy supplied at inference time (OpenAI, 2025), so the policy itself becomes a reviewable artifact that can change without retraining.
@@ -312,6 +356,8 @@ OpenAI. (2025, October 29). *gpt-oss-safeguard technical report*. https://openai
 OpenAI. (n.d.). *gpt-oss-safeguard* [Code repository, including an example spam policy]. GitHub. Retrieved November 19, 2026, from https://github.com/openai/gpt-oss-safeguard
 
 Qwen Team. (2025). *Qwen3Guard technical report*. arXiv. https://arxiv.org/abs/2510.14276
+
+---
 
 ## D-020: M4 results — zero-shot policy models generalize; gpt-oss-safeguard is a strong decision rule
 

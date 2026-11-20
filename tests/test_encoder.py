@@ -96,3 +96,45 @@ def test_predict_and_embed_preserve_input_order():
     assert vectors.shape == (30, 16)
     assert np.allclose(vectors[3], single[0], atol=1e-5)
     assert np.allclose(np.linalg.norm(vectors, axis=1), 1.0, atol=1e-5)
+
+
+def test_linear_probe_trains_only_the_head():
+    from transformers import ModernBertConfig, ModernBertForSequenceClassification
+
+    from hate_detection.encoder import ProbeConfig, linear_probe, pooled_features
+
+    torch.manual_seed(0)
+    config = ModernBertConfig(
+        vocab_size=20,
+        hidden_size=16,
+        intermediate_size=32,
+        num_hidden_layers=2,
+        num_attention_heads=2,
+        max_position_embeddings=64,
+        pad_token_id=0,
+        classifier_pooling="mean",
+        num_labels=2,
+    )
+    model = ModernBertForSequenceClassification(config)
+    train_ids, y_train = synthetic_ids(200, seed=0)
+    val_ids, y_val = synthetic_ids(80, seed=1)
+    encoder_before = {k: v.clone() for k, v in model.model.state_dict().items()}
+    head_before = model.classifier.weight.clone()
+
+    summary = linear_probe(
+        model,
+        train_ids,
+        y_train,
+        val_ids,
+        y_val,
+        pad_id=0,
+        cfg=ProbeConfig(learning_rate=1e-2, max_steps=200, eval_every=20, patience=3),
+        seed=0,
+    )
+
+    for k, v in model.model.state_dict().items():
+        assert torch.equal(v, encoder_before[k]), f"encoder weight {k} changed"
+    assert not torch.equal(model.classifier.weight, head_before)
+    assert summary["best_val_pr_auc"] == max(h["val_pr_auc"] for h in summary["history"])
+    features = pooled_features(model, val_ids[:5], pad_id=0)
+    assert features.shape == (5, 16)

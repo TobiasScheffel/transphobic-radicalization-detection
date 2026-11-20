@@ -32,7 +32,7 @@ Provenance, terms of use, checksums and known issues are in [`docs/DATA.md`](doc
 | M0 | Scaffold: packaging, lint, tests, CI | done |
 | M1 | Data download, EDA, duplicates, leakage audit, grouped and leave-one-platform-out splits | done |
 | M2 | Baselines: trivial, metadata reference, two lexicons, TF-IDF + LogReg (with and without platform reweighting) | done |
-| M3 | Modern encoder (mmBERT-small) fine-tuned on CPU; frozen-embedding baselines (mmBERT, Qwen3-Embedding) | done |
+| M3 | Modern encoder (mmBERT-small) fine-tuned on CPU; frozen-embedding baselines (mmBERT, Qwen3-Embedding); 3 seeds and LP-FT | done |
 | M4 | LLM safety classifiers with a written, graded policy (Qwen3Guard, Qwen3-1.7B, gpt-oss-safeguard) | done |
 | M5 | Retrieval-augmented classification: policy sections and similar labeled examples | planned |
 | M6 | Label noise, annotator disagreement, confident learning, owner audit | planned |
@@ -57,21 +57,24 @@ Every number here comes from a committed run: `make audit` (M1), `make train-bas
 | TF-IDF + LogReg, platform-reweighted | 0.832 [0.779, 0.874] | 0.865 | 0.684 / 0.642 |
 | mmBERT-small frozen + LogReg | 0.799 [0.741, 0.854] | 0.867 | 0.703 / 0.616 |
 | Qwen3-Embedding-0.6B frozen + LogReg | 0.863 [0.819, 0.901] | 0.896 | **0.750** / 0.625 |
-| mmBERT-small fine-tuned | **0.877** [0.833, 0.915] | **0.905** | 0.663 / 0.583 |
+| mmBERT-small fine-tuned (seed 42) | **0.877** [0.833, 0.915] | **0.905** | 0.663 / 0.583 |
+| mmBERT-small fine-tuned, 3 seeds: mean [min, max] | 0.870 [0.867, 0.877] | 0.901 [0.897, 0.905] | 0.686 [0.663, 0.702] / 0.618 |
+| mmBERT-small LP-FT, 3 seeds: mean [min, max] | 0.876 [0.866, 0.881] | 0.902 [0.899, 0.904] | 0.681 [0.667, 0.691] / 0.621 |
 
 Key findings:
 - **Reading the text helps, but much of the in-distribution score is platform-specific.** TF-IDF beats metadata-only by +0.088 PR-AUC (paired CI [+0.044, +0.129]), but its ROC-AUC drops from 0.890 to 0.702 on a platform it has not seen.
 - **Keyword lists are weak** (PR-AUC ≈ 0.49 vs a 0.43 positive rate): most transphobic posts contain no slur.
 - **Platform reweighting moves errors between platforms but does not improve generalization**, and **label-shift EM fails** under these platform differences (D-008, D-011).
 - **No baseline over-flags trans community spaces** relative to other Reddit communities (D-009); the slice is small.
-- **Fine-tuning wins in distribution, frozen embeddings generalize better** (D-015). Fine-tuned mmBERT is best on the random split but not significantly better than TF-IDF, and it is the weakest text model on unseen platforms; frozen Qwen3 embeddings are best there. The hardest misses from M2 stay unsolved by all encoders.
+- **Fine-tuning wins slightly in distribution, frozen embeddings generalize best** (D-015, D-016). Fine-tuned mmBERT is best on the random split but not significantly better than TF-IDF; on unseen platforms it is on par with TF-IDF across three seeds, while frozen Qwen3 embeddings beat every fine-tuned run. LP-FT gives no consistent gain. The hardest misses from M2 stay unsolved by all encoders.
+- **Seed variation is as large as many model differences** on this dataset (ROC-AUC 0.663–0.702 on unseen platforms for the same fine-tuning setup), so fine-tuned models are compared over three seeds.
 
 **Policy-based LLM classifiers, zero-shot (M4)** ([`reports/m4/REPORT.md`](reports/m4/REPORT.md)). The models read our written, graded policy ([`configs/policies/anti_trans_hate_v1.md`](configs/policies/anti_trans_hate_v1.md), levels AT0–AT3) and never see a TIDEs label. Operating point = threshold chosen on validation for ≤5% FPR, applied to test.
 
 | Model | PR-AUC (in-distribution) | Operating point: recall / FPR (in-distribution) | ROC-AUC, unseen platform (mean / worst) | Recall @5% FPR, unseen platform (mean) | Speed |
 |---|---|---|---|---|---|
 | TF-IDF + LogReg (trained, for reference) | **0.859** [0.813, 0.899] | 0.527 / 0.037 | 0.702 / 0.641 | 0.165 | – |
-| mmBERT-small fine-tuned (trained, for reference) | **0.877** [0.833, 0.915] | 0.580 / 0.057 | 0.663 / 0.583 | 0.133 | – |
+| mmBERT-small fine-tuned, seed 42 (trained, for reference) | **0.877** [0.833, 0.915] | 0.580 / 0.057 | 0.663 / 0.583 | 0.133 | – |
 | Qwen3Guard-Gen-0.6B, built-in generic policy | 0.706 [0.642, 0.774] | 0.226 / 0.064 | 0.745 / 0.579 | 0.166 | 0.51 s/post (CPU) |
 | Qwen3-1.7B + our policy | 0.767 [0.709, 0.829] | 0.257 / 0.030 | **0.765** / 0.611 | 0.244 | 0.84 s/post (CPU) |
 | gpt-oss-safeguard-20b + our policy (GPU notebook) | 0.703 [0.648, 0.754] | **0.584 / 0.054** | 0.713 / **0.644** | **0.326** | 4.4 s/post (one T4) |

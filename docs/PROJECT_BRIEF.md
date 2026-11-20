@@ -72,6 +72,8 @@ Each milestone gets its own branch and pull request, and is done only when the c
 **M7 – Production-style lifecycle**
 - Batch inference CLI and versioned model artifacts with metadata (data hash, config, metrics).
 - **Cascade**: a cheap model handles confident cases and only uncertain items go to the encoder or LLM; report cost, latency and quality of the cascade.
+- **Platform onboarding process.** In deployment the platform or surface is always known; what is new is a surface without labels (a new product feature, market, language or client). Onboarding steps: (1) drift check of an unlabeled sample against the training data, (2) a small labeled audit sample, (3) evaluation of all candidate models on it, (4) per-platform threshold and calibration, (5) choice of model or adaptation with target data, (6) shadow mode before enforcement, then monitoring. Platform is used for routing, thresholds and reporting, never as a model input feature.
+- **Audit-sample experiment.** For each held-out platform, simulate audit samples of 50, 100 and 200 labeled items: how many labels are needed for a per-platform threshold that meets the FPR target, and how much adaptation with target data improves each model (learning curve). This turns the leave-one-platform-out finding into an operating procedure.
 - Promotion rule: a new model is promoted only if it beats the current one on validation PR-AUC beyond its confidence interval.
 - Drift monitoring (PSI on scores and key text statistics) on a real shift: the held-out platform.
 - Retraining script; Airflow DAG (`dags/`) for train → evaluate → promote and monitor → retrain, testable with `docker compose`; GitHub Actions scheduled drift check.
