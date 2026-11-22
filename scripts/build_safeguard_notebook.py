@@ -529,9 +529,19 @@ def build_veem() -> dict:
         elif text.startswith("PILOT_IDS = "):
             continue
         elif text.startswith("POLICY = "):
-            cells.append(code("POLICY = " + json.dumps(policy) + "\nprint(len(POLICY), 'characters of policy')"))
+            cells.append(
+                code(
+                    "POLICY = "
+                    + json.dumps(policy)
+                    + "\nprint(len(POLICY), 'characters of policy')"
+                )
+            )
         elif "def classify" in text:
-            text = _replace_once(text, 'LEVEL = re.compile(r"Level:\\s*([0-3])")', 'LEVEL = re.compile(r"Stage:\\s*([0-4])")')
+            text = _replace_once(
+                text,
+                'LEVEL = re.compile(r"Level:\\s*([0-3])")',
+                'LEVEL = re.compile(r"Stage:\\s*([0-4])")',
+            )
             text = _replace_once(
                 text,
                 'pilot = df.set_index("id").loc[PILOT_IDS[:PILOT_N]].reset_index()',
@@ -543,11 +553,23 @@ def build_veem() -> dict:
                 'out_csv = f"{OUT_DIR}/safeguard_pilot_{REASONING_EFFORT}_levels.csv"',
                 "out_csv = f\"{OUT_DIR}/gpt_oss_safeguard_20b_veem_levels{'_limit' if LIMIT else ''}.csv\"",
             )
-            text = _replace_once(text, "# Score the same PILOT_N items once per effort level.", "# Score the items under the VEEM policy.")
+            text = _replace_once(
+                text,
+                "# Score the same PILOT_N items once per effort level.",
+                "# Score the items under the VEEM policy.",
+            )
             cells.append(code(text))
         elif text.startswith("# Run information"):
-            text = _replace_once(text, '    "pilot_n": PILOT_N,\n', '    "limit": LIMIT,\n    "policy": "veem_transphobia_v1",\n')
-            text = _replace_once(text, 'f"{OUT_DIR}/run_info_pilot.json"', "f\"{OUT_DIR}/run_info_veem{'_limit' if LIMIT else ''}.json\"")
+            text = _replace_once(
+                text,
+                '    "pilot_n": PILOT_N,\n',
+                '    "limit": LIMIT,\n    "policy": "veem_transphobia_v1",\n',
+            )
+            text = _replace_once(
+                text,
+                'f"{OUT_DIR}/run_info_pilot.json"',
+                "f\"{OUT_DIR}/run_info_veem{'_limit' if LIMIT else ''}.json\"",
+            )
             cells.append(code(text))
         else:
             cells.append(cell)
