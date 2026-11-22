@@ -126,20 +126,35 @@ class PrefixCachedScorer:
         return probs, seconds
 
 
-def level_scores(logprobs: np.ndarray) -> dict[str, np.ndarray]:
-    """Summaries of a distribution over ordered levels 0..K-1, given log-probabilities.
+def level_scores(
+    logprobs: np.ndarray, positive_levels: Sequence[int] | None = None
+) -> dict[str, np.ndarray]:
+    """Summaries of a distribution over answer categories 0..K-1, given log-probabilities.
 
-    ``log_odds`` = log P(level >= 1) - log P(level 0) is the binary score (no ties from
-    saturation); ``p_positive`` = P(level >= 1) is the same on the probability scale;
-    ``expected_level`` is the probability-weighted mean level, a graded score.
+    ``positive_levels`` are the categories that count as transphobic (default: all
+    except 0). The AT policy uses 1..3; the VEEM policy uses 1..3 and treats 4
+    (interventions) like 0.
+
+    ``log_odds`` = log P(positive) - log P(not positive) is the binary score (no ties
+    from saturation); ``p_positive`` = P(positive) is the same on the probability scale;
+    ``expected_level`` is the probability-weighted mean over the ordinal scale 0 and the
+    positive levels (renormalized), a graded score.
     """
     logprobs = np.asarray(logprobs, dtype=np.float64)
-    probs = np.exp(logprobs)
-    levels = np.arange(probs.shape[1])
-    log_pos = np.logaddexp.reduce(logprobs[:, 1:], axis=1)
+    k = logprobs.shape[1]
+    pos = list(range(1, k)) if positive_levels is None else sorted(positive_levels)
+    if not pos or min(pos) < 1 or max(pos) >= k:
+        raise ValueError(f"positive_levels must lie in 1..{k - 1}")
+    neg = [i for i in range(k) if i not in pos]
+    log_pos = np.logaddexp.reduce(logprobs[:, pos], axis=1)
+    log_neg = np.logaddexp.reduce(logprobs[:, neg], axis=1)
+    ordinal = [0, *pos]
+    p_ord = np.exp(
+        logprobs[:, ordinal] - np.logaddexp.reduce(logprobs[:, ordinal], axis=1)[:, None]
+    )
     return {
-        "log_odds": log_pos - logprobs[:, 0],
+        "log_odds": log_pos - log_neg,
         "p_positive": np.exp(log_pos),
-        "expected_level": probs @ levels,
+        "expected_level": p_ord @ np.array(ordinal, dtype=np.float64),
         "argmax_level": logprobs.argmax(axis=1),
     }

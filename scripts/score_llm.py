@@ -100,7 +100,7 @@ def main() -> None:
         if args.limit:
             continue
         logprobs = done[[c for c in done.columns if c.startswith("logp_")]].to_numpy()
-        scores = level_scores(logprobs)
+        scores = level_scores(logprobs, spec.get("positive_levels"))
         # Log-odds keep the ranking where probabilities saturate (see hate_detection.llm).
         done["score"] = scores["log_odds"].round(6)
         done["p_positive"] = scores["p_positive"].round(6)

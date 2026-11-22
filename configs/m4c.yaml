@@ -1,0 +1,26 @@
+# M4c: the same models score every item under a second, separate policy construct (D-022):
+# VEEM radicalization stages (configs/policies/veem_transphobia_v1.md) next to the AT
+# severity levels of M4. Predictions share data/predictions/m4 with M4.
+seed: 42
+data_config: configs/data.yaml
+predictions_dir: data/predictions/m4
+reports_dir: reports/m4c
+torch_threads: 4
+
+split_schemes: [random, lopo_reddit, lopo_truth_social, lopo_tumblr, lopo_youtube]
+
+llm:
+  max_content_tokens: 512
+  checkpoint_every: 100
+  models:
+    veem_qwen3_17b:          # same model, prompt structure and scoring as policy_qwen3_17b (M4), other policy
+      model: Qwen/Qwen3-1.7B
+      revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e   # Apache-2.0
+      policy: configs/policies/veem_transphobia_v1.md
+      messages:
+        - {role: system, content: "{policy}"}
+        - {role: user, content: "CONTENT:\n{content}"}
+      answer_prefix: "Stage: "
+      candidates: ["0", "1", "2", "3", "4"]   # none, initial states, initial manifestations, extremist manifestations, interventions
+      positive_levels: [1, 2, 3]
+      chat_template_kwargs: {enable_thinking: false}
