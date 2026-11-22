@@ -428,3 +428,32 @@ Qwen Team. (2025). *Qwen3Guard technical report*. arXiv. https://arxiv.org/abs/2
 
 **Consequence.** M5 and M6 use gpt-oss-safeguard at low effort with the full-run levels from M4. Reasoning effort is a cost knob, not a quality knob, for this task and label set; M7 keeps low effort unless the golden set (graded labels) shows that medium improves the levels themselves.
 
+
+---
+
+## D-022: Two separate policy constructs first (AT severity and VEEM stage), a combined policy later
+
+**Context.** Step C compared the AT policy (D-018) with the VEEM codebook of the owner's MSc thesis (Scheffel, 2024), which operationalizes the three radicalization states of Baruch et al. (2018) for transphobia and adds the categories *None* and *Interventions* for annotation. The comparison showed that the two measure different things:
+- **AT (v1)** grades the **severity of the content**: hostility → dehumanization and identity denial → exclusion and violence.
+- **VEEM** grades the **state of radicalization** the content expresses: internal feelings (initial states) → outward behavior such as adopting narratives, opposing rights and spreading content (initial manifestations) → group-shared escalation such as recruitment, criminality, extremist membership and violence (extremist manifestations).
+- They agree at the ends (hostility ≈ initial states; violence ≈ extremist manifestations) but not in between. Examples: recruitment is AT2 but VEEM stage 3; slurs and identity denial are AT2 but have no state of their own in VEEM; grievance against authorities is AT0 when not hostile but a VEEM initial state; counter-speech is AT0 but its own VEEM category (*Interventions*).
+
+**Options.** (a) Rewrite AT into a VEEM-faithful v2 now. (b) Merge both into one combined construct now. (c) **Keep both constructs separate, score every item under both, analyze how they relate, and only then design a combined policy.**
+
+**Choice: (c)** (owner's decision).
+- `configs/policies/veem_transphobia_v1.md` paraphrases the thesis codebook (attributes in our own words, no example posts) and the thesis definition of violent transphobic extremism. Output: `Stage: 0–4` with 0 = none, 1–3 = the VEEM states, 4 = interventions.
+- The AT policy stays unchanged (v1), so the M4 results remain the reference.
+- The same models score all 3,509 items under the VEEM policy: Qwen3-1.7B on CPU, gpt-oss-safeguard-20b in a Kaggle notebook at low reasoning effort (D-021).
+- The analysis cross-tabulates AT levels against VEEM stages per model, measures their association, and checks both against the TIDEs labels. The combined policy (v2) is designed from that evidence, and later validated on graded labels (owner golden set, Counter).
+
+**Rationale.**
+- Merging two constructs before knowing how they relate would hide which one carries the signal and where they disagree.
+- Running both under identical models and prompts isolates the effect of the policy text itself, a result in its own right: how much does the wording of a moderation policy change automated decisions?
+- The thesis found low agreement between annotators and the clusters; an explicit, separately measurable codebook is the precondition for the golden set in M6.
+
+**Not used.** The thesis's transphobic-extremism dictionary and call-for-violent-action dictionary stay out of the repository: they contain slurs, are partly derived from sources with restrictive terms (Hatebase), and lexicons were weak here (M2). They may be shared by the author for research purposes only, and would be used locally (for example as weak supervision) only if a validated approach from recent trust-and-safety research supports it. The thesis's author- and engagement-based features are not used either (post content and post-level metadata only).
+
+**References.**
+Baruch, B., Ling, T., Warnes, R., & Hofman, J. (2018). Evaluation in an emerging field: Developing a measurement framework for the field of counter-violent-extremism. *Evaluation, 24*(4), 475–495. https://doi.org/10.1177/1356389018803218
+
+Scheffel, T. R. (2024). *Combating transphobic behavior on X (Twitter) – A system for identifying, analyzing, and predicting the radicalization of transphobic tweets* [Unpublished master's thesis]. University of Potsdam.
