@@ -124,5 +124,10 @@ tests/                Unit tests
 ## Limitations
 To be filled in as results come in.
 
+## Author and AI assistance
+**Tobias Scheffel.** The project builds on my MSc thesis (Universität Potsdam, 2024), which graded transphobic posts by radicalization state using the VEEM framework. I set the research direction (graded instead of binary detection, recent open datasets, evaluation that is honest about platform shortcuts and label noise), directed each milestone, and reviewed and approved every design decision and change before it was merged.
+
+Implementation, analyses and documentation were developed with **AI assistance from Claude Code (Anthropic)**, working under my direction. Commits it helped write carry the trailer `Assisted-by: Claude Code (Anthropic)`. Every reported number comes from runs of the committed code and configs.
+
 ## License
 Code: [MIT](LICENSE). Datasets keep their own terms; see [`docs/DATA.md`](docs/DATA.md).

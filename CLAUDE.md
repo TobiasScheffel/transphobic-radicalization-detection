@@ -20,6 +20,7 @@ The full specification is in `docs/PROJECT_BRIEF.md`. Read it before starting or
 - Open a pull request when a milestone is done. Its description covers what changed, how to run it, the results, and any open questions.
 - Never push to `main`. The owner reviews and merges.
 - Use Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
+- Authorship: commits are authored by the owner (Tobias Scheffel, `57957751+TobiasScheffel@users.noreply.github.com`). End each commit message that Claude helped write with the trailer `Assisted-by: Claude Code (Anthropic)`. Do not add `Co-Authored-By` or session-link trailers. End PR descriptions with the line `Prepared with AI assistance (Claude Code).`
 
 ## Code conventions
 - Python 3.12 with a `src/` layout (`src/hate_detection/`) and `pyproject.toml`.
