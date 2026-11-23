@@ -457,3 +457,14 @@ Qwen Team. (2025). *Qwen3Guard technical report*. arXiv. https://arxiv.org/abs/2
 Baruch, B., Ling, T., Warnes, R., & Hofman, J. (2018). Evaluation in an emerging field: Developing a measurement framework for the field of counter-violent-extremism. *Evaluation, 24*(4), 475–495. https://doi.org/10.1177/1356389018803218
 
 Scheffel, T. R. (2024). *Combating transphobic behavior on X (Twitter) – A system for identifying, analyzing, and predicting the radicalization of transphobic tweets* [Unpublished master's thesis]. University of Potsdam.
+
+---
+
+## D-023: New repository `transphobic-radicalization-detection`
+
+**Context.** The project's first repository showed an AI assistant as author of most commits and pull requests, although research direction, decisions and review came from the owner. The history was rewritten so that the owner is the author and AI assistance is disclosed with an `Assisted-by: Claude Code (Anthropic)` trailer (README, section "Author and AI assistance"), but the platform kept the original commits on its pull-request pages. The owner also wanted a name closer to the thesis this project builds on (Scheffel, 2024; D-022).
+
+**Choice.** Move the rewritten history to a new repository, `transphobic-radicalization-detection`, and retire the old one.
+- The name states the thesis focus: detecting transphobic **radicalization** (VEEM states), not only hate.
+- The Python package stays `hate_detection`: renaming it would touch every module and test for no functional gain.
+- The descriptions of the ten merged pull requests are archived in `docs/history/pull_requests_v1.md`, so the milestone summaries and the PR numbers in merge commits stay traceable.

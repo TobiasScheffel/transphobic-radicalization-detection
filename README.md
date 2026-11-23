@@ -1,6 +1,6 @@
-# anti-trans-hate-detection
+# transphobic-radicalization-detection
 
-[![CI](https://github.com/TobiasScheffel/anti-trans-hate-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/TobiasScheffel/anti-trans-hate-detection/actions/workflows/ci.yml)
+[![CI](https://github.com/TobiasScheffel/transphobic-radicalization-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/TobiasScheffel/transphobic-radicalization-detection/actions/workflows/ci.yml)
 
 Graded detection of anti-trans hate and online radicalization, from data audit to a production-style model lifecycle.
 
