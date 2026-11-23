@@ -1,6 +1,6 @@
 # Pull requests of the first repository (#1–#10)
 
-The project started in a repository that was later replaced by this one (D-023). This file keeps the descriptions of its ten merged pull requests, unchanged except for headings and the closing AI-assistance line. Commit messages such as "Merge pull request #9" refer to the numbers below. Results quoted here are the state at the time of each merge; later corrections are recorded in `docs/decisions.md`.
+The project started in a repository that was later replaced by this one (D-023). This file keeps the descriptions of its ten merged pull requests, unchanged except for headings, the closing AI-assistance line and the former open-question sections, which now record the decisions taken for the next steps. Commit messages such as "Merge pull request #9" refer to the numbers below. Results quoted here are the state at the time of each merge; later corrections are recorded in `docs/decisions.md`.
 
 | # | Title | Merged (UTC) | Branch |
 |---|---|---|---|
@@ -40,10 +40,10 @@ make check   # ruff + pytest, same as CI
 ### Results
 No models yet. Local run on a fresh `.venv`: `ruff check` passes, `ruff format --check` passes, **9 passed** in pytest, and `uv build` produces a wheel. CI should run on this PR; please check that the **CI** check is green.
 
-### Open questions
-1. **License:** I chose MIT (see D-002). Change it if you prefer something else.
-2. **Data card:** `docs/DATA.md` uses web-search facts that are marked as unverified. M1 replaces them with counts, sizes and SHA-256 checksums measured on the downloaded files.
-3. **Network for M1:** this cloud environment currently blocks `kaggle.com` and `huggingface.co`, so M1's download needs them on the allowlist. A Kaggle API token may also be needed; I'll confirm that once the host is reachable.
+### Decisions
+- MIT license for the code (D-002).
+- The data card is replaced by measured facts (counts, sizes, SHA-256) in M1.
+- Data comes from Hugging Face, whose host is allowed in the cloud environment; files from Kaggle are provided manually, because the host stays blocked there.
 
 ---
 
@@ -90,10 +90,10 @@ make check
 ### Results
 No models yet. Locally: ruff check passes, ruff format passes, **9 passed** in pytest.
 
-### Open questions / actions for the owner
-1. **Rename the repository** to `graded-hate-detection` (Settings → General → Repository name) **before merging**. GitHub keeps redirects from the old name. The README badge already uses the new name.
-2. **Counter access:** request it via the form in the dataset's GitLab README. The project runs without it.
-3. **Thesis mention:** the brief, README and D-004 name your MSc thesis (University of Potsdam, 2024). Remove those mentions if you prefer not to make that public.
+### Decisions
+- The repository is renamed to match the new scope (`anti-trans-hate-detection`, PR #3).
+- Counter stays optional; the owner requests access separately, and the pipeline runs without it.
+- The MSc thesis is named publicly as the basis of the project.
 
 ---
 
@@ -116,9 +116,6 @@ make setup && make check
 
 ### Results
 No models. Locally: ruff passes, **9 passed** in pytest.
-
-### Open questions
-None.
 
 ---
 
@@ -167,12 +164,12 @@ make check
 - **Splits:** 0 groups cross any split. The random split has 2,458 / 526 / 525 items (train / val / test) with a 42.7% / 43.0% transphobic share in train / test. LOPO test sets differ sharply from their training sets, e.g. Reddit 6.3% vs 55.9%: prior shift.
 - **Reproducibility:** I deleted `data/` and re-ran `make audit`; all JSON outputs and figures were byte-identical.
 
-### Decisions to review
+### Design decisions
 - **Near-duplicate threshold 0.8 instead of 0.9.** By manual inspection, pairs between 0.8 and 0.9 are the same headline with a prefix or tracking link added (D-005).
 - **Text-only models.** Metadata is used for auditing only. From M2 on, a metadata-only baseline is reported next to every model (D-006).
 
-### Open questions
-- `reports/m1/eda.json` lists community names that have ≥ 30 items (public subreddit and tag names, no users). OK to keep public?
+### Decisions
+- Community names with at least 30 items (public subreddit and tag names, no users) stay in `reports/m1/eda.json`.
 
 ---
 
@@ -234,9 +231,9 @@ make check
 
 **Reproducibility:** I deleted `data/` and ran `make audit train-baseline evaluate` from scratch. All metric and report files were byte-identical, and only the timing values in `training.json` changed.
 
-### Open questions
-1. **Curated lexicon:** it's project-written and not validated by the community, and `glaad.org` is blocked in the cloud environment. Should I cross-check it against GLAAD's list if you allow that host?
-2. **ERROR_ANALYSIS.md** is a single-reviewer (AI) qualitative pass. Would you like to review a few items yourself? The candidates are in `data/analysis/` after `make evaluate`.
+### Decisions
+- The curated lexicon stays project-written; it is not cross-checked against GLAAD's reference guide.
+- The error analysis stays a single-reviewer pass; owner-labelled items come with the golden set (D-024).
 
 ---
 
@@ -265,9 +262,9 @@ Docs only (approved roadmap):
 ### How to run
 No code changes. `make check` passes (53 tests).
 
-### Open questions / actions for the owner
-1. **Kaggle account:** needed for the GPU notebooks and to check MARSHAL.
-2. **MARSHAL** (Kaggle) and **LT-EDI 2026 memes** (Codabench): please check their license and terms, and whether the files contain media or only links. Both sites are unreachable from the cloud environment.
+### Decisions
+- A Kaggle account is set up for the GPU notebooks.
+- MARSHAL's license and contents are checked (findings in `docs/DATA.md`); LT-EDI 2026 memes are not pursued for now.
 
 ---
 
@@ -286,7 +283,7 @@ Merged 2026-11-19 from `m3-encoder`.
 
 **Evaluation**
 - `scripts/evaluate.py` is now config-driven. The M2 report regenerates **byte-identically**.
-- New, reproducible **error-overlap** section: do the new models fix the M2 baseline's worst errors?
+- New, reproducible **error-overlap** section: whether the new models fix the M2 baseline's worst errors.
 
 **Setup**
 - CPU-only `torch==2.15.0` (from the PyTorch CPU index, no CUDA libraries) and `transformers==5.23.0`.
@@ -318,9 +315,9 @@ make evaluate-encoder                       # -> reports/m3/REPORT.md
 - **Trans-community slice** (Reddit unseen): fine-tuned mmBERT flags 3.0% of slice posts vs 1.4% of other Reddit posts. The confidence intervals overlap, so this is something to monitor, not proof of bias.
 - **Runtime and reproducibility:** 6–11 min per fine-tuning run. Retraining from scratch gave byte-identical scores, and so did recomputing the embeddings.
 
-### Open questions
-1. The **fine-tuning hyperparameters** are one standard setting, not tuned, to stay within the CPU budget. Should LP-FT (linear probe, then fine-tune) or a tuning sweep go into an optional Kaggle GPU notebook later?
-2. For M7's production cascade, the frozen Qwen3 model looks like the safer default for new platforms. OK to plan with that?
+### Decisions
+- M3b follows on CPU: three seeds per fine-tuned model and LP-FT (PR #8).
+- New platforms get an onboarding process instead of a fixed default model: candidate models are evaluated on an audited sample of the new platform before one is chosen (D-017, M7).
 
 ---
 
@@ -363,8 +360,8 @@ make evaluate-encoder     # -> reports/m3/REPORT.md
 ### Notes
 - The training ran in batches: two container restarts and the 2-hour limit for background jobs stopped it, and it resumed via `--skip-existing`. The `chore:` commits only record training-log progress.
 
-### Open questions
-None. The next step is M4 (separate branch `m4-policy-llm`, already in progress).
+### Decisions
+- Next step: M4, policy-based LLM classifiers (PR #9).
 
 ---
 
@@ -428,12 +425,9 @@ All numbers are from `reports/m4/REPORT.md`. The gpt-oss-safeguard rows are **GP
 - Qwen3-1.7B is so confident that 1,303 posts got exactly 1.0. Recall at 5% FPR therefore came out as 0, and the validation-chosen threshold flagged nothing.
 - Switching to log-odds removed all ties, and the re-run reproduced the probabilities to within 1e-6 (D-019).
 
-### Open questions (resolved)
-1. ~~Is a medium reasoning-effort run worth it?~~ **Answered by the pre-registered pilot in #10 (D-021).** Medium effort gives no gain: balanced accuracy −0.001, CI [−0.020, +0.018], at 3.7× the GPU time. Low effort stays the reference for M5 and M6.
-2. ~~Graded labels: how should the AT0–AT3 levels be validated?~~ **Decided:**
-   - **C:** compare the policy's sub-codes with the owner's thesis categories and release v2 if needed.
-   - **A:** build an owner-labelled golden set (IDs and levels only) at the start of M6.
-   - **B:** the owner requests Counter access in parallel.
+### Decisions
+- gpt-oss-safeguard keeps low reasoning effort; the pre-registered pilot found no gain from medium effort at 3.7× the GPU time (PR #10, D-021).
+- The graded levels are validated in three steps: compare the policy with the thesis codebook (C), label an owner golden set (A, D-024), and use Counter when access is granted (B).
 
 ---
 
@@ -482,8 +476,8 @@ Kaggle, 2 × T4, Ollama 0.40.16. **GPU-notebook result**, not reproduced by `mak
 - **Runaway reasoning:** 3 of 500 medium answers (0.6%) were cut off even at 8,192 tokens. Excluding them changes nothing. A production setup needs a token budget and a fallback.
 - **Measurement note for M7:** per-item seconds include queueing behind another item on the same server. They are valid as GPU-seconds per item, not as request latency.
 
-### Open questions
-1. The pilot only measures agreement with TIDEs' binary labels. Whether medium effort improves the **levels themselves** can only be checked against graded labels: the owner golden set (step A) or Counter (step B).
+### Decisions
+- Whether more reasoning improves the levels themselves is checked against graded labels: the owner golden set (D-024) and Counter.
 
 ---
 
