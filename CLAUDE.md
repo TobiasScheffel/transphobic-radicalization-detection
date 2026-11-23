@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Project
-`anti-trans-hate-detection` is an end-to-end, reproducible system for detecting anti-trans hate and grading online radicalization in social media posts. It covers data preparation and leakage auditing, baselines, a fine-tuned transformer, a zero-shot comparison, evaluation that is honest about class imbalance, label noise and annotator disagreement, and a small production-style lifecycle (inference, monitoring, retraining, orchestration).
+`transphobic-radicalization-detection` is an end-to-end, reproducible system for detecting anti-trans hate and grading online radicalization in social media posts. It covers data preparation and leakage auditing, baselines, a fine-tuned transformer, a zero-shot comparison, evaluation that is honest about class imbalance, label noise and annotator disagreement, and a small production-style lifecycle (inference, monitoring, retraining, orchestration).
 
 The full specification is in `docs/PROJECT_BRIEF.md`. Read it before starting or planning any milestone.
 
