@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 .DEFAULT_GOAL := help
-.PHONY: help setup lint format test check data prepare audit train-baseline evaluate embed-baseline train-encoder evaluate-encoder score-llm evaluate-llm safeguard-notebook clean
+.PHONY: help setup lint format test check data prepare audit train-baseline evaluate embed-baseline train-encoder evaluate-encoder score-llm evaluate-llm safeguard-notebook score-veem evaluate-veem clean
 
 UV ?= uv
 
@@ -56,6 +56,13 @@ score-llm: prepare ## M4: score all items with policy-based LLMs on CPU (resumab
 
 evaluate-llm: ## M4: evaluate LLM classifiers vs trained models -> reports/m4/REPORT.md (needs M2, M3)
 	$(UV) run python scripts/evaluate.py --config configs/m4.yaml
+
+score-veem: ## M4c: score all items with Qwen3-1.7B under the VEEM policy (~1 h on CPU)
+	$(UV) run python scripts/score_llm.py --config configs/m4c.yaml
+
+evaluate-veem: ## M4c: AT vs VEEM policy -> reports/m4c/REPORT.md and CONSTRUCTS.md (needs M2-M4, score-veem)
+	$(UV) run python scripts/evaluate.py --config configs/m4c.yaml
+	$(UV) run python scripts/compare_policies.py --config configs/m4c.yaml
 
 safeguard-notebook: ## M4: rebuild the Kaggle notebooks for gpt-oss-safeguard (full run, effort pilot) from the policy
 	$(UV) run python scripts/build_safeguard_notebook.py

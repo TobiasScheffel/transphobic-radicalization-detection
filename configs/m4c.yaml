@@ -24,6 +24,18 @@ llm:
       candidates: ["0", "1", "2", "3", "4"]   # none, initial states, initial manifestations, extremist manifestations, interventions
       positive_levels: [1, 2, 3]
       chat_template_kwargs: {enable_thinking: false}
+      extra_scores: {veem_qwen3_17b_expected: expected_level}   # exploratory graded score (D-022)
+    policy_qwen3_17b:        # the M4 AT model, repeated here only to write its expected-level score
+      model: Qwen/Qwen3-1.7B   # (its scores already exist, so nothing is re-scored)
+      revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e
+      policy: configs/policies/anti_trans_hate_v1.md
+      messages:
+        - {role: system, content: "{policy}"}
+        - {role: user, content: "CONTENT:\n{content}"}
+      answer_prefix: "Level: "
+      candidates: ["0", "1", "2", "3"]
+      chat_template_kwargs: {enable_thinking: false}
+      extra_scores: {policy_qwen3_17b_expected: expected_level}
 
 comparison:                  # scripts/compare_policies.py -> reports/m4c/CONSTRUCTS.md
   at: {n_levels: 4, positive: [1, 2, 3]}
@@ -40,3 +52,66 @@ comparison:                  # scripts/compare_policies.py -> reports/m4c/CONSTR
       optional: true         # GPU-notebook result; skipped until imported
   n_boot: 2000
   alpha: 0.05
+
+models:                      # scripts/evaluate.py --config configs/m4c.yaml -> reports/m4c/REPORT.md
+  tfidf_lr:
+    predictions_dir: data/predictions/m2
+  qwen3_emb_lr:
+    predictions_dir: data/predictions/m3
+    label: "Qwen3-Embedding-0.6B + LogReg"
+  policy_qwen3_17b:
+    label: "Qwen3-1.7B + AT policy (zero-shot)"
+  veem_qwen3_17b:
+    label: "Qwen3-1.7B + VEEM policy (zero-shot)"
+  policy_qwen3_17b_expected:
+    label: "Qwen3-1.7B + AT policy, expected level (exploratory)"
+  veem_qwen3_17b_expected:
+    label: "Qwen3-1.7B + VEEM policy, expected stage (exploratory)"
+  gpt_oss_safeguard_20b:     # GPU-notebook result (M4)
+    label: "gpt-oss-safeguard-20b + AT policy (Kaggle GPU)"
+    optional: true
+  gpt_oss_safeguard_20b_veem:  # GPU-notebook result, see scripts/import_safeguard.py --name gpt_oss_safeguard_20b_veem
+    label: "gpt-oss-safeguard-20b + VEEM policy (Kaggle GPU)"
+    optional: true
+
+evaluation:
+  fpr_targets: [0.01, 0.05]
+  operating_fpr: 0.05
+  precision_at_k: [50, 100]
+  n_boot: 1000
+  alpha: 0.05
+  calibration_bins: 10
+  comparisons:
+    - [veem_qwen3_17b, policy_qwen3_17b]
+    - [veem_qwen3_17b, tfidf_lr]
+    - [veem_qwen3_17b, qwen3_emb_lr]
+    - [veem_qwen3_17b_expected, policy_qwen3_17b]
+    - [veem_qwen3_17b_expected, policy_qwen3_17b_expected]
+    - [veem_qwen3_17b_expected, tfidf_lr]
+    - [gpt_oss_safeguard_20b_veem, gpt_oss_safeguard_20b]
+    - [gpt_oss_safeguard_20b_veem, tfidf_lr]
+  trans_community_slice:
+    platform: Reddit
+    communities: [ask_transgender, Transgender_Surgeries, trans, TransSpace, TransSupport, transgender, genderfluid]
+  error_analysis:
+    scheme: random
+    model: veem_qwen3_17b
+    top_n: 25
+  error_overlap:
+    scheme: random
+    reference: tfidf_lr
+    models: [tfidf_lr, policy_qwen3_17b, veem_qwen3_17b, gpt_oss_safeguard_20b, gpt_oss_safeguard_20b_veem]
+    top_n: 25
+
+report:
+  title: "# M4c: the same models under the AT and the VEEM policy"
+  make_target: "make evaluate-veem"
+  primary_model: veem_qwen3_17b
+  pair: [policy_qwen3_17b, veem_qwen3_17b]
+  pair_title: "Qwen3-1.7B: AT policy vs VEEM policy"
+  pair_suffix: "VEEM"
+  per_platform_models: [policy_qwen3_17b, veem_qwen3_17b, gpt_oss_safeguard_20b, gpt_oss_safeguard_20b_veem]
+  label_shift_models: [veem_qwen3_17b]
+  slice_models: [tfidf_lr, policy_qwen3_17b, veem_qwen3_17b, gpt_oss_safeguard_20b, gpt_oss_safeguard_20b_veem]
+  lopo_figure_models: [policy_qwen3_17b, veem_qwen3_17b, veem_qwen3_17b_expected, gpt_oss_safeguard_20b_veem]
+  error_candidates_file: m4c_error_candidates.csv

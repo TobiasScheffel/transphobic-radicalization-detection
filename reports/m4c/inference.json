@@ -1,0 +1,36 @@
+{
+  "veem_qwen3_17b": {
+    "prefix_tokens": 999,
+    "suffix_tokens": 12,
+    "model": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "items": 3509,
+    "seconds_per_item_mean": 0.9844,
+    "seconds_per_item_p50": 0.7803,
+    "seconds_per_item_p95": 1.8714,
+    "cpu_threads": 4,
+    "level_counts_argmax": {
+      "0": 1218,
+      "1": 1146,
+      "2": 742,
+      "3": 403
+    },
+    "items_with_p_positive_rounding_to_1": 1898
+  },
+  "policy_qwen3_17b": {
+    "model": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "items": 3509,
+    "seconds_per_item_mean": 0.8357,
+    "seconds_per_item_p50": 0.6736,
+    "seconds_per_item_p95": 1.6469,
+    "cpu_threads": 4,
+    "level_counts_argmax": {
+      "0": 1777,
+      "1": 848,
+      "2": 30,
+      "3": 854
+    },
+    "items_with_p_positive_rounding_to_1": 1352
+  }
+}

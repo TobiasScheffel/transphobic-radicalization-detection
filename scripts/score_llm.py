@@ -107,7 +107,7 @@ def main() -> None:
         done["expected_level"] = scores["expected_level"].round(6)
         done["argmax_level"] = scores["argmax_level"]
         argmax_counts = done["argmax_level"].value_counts().sort_index()
-        report[name].update(
+        report.setdefault(name, {}).update(
             {
                 "model": spec["model"],
                 "revision": spec["revision"],
@@ -131,6 +131,16 @@ def main() -> None:
             )
             (pred_dir / scheme).mkdir(parents=True, exist_ok=True)
             rows[["id", "split", "score"]].to_csv(pred_dir / scheme / f"{name}.csv", index=False)
+            # Optional extra scores from the same probabilities, written as separate
+            # "models" (e.g. the expected level as a graded ranking score, M4c).
+            for extra_name, key in spec.get("extra_scores", {}).items():
+                extra = done[["id"]].assign(score=done[key].round(6))
+                extra_rows = split[split["split"].isin(["val", "test"])].merge(
+                    extra, on="id", validate="one_to_one"
+                )
+                extra_rows[["id", "split", "score"]].to_csv(
+                    pred_dir / scheme / f"{extra_name}.csv", index=False
+                )
         report_path.write_text(json.dumps(report, indent=2) + "\n")
         print(f"=== {name} done: {report[name]['seconds_per_item_mean']}s/item", flush=True)
 

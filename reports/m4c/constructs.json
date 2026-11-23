@@ -1,0 +1,176 @@
+{
+  "families": {
+    "qwen3_17b": {
+      "crosstab": [
+        [
+          1197,
+          452,
+          121,
+          7,
+          0
+        ],
+        [
+          9,
+          619,
+          199,
+          21,
+          0
+        ],
+        [
+          0,
+          10,
+          15,
+          5,
+          0
+        ],
+        [
+          12,
+          65,
+          407,
+          370,
+          0
+        ]
+      ],
+      "association": {
+        "cramers_v": 0.5509998598580738,
+        "kendall_tau_b": 0.7285511736496542,
+        "kendall_p_value": 0.0,
+        "spearman_rho": 0.7815453057790145,
+        "n_ordinal": 3509,
+        "n": 3509
+      },
+      "decision_agreement": {
+        "agreement": 0.8287261328013679,
+        "cohen_kappa": 0.6587902987420646,
+        "both_flag": 1711,
+        "only_a_flags": 21,
+        "only_b_flags": 580,
+        "neither": 1197
+      },
+      "vs_label_veem_minus_at": {
+        "recall": {
+          "diff": 0.13142094729819875,
+          "ci_low": 0.11378837848141589,
+          "ci_high": 0.14946398428301907
+        },
+        "fpr": {
+          "diff": 0.18009950248756224,
+          "ci_low": 0.16333999406375774,
+          "ci_high": 0.1983025299871529
+        },
+        "balanced_accuracy": {
+          "diff": -0.024339277594681796,
+          "ci_low": -0.036827610985719614,
+          "ci_high": -0.01208088730350992
+        },
+        "mcnemar": {
+          "only_a_correct": 218,
+          "only_b_correct": 383,
+          "p_value": 1.6801976664722446e-11
+        },
+        "decision_agreement": 0.8287261328013679,
+        "n": 3509
+      },
+      "at_by_label": {
+        "per_level": {
+          "0": {
+            "n": 1777,
+            "positives": 325,
+            "share_positive": 0.18289251547552055,
+            "ci_low": 0.16560903563331553,
+            "ci_high": 0.20154406246093026
+          },
+          "1": {
+            "n": 848,
+            "positives": 470,
+            "share_positive": 0.5542452830188679,
+            "ci_low": 0.5206211959628442,
+            "ci_high": 0.5873801217088344
+          },
+          "2": {
+            "n": 30,
+            "positives": 28,
+            "share_positive": 0.9333333333333333,
+            "ci_low": 0.7867654163738308,
+            "ci_high": 0.9815229762087295
+          },
+          "3": {
+            "n": 854,
+            "positives": 676,
+            "share_positive": 0.7915690866510539,
+            "ci_low": 0.7630507948582408,
+            "ci_high": 0.8174760552716407
+          }
+        },
+        "flag_level_ge_1": {
+          "recall": 0.7831887925283523,
+          "fpr": 0.27761194029850744,
+          "flagged_share": 0.493587916785409
+        }
+      },
+      "veem_by_label": {
+        "per_level": {
+          "0": {
+            "n": 1218,
+            "positives": 128,
+            "share_positive": 0.10509031198686371,
+            "ci_low": 0.08909176495559873,
+            "ci_high": 0.1235720442029887
+          },
+          "1": {
+            "n": 1146,
+            "positives": 507,
+            "share_positive": 0.4424083769633508,
+            "ci_low": 0.4138924045912983,
+            "ci_high": 0.4713091603832482
+          },
+          "2": {
+            "n": 742,
+            "positives": 512,
+            "share_positive": 0.6900269541778976,
+            "ci_low": 0.6558428316635999,
+            "ci_high": 0.7222536078208602
+          },
+          "3": {
+            "n": 403,
+            "positives": 352,
+            "share_positive": 0.8734491315136477,
+            "ci_low": 0.8374248277833359,
+            "ci_high": 0.9024211084506572
+          },
+          "4": {
+            "n": 0,
+            "positives": 0,
+            "share_positive": NaN,
+            "ci_low": NaN,
+            "ci_high": NaN
+          }
+        },
+        "flag_level_ge_1": {
+          "recall": 0.914609739826551,
+          "fpr": 0.4577114427860697,
+          "flagged_share": 0.6528925619834711
+        }
+      },
+      "interventions": {
+        "n": 0,
+        "share_transphobic_label": null,
+        "at_levels": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0
+        }
+      },
+      "label": "Qwen3-1.7B (CPU)",
+      "n_items": 3509,
+      "unparsed": {
+        "at": 0,
+        "veem": 0
+      }
+    }
+  },
+  "skipped": [
+    "gpt-oss-safeguard-20b (Kaggle GPU, low effort)"
+  ]
+}
