@@ -443,7 +443,7 @@ Qwen Team. (2025). *Qwen3Guard technical report*. arXiv. https://arxiv.org/abs/2
 **Choice: (c)** (owner's decision).
 - `configs/policies/veem_transphobia_v1.md` paraphrases the thesis codebook (attributes in our own words, no example posts) and the thesis definition of violent transphobic extremism. Output: `Stage: 0–4` with 0 = none, 1–3 = the VEEM states, 4 = interventions.
 - The AT policy stays unchanged (v1), so the M4 results remain the reference.
-- The same models score all 3,509 items under the VEEM policy: Qwen3-1.7B on CPU, gpt-oss-safeguard-20b in a Kaggle notebook at low reasoning effort (D-021).
+- The same models score all 3,509 items under the VEEM policy: Qwen3-1.7B on CPU, gpt-oss-safeguard-20b in a Kaggle notebook at low reasoning effort (D-021). The Kaggle notebook pins Ollama to 0.40.16, the runtime of the M4 run, because reasoning-model outputs depend on the runtime (D-019); its first 5-item check had installed 0.40.17.
 - The analysis cross-tabulates AT levels against VEEM stages per model, measures their association, and checks both against the TIDEs labels. The combined policy (v2) is designed from that evidence, and later validated on graded labels (owner golden set, Counter).
 
 **Rationale.**

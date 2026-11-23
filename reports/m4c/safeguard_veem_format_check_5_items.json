@@ -1,0 +1,13 @@
+{
+  "note": "run_info_veem.json of the 5-item format check of the VEEM notebook, copied verbatim; GPU-notebook result, not reproduced by make on CPU. A smoke test, not a result. It ran Ollama 0.40.17 (unpinned); the notebook now pins 0.40.16, the version of the M4 run (D-022).",
+  "model": "gpt-oss-safeguard:20b",
+  "limit": 5,
+  "policy": "veem_transphobia_v1",
+  "efforts": ["low"],
+  "num_ctx": 8192,
+  "passes": {"low": {"items": 5, "errors": {}, "stopped_early": false, "effort_used": ["low"], "parse_failures": 0, "done_reason_counts": {"stop": 5}, "parse_failures_by_done_reason": {}, "eval_tokens_mean": 107.6, "eval_tokens_max": 254.0, "seconds_per_item_mean": 15.037799999999999, "seconds_per_item_p95": 33.076, "reasoning_chars_mean": 394.2, "wall_clock_seconds_this_session": 0.0, "level_counts": {"0": 4, "1": 1}}},
+  "ollama_version": "ollama version is 0.40.17",
+  "n_gpu_servers": 2,
+  "gpu": "Tesla T4\nTesla T4",
+  "policy_sha256": "a5ab5dc634080941dfa0c83e0a6cb43f9c079f274049dac96c7af85d405a2ab9"
+}

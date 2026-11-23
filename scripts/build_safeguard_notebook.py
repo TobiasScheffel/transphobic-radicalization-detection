@@ -481,7 +481,8 @@ from `configs/policies/veem_transphobia_v1.md` — do not edit the policy here. 
 **What it does:** scores every TIDEs item under the VEEM policy (stages 0–4: none, initial states, initial
 manifestations, extremist manifestations, interventions) at **low** reasoning effort, in the same fixed random
 order as the M4 run. It uses the effort pilot's robust loop: a time limit per item, failed items recorded and
-retried on the next run, diagnostics, and a context window of 8,192 tokens.
+retried on the next run, diagnostics, and a context window of 8,192 tokens. Ollama is pinned to the version of
+the M4 run, so that the AT and VEEM runs differ only in the policy.
 
 **Setup on Kaggle:** Settings → Accelerator **GPU T4 x2**, **Internet on**. For a quick check keep `LIMIT = 5` and
 run all cells. For the full run set `LIMIT = None` and use **Save Version → Save & Run All (Commit)**; the M4 run
@@ -503,6 +504,7 @@ REASONING_EFFORT = EFFORTS[0]
 REQUEST_TIMEOUT = 600          # seconds per item before the request counts as failed
 MAX_CONSECUTIVE_ERRORS = 3     # stop and show the Ollama logs after this many failures in a row
 NUM_CTX = 8192                 # context window in tokens (see D-021)
+OLLAMA_VERSION = "0.40.16"     # same runtime as the M4 run and the effort pilot (D-019: results depend on the runtime)
 """
 
 
@@ -536,6 +538,20 @@ def build_veem() -> dict:
                     + "\nprint(len(POLICY), 'characters of policy')"
                 )
             )
+        elif text.startswith("# Install and start Ollama"):
+            text = _replace_once(
+                text,
+                "!curl -fsSL https://ollama.com/install.sh | sh",
+                "!curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION={OLLAMA_VERSION} sh",
+            )
+            text = _replace_once(
+                text,
+                'step("Ollama ready: " + subprocess.run([OLLAMA, "--version"], capture_output=True, text=True).stdout.strip())',
+                'version = subprocess.run([OLLAMA, "--version"], capture_output=True, text=True).stdout.strip()\n'
+                'assert OLLAMA_VERSION in version, f"expected Ollama {OLLAMA_VERSION}, got: {version}"\n'
+                'step("Ollama ready: " + version)',
+            )
+            cells.append(code(text))
         elif "def classify" in text:
             text = _replace_once(
                 text,
