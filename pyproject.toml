@@ -72,6 +72,7 @@ select = [
 "scripts/build_safeguard_notebook.py" = ["E501"]
 "scripts/analyze_effort_pilot.py" = ["E501"]
 "scripts/compare_policies.py" = ["E501"]
+"scripts/build_golden.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

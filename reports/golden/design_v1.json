@@ -1,0 +1,105 @@
+{
+  "version": "v1",
+  "seed": 42,
+  "n_sampled": 200,
+  "targets": {
+    "0": 60,
+    "1": 40,
+    "2": 45,
+    "3": 15,
+    "4": 40
+  },
+  "stratified_by": "data/predictions/m4/all/gpt_oss_safeguard_20b_veem.csv (level) x platform",
+  "strata": {
+    "0|Reddit": {
+      "population": 816,
+      "sampled": 15
+    },
+    "0|Truth Social": {
+      "population": 256,
+      "sampled": 15
+    },
+    "0|Tumblr": {
+      "population": 584,
+      "sampled": 15
+    },
+    "0|Youtube": {
+      "population": 587,
+      "sampled": 15
+    },
+    "1|Reddit": {
+      "population": 16,
+      "sampled": 10
+    },
+    "1|Truth Social": {
+      "population": 108,
+      "sampled": 10
+    },
+    "1|Tumblr": {
+      "population": 100,
+      "sampled": 10
+    },
+    "1|Youtube": {
+      "population": 25,
+      "sampled": 10
+    },
+    "2|Reddit": {
+      "population": 35,
+      "sampled": 12
+    },
+    "2|Truth Social": {
+      "population": 572,
+      "sampled": 11
+    },
+    "2|Tumblr": {
+      "population": 125,
+      "sampled": 11
+    },
+    "2|Youtube": {
+      "population": 53,
+      "sampled": 11
+    },
+    "3|Reddit": {
+      "population": 1,
+      "sampled": 1
+    },
+    "3|Truth Social": {
+      "population": 11,
+      "sampled": 11
+    },
+    "3|Tumblr": {
+      "population": 2,
+      "sampled": 2
+    },
+    "3|Youtube": {
+      "population": 1,
+      "sampled": 1
+    },
+    "4|Reddit": {
+      "population": 64,
+      "sampled": 10
+    },
+    "4|Truth Social": {
+      "population": 27,
+      "sampled": 10
+    },
+    "4|Tumblr": {
+      "population": 65,
+      "sampled": 10
+    },
+    "4|Youtube": {
+      "population": 61,
+      "sampled": 10
+    }
+  },
+  "random_split_membership": {
+    "train": 146,
+    "test": 28,
+    "val": 26
+  },
+  "policy_sha256": {
+    "veem": "a5ab5dc634080941dfa0c83e0a6cb43f9c079f274049dac96c7af85d405a2ab9",
+    "at": "3ffeb9b5188d5059b6a7b57af7fcf2f9eb127ab3116045a4a2320124f53c3e85"
+  },
+  "note": "ids, strata and weights only; the post text stays in data/golden (git-ignored)."
+}

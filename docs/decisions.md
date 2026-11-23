@@ -488,3 +488,27 @@ Scheffel, T. R. (2024). *Combating transphobic behavior on X (Twitter) – A sys
 - The name states the thesis focus: detecting transphobic **radicalization** (VEEM states), not only hate.
 - The Python package stays `hate_detection`: renaming it would touch every module and test for no functional gain.
 - The descriptions of the ten merged pull requests are archived in `docs/history/pull_requests_v1.md`, so the milestone summaries and the PR numbers in merge commits stay traceable.
+
+---
+
+## D-024: Owner-labelled golden set with both constructs (step A)
+
+*Design and analysis plan written before any label exists.*
+
+**Context.** TIDEs has binary labels only, so neither the AT levels nor the VEEM stages have been validated (D-020, D-022). The owner's thesis found low agreement between annotators (best pair Krippendorff's alpha 0.70–0.74) and between annotators and clusters (about 0.10; Scheffel, 2024), so graded labels need an explicit codebook and a measured agreement.
+
+**Choice.**
+- **Sample:** 200 items from all of TIDEs, stratified by gpt-oss-safeguard's VEEM stage (M4c) × platform, with fixed targets per stage (S0 60, S1 40, S2 45, S3 15, S4 40) spread evenly over platforms; rare stages are over-represented. Every item carries an inverse-probability weight (stratum size / sample size), so estimates can be weighted back to the full dataset (`configs/golden.yaml`, `scripts/build_golden.py`, `make golden-sample`). Ids, strata and weights are committed in `reports/golden/`; the text stays in `data/golden/`.
+- **Labels:** for every item one VEEM category (S0–S4, the thesis's five annotation categories) and one AT level (AT0–AT3), plus an *unsure* flag. Both codebooks are the policy files themselves.
+- **Blind and in random order:** the annotation page shows only the post text (no model output, TIDEs label, platform or community), in a fixed random order, so any prefix is usable if labelling stops early.
+- **Annotation page:** a self-contained offline HTML file (never published, because it contains post text) that stores progress in the browser and exports ids and labels only.
+
+**Analysis plan (fixed before labelling).**
+1. **Model and policy vs owner:** for gpt-oss-safeguard and Qwen3-1.7B under each policy, weighted quadratic kappa on the ordinal scale (VEEM S0–S3, AT0–AT3), confusion matrices, and for S4 interventions precision and recall. CIs by bootstrap over items, keeping the stratified design.
+2. **Binary labels:** owner VEEM S1–S3 vs the TIDEs label: weighted agreement, and which items disagree (input for M6 label noise).
+3. **Construct comparison:** owner AT level vs owner VEEM stage (as in D-022, but on human labels).
+4. **Uncertainty:** results with and without *unsure* items.
+5. **Agreement ceiling:** a second annotator on a subset of at least 50 items, if one is available; until then, model-vs-owner agreement is reported as agreement with one expert, not with a ground truth.
+6. Policy v2 (VEEM stage + AT attributes, D-022) is designed against these labels and must not be tuned on the same items it is evaluated on: if v2 is iterated, the golden set is split into a development and a held-out half first.
+
+**Limitations.** One annotator, who also wrote both codebooks (an expert, but not independent of them); 200 items; stratifying on one model's output favours finding its errors in rare stages, which the weights correct for estimates but not for the choice of which items get a second look.

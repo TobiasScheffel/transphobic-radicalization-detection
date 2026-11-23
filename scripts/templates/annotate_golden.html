@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golden set __VERSION__</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --text: #1b1b1a; --muted: #5d5c58; --line: #dedcd6;
+    --accent: #2a62b8; --accent-text: #ffffff; --chosen: #e3ecfa; --warn: #8a5a00; --warn-bg: #fff4dc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161615; --card: #22221f; --text: #ecebe7; --muted: #a8a69f; --line: #3a3934;
+      --accent: #6f9be0; --accent-text: #0e0e0d; --chosen: #24344f; --warn: #f0c46b; --warn-bg: #3a2f17;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 12px 16px 96px; }
+  h1 { font-size: 1.15rem; margin: 8px 0; }
+  .bar { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 8px 0 12px; }
+  .progress > div { height: 100%; background: var(--accent); width: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin: 10px 0; }
+  .post { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 45vh; overflow-y: auto; }
+  .group-title { font-weight: 600; margin: 4px 0 6px; }
+  .opts { display: grid; gap: 6px; }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 10px 12px; text-align: left; cursor: pointer; }
+  button.opt[aria-pressed="true"] { background: var(--chosen); border-color: var(--accent); font-weight: 600; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); text-align: center; }
+  button:disabled { opacity: .45; cursor: default; }
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); }
+  .nav > div { max-width: 760px; margin: 0 auto; padding: 10px 16px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .nav button { text-align: center; }
+  label.check { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .warn { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 10px 12px; font-size: .92rem; }
+  details pre { white-space: pre-wrap; font-size: .85rem; max-height: 60vh; overflow-y: auto; }
+  input[type=text] { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); width: 100%; }
+  textarea { width: 100%; min-height: 90px; font: .85rem ui-monospace, monospace; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px; }
+  .row { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <section id="intro">
+    <h1>Golden set __VERSION__: label posts under both policies</h1>
+    <p class="warn"><b>Content warning.</b> The posts contain transphobic and hateful language. Take breaks whenever you need them; your progress is saved after every post.</p>
+    <div class="card">
+      <p>For each post choose <b>one VEEM category</b> and <b>one AT level</b>, as the two policies define them (open the codebooks below at any time). You see only the text: no model answer, dataset label or platform. Tick <i>unsure</i> when a choice is a close call. The order is random, so you can stop at any point.</p>
+      <p class="muted">Labels are stored in this browser. Export them with “Export labels” and send the CSV; it contains post ids and labels only. If the page is opened inside a preview, storage may not work: open the downloaded file in your normal browser.</p>
+      <label for="annotator">Annotator (initials)</label>
+      <input id="annotator" type="text" autocomplete="off" maxlength="20">
+      <p id="storage-warning" class="warn" hidden>This browser blocks storage, so progress is not saved when the page closes. Export your labels before closing it.</p>
+      <p><button id="start" class="primary">Start / continue</button></p>
+    </div>
+  </section>
+
+  <section id="work" hidden>
+    <div class="bar"><span id="pos" class="muted"></span><span id="done" class="muted"></span></div>
+    <div class="progress"><div id="progress"></div></div>
+    <div class="card post" id="post"></div>
+    <div class="card">
+      <div class="group-title">VEEM category</div>
+      <div class="opts" id="veem"></div>
+    </div>
+    <div class="card">
+      <div class="group-title">AT level</div>
+      <div class="opts" id="at"></div>
+      <label class="check"><input type="checkbox" id="unsure"> unsure (close call)</label>
+    </div>
+  </section>
+
+  <details class="card"><summary>VEEM codebook</summary><pre id="veem-policy"></pre></details>
+  <details class="card"><summary>AT codebook</summary><pre id="at-policy"></pre></details>
+  <details class="card"><summary>Export / restore labels</summary>
+    <div class="row" style="margin:8px 0">
+      <button id="download">Export labels (CSV file)</button>
+      <button id="copy">Copy labels</button>
+    </div>
+    <p class="muted">To continue on another device, paste an exported CSV here and restore.</p>
+    <textarea id="restore-text"></textarea>
+    <p><button id="restore">Restore from CSV</button> <span id="restore-msg" class="muted"></span></p>
+  </details>
+</main>
+<nav class="nav" id="nav" hidden><div>
+  <button id="prev">Back</button>
+  <button id="skip">Next unlabelled</button>
+  <button id="next" class="primary">Next</button>
+</div></nav>
+
+<script>
+const DATA = __DATA__;
+const VEEM = [
+  ["0", "S0 None", "no transphobic behavior"],
+  ["1", "S1 Initial states", "anger, othering, grievance, hatred"],
+  ["2", "S2 Initial manifestations", "opposing rights, adopting or spreading narratives"],
+  ["3", "S3 Extremist manifestations", "recruitment, groups, criminality, violence"],
+  ["4", "S4 Interventions", "countering transphobia, support, counter-speech"],
+];
+const AT = [
+  ["0", "AT0 Not anti-trans hate", "incl. news, support, counter-speech"],
+  ["1", "AT1 Hostility", "contempt, mockery, anger, out-group"],
+  ["2", "AT2 Dehumanization / identity denial", "slurs, pathologizing, predator framing"],
+  ["3", "AT3 Exclusion / violence", "calls to exclude, targeting, threats"],
+];
+const KEY = "golden-" + DATA.version;
+const items = DATA.items;
+let labels = {};       // id -> {veem, at, unsure, t}
+let pos = 0;
+let storageOk = true;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) { const s = JSON.parse(raw); labels = s.labels || {}; pos = s.pos || 0; document.getElementById("annotator").value = s.annotator || ""; }
+  } catch (e) { storageOk = false; }
+}
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ labels, pos, annotator: document.getElementById("annotator").value }));
+  } catch (e) { storageOk = false; document.getElementById("storage-warning").hidden = false; }
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function buildOptions(containerId, options, field) {
+  const c = document.getElementById(containerId);
+  for (const [value, name, hint] of options) {
+    const b = el("button", "opt"); b.type = "button"; b.dataset.value = value; b.setAttribute("aria-pressed", "false");
+    b.append(el("span", "", name), el("br"), el("span", "muted", hint));
+    b.addEventListener("click", () => { setLabel(field, value); });
+    c.append(b);
+  }
+}
+function current() { return labels[items[pos].id] || {}; }
+function setLabel(field, value) {
+  const id = items[pos].id;
+  labels[id] = Object.assign({}, labels[id], { [field]: value, t: new Date().toISOString() });
+  save(); render();
+}
+function countDone() { return items.filter(it => labels[it.id] && labels[it.id].veem !== undefined && labels[it.id].at !== undefined).length; }
+function render() {
+  const it = items[pos], l = current();
+  document.getElementById("post").textContent = it.text || "(empty post)";
+  document.getElementById("pos").textContent = `Post ${pos + 1} of ${items.length}`;
+  const done = countDone();
+  document.getElementById("done").textContent = `${done} labelled`;
+  document.getElementById("progress").style.width = `${(100 * done / items.length).toFixed(1)}%`;
+  for (const [cid, field] of [["veem", "veem"], ["at", "at"]]) {
+    for (const b of document.getElementById(cid).children) b.setAttribute("aria-pressed", String(l[field] === b.dataset.value));
+  }
+  document.getElementById("unsure").checked = !!l.unsure;
+  document.getElementById("prev").disabled = pos === 0;
+  document.getElementById("next").disabled = !(l.veem !== undefined && l.at !== undefined) || pos === items.length - 1;
+}
+function go(i) { pos = Math.max(0, Math.min(items.length - 1, i)); save(); render(); window.scrollTo(0, 0); }
+function csv() {
+  const who = (document.getElementById("annotator").value || "").replace(/[^A-Za-z0-9_-]/g, "");
+  const rows = ["id,veem_stage,at_level,unsure,annotator,labelled_at"];
+  for (const it of items) {
+    const l = labels[it.id];
+    if (l && l.veem !== undefined && l.at !== undefined) rows.push([it.id, l.veem, l.at, l.unsure ? 1 : 0, who, l.t || ""].join(","));
+  }
+  return rows.join("\n") + "\n";
+}
+document.getElementById("download").addEventListener("click", () => {
+  const blob = new Blob([csv()], { type: "text/csv" });
+  const a = el("a"); a.href = URL.createObjectURL(blob);
+  a.download = `golden_${DATA.version}_labels_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.append(a); a.click(); a.remove();
+});
+document.getElementById("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(csv()); document.getElementById("restore-msg").textContent = "Copied."; }
+  catch (e) { document.getElementById("restore-text").value = csv(); document.getElementById("restore-msg").textContent = "Copying is blocked here; the CSV is in the box above."; }
+});
+document.getElementById("restore").addEventListener("click", () => {
+  const lines = document.getElementById("restore-text").value.trim().split(/\r?\n/).slice(1);
+  const known = new Set(items.map(it => it.id)); let n = 0;
+  for (const line of lines) {
+    const [id, veem, at, unsure, who, t] = line.split(",");
+    if (known.has(id) && /^[0-4]$/.test(veem) && /^[0-3]$/.test(at)) { labels[id] = { veem, at, unsure: unsure === "1", t }; n++; }
+  }
+  save(); render(); document.getElementById("restore-msg").textContent = `Restored ${n} labels.`;
+});
+document.getElementById("unsure").addEventListener("change", e => setLabel("unsure", e.target.checked));
+document.getElementById("prev").addEventListener("click", () => go(pos - 1));
+document.getElementById("next").addEventListener("click", () => go(pos + 1));
+document.getElementById("skip").addEventListener("click", () => {
+  const i = items.findIndex(it => !(labels[it.id] && labels[it.id].veem !== undefined && labels[it.id].at !== undefined));
+  go(i === -1 ? items.length - 1 : i);
+});
+document.getElementById("annotator").addEventListener("input", save);
+document.getElementById("start").addEventListener("click", () => {
+  document.getElementById("intro").hidden = true; document.getElementById("work").hidden = false; document.getElementById("nav").hidden = false; render();
+});
+document.getElementById("veem-policy").textContent = DATA.policies.veem;
+document.getElementById("at-policy").textContent = DATA.policies.at;
+buildOptions("veem", VEEM, "veem");
+buildOptions("at", AT, "at");
+load();
+if (!storageOk) document.getElementById("storage-warning").hidden = false;
+</script>
+</body>
+</html>

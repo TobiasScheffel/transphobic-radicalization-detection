@@ -1,0 +1,14 @@
+# Owner-labelled golden set (step A, D-024): graded labels under both policy constructs.
+seed: 42
+data_config: configs/data.yaml
+out_dir: data/golden            # sample with text and the annotation page (git-ignored)
+reports_dir: reports/golden     # design, ids and weights only (no text)
+version: v1
+stratify:                       # strata: gpt-oss-safeguard's VEEM stage (M4c) x platform
+  file: data/predictions/m4/all/gpt_oss_safeguard_20b_veem.csv
+  column: level
+  cell: platform
+targets: {0: 60, 1: 40, 2: 45, 3: 15, 4: 40}   # 200 items; rare stages over-represented
+policies:
+  veem: configs/policies/veem_transphobia_v1.md
+  at: configs/policies/anti_trans_hate_v1.md
