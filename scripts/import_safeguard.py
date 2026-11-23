@@ -1,6 +1,10 @@
 """Import gpt-oss-safeguard levels from the Kaggle notebook as evaluation predictions.
 
 Usage: python scripts/import_safeguard.py LEVELS_CSV [--config configs/m4.yaml]
+       [--name gpt_oss_safeguard_20b] [--positive-levels 1 2 3]
+
+For the VEEM run (D-022): --config configs/m4c.yaml --name gpt_oss_safeguard_20b_veem
+--positive-levels 1 2 3, so that stage 4 (interventions) scores like 0.
 
 LEVELS_CSV is gpt_oss_safeguard_20b_levels.csv downloaded from the Kaggle notebook.
 
@@ -24,14 +28,20 @@ import pandas as pd
 from hate_detection.config import PROJECT_ROOT, load_config
 from hate_detection.io import sha256_file
 
-NAME = "gpt_oss_safeguard_20b"
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("levels_csv")
     parser.add_argument("--config", default="configs/m4.yaml")
+    parser.add_argument("--name", default="gpt_oss_safeguard_20b")
+    parser.add_argument(
+        "--positive-levels",
+        type=int,
+        nargs="+",
+        help="levels that count as transphobic (default: all >= 1)",
+    )
     args = parser.parse_args()
+    name = args.name
     cfg = load_config(args.config)
     data_cfg = load_config(cfg["data_config"])
 
@@ -42,10 +52,12 @@ def main() -> None:
     if levels["id"].duplicated().any():
         raise ValueError("Duplicate ids in the levels file.")
     levels["score"] = levels["level"].fillna(0).astype(int)
+    if args.positive_levels:  # ordinal score on the positive levels; everything else scores 0
+        levels.loc[~levels["score"].isin(args.positive_levels), "score"] = 0
 
     pred_dir = PROJECT_ROOT / cfg["predictions_dir"]
     (pred_dir / "all").mkdir(parents=True, exist_ok=True)
-    levels[["id", "level"]].to_csv(pred_dir / "all" / f"{NAME}.csv", index=False)
+    levels[["id", "level"]].to_csv(pred_dir / "all" / f"{name}.csv", index=False)
     missing_ids = {}
     for scheme in cfg["split_schemes"]:
         split = pd.read_csv(
@@ -58,7 +70,7 @@ def main() -> None:
             print(f"{scheme}: {missing_ids[scheme]} val/test items have no level; scheme skipped")
             continue
         (pred_dir / scheme).mkdir(parents=True, exist_ok=True)
-        merged[["id", "split", "score"]].to_csv(pred_dir / scheme / f"{NAME}.csv", index=False)
+        merged[["id", "split", "score"]].to_csv(pred_dir / scheme / f"{name}.csv", index=False)
 
     report = {
         "source_file_sha256": sha256_file(args.levels_csv),
@@ -71,11 +83,14 @@ def main() -> None:
         "val_test_items_missing_by_scheme": missing_ids,
         "note": "GPU-notebook result (Kaggle); not reproduced by make on CPU.",
     }
-    out = PROJECT_ROOT / cfg["reports_dir"] / "safeguard_import.json"
+    report_name = (
+        "safeguard_import.json" if name == "gpt_oss_safeguard_20b" else f"{name}_import.json"
+    )
+    out = PROJECT_ROOT / cfg["reports_dir"] / report_name
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
-    print(f"wrote predictions for {NAME}; source {Path(args.levels_csv).name}")
+    print(f"wrote predictions for {name}; source {Path(args.levels_csv).name}")
 
 
 if __name__ == "__main__":

@@ -101,3 +101,19 @@ def test_log_odds_rank_items_whose_probabilities_saturate():
     s = level_scores(logprobs)
     assert np.float32(s["p_positive"][0]) == np.float32(s["p_positive"][1]) == 1.0
     assert s["log_odds"][1] > s["log_odds"][0] + 40
+
+
+def test_level_scores_with_an_intervention_category():
+    """Category 4 (interventions) counts as not positive, like 0."""
+    probs = np.array([[0.1, 0.2, 0.1, 0.0 + 1e-12, 0.6], [0.05, 0.05, 0.1, 0.8, 1e-12]])
+    probs = probs / probs.sum(axis=1, keepdims=True)
+    s = level_scores(np.log(probs), positive_levels=[1, 2, 3])
+    assert np.allclose(s["p_positive"], probs[:, 1:4].sum(axis=1))
+    p0, p4 = probs[0, 0], probs[0, 4]
+    assert s["log_odds"][0] == pytest.approx(np.log(probs[0, 1:4].sum() / (p0 + p4)))
+    assert s["argmax_level"].tolist() == [4, 3]
+    # expected level over 0..3 only, renormalized
+    q = probs[1, :4] / probs[1, :4].sum()
+    assert s["expected_level"][1] == pytest.approx(q @ np.arange(4))
+    with pytest.raises(ValueError):
+        level_scores(np.log(probs), positive_levels=[5])

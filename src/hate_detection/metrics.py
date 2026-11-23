@@ -204,13 +204,18 @@ def wilson_interval(successes: int, n: int, alpha: float = 0.05) -> tuple[float,
 
 
 def graded_level_table(
-    levels: np.ndarray, labels: np.ndarray, n_levels: int, alpha: float = 0.05
+    levels: np.ndarray,
+    labels: np.ndarray,
+    n_levels: int,
+    alpha: float = 0.05,
+    positive_levels: list[int] | None = None,
 ) -> dict:
     """How a graded classifier's levels line up with binary labels.
 
     For each level: item count, share of items labelled positive (with Wilson CI). Also
-    the classifier's own binary decision "level >= 1" (no threshold tuning): recall and
-    false-positive rate. Levels must be integers in 0..n_levels-1.
+    the classifier's own binary decision (no threshold tuning): recall and false-positive
+    rate of flagging the ``positive_levels`` (default: every level >= 1). Levels must be
+    integers in 0..n_levels-1.
     """
     levels = np.asarray(levels, dtype=int)
     labels = np.asarray(labels, dtype=int)
@@ -230,7 +235,7 @@ def graded_level_table(
             "ci_low": low,
             "ci_high": high,
         }
-    flagged = levels >= 1
+    flagged = levels >= 1 if positive_levels is None else np.isin(levels, positive_levels)
     n_pos, n_neg = int((labels == 1).sum()), int((labels == 0).sum())
     return {
         "per_level": per_level,
