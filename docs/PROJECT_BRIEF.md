@@ -1,4 +1,4 @@
-# Project Brief: anti-trans-hate-detection
+# Project Brief: transphobic-radicalization-detection
 
 ## 1. Problem framing
 Platforms have to find hateful and radicalizing content at scale. The goal is to reduce users' exposure to harm, especially for targeted groups, while limiting wrongful enforcement against legitimate speech. Most detection work treats this as a binary problem. In practice, trust and safety teams need **graded** signals: a post expressing hostility calls for a different response than one that dehumanizes a group or calls for violence.
