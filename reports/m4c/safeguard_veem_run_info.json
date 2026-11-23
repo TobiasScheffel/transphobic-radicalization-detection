@@ -1,0 +1,42 @@
+{
+  "note": "run_info_veem.json of the full VEEM run, copied verbatim; GPU-notebook result, not reproduced by make on CPU.",
+  "model": "gpt-oss-safeguard:20b",
+  "limit": null,
+  "policy": "veem_transphobia_v1",
+  "efforts": [
+    "low"
+  ],
+  "num_ctx": 8192,
+  "passes": {
+    "low": {
+      "items": 3509,
+      "errors": {},
+      "stopped_early": false,
+      "effort_used": [
+        "low"
+      ],
+      "parse_failures": 0,
+      "done_reason_counts": {
+        "stop": 3509
+      },
+      "parse_failures_by_done_reason": {},
+      "eval_tokens_mean": 118.27899686520377,
+      "eval_tokens_max": 776.0,
+      "seconds_per_item_mean": 4.106312624679395,
+      "seconds_per_item_p95": 10.5918,
+      "reasoning_chars_mean": 461.17326873753206,
+      "wall_clock_seconds_this_session": 7205.6,
+      "level_counts": {
+        "0": 2243,
+        "2": 785,
+        "1": 249,
+        "4": 217,
+        "3": 15
+      }
+    }
+  },
+  "ollama_version": "ollama version is 0.40.16",
+  "n_gpu_servers": 2,
+  "gpu": "Tesla T4\nTesla T4",
+  "policy_sha256": "a5ab5dc634080941dfa0c83e0a6cb43f9c079f274049dac96c7af85d405a2ab9"
+}

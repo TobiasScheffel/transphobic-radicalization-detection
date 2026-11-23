@@ -451,6 +451,26 @@ Qwen Team. (2025). *Qwen3Guard technical report*. arXiv. https://arxiv.org/abs/2
 - Running both under identical models and prompts isolates the effect of the policy text itself, a result in its own right: how much does the wording of a moderation policy change automated decisions?
 - The thesis found low agreement between annotators and the clusters; an explicit, separately measurable codebook is the precondition for the golden set in M6.
 
+**Results** (`make score-veem evaluate-veem`; `reports/m4c/CONSTRUCTS.md`, `reports/m4c/REPORT.md`; gpt-oss rows are GPU-notebook results). All 3,509 items, both models, both policies; same prompts, scoring and runtime (Ollama 0.40.16) apart from the policy text. The gpt-oss VEEM run had no failed requests, no unparsable answers and no cut-offs.
+
+| | Qwen3-1.7B (CPU) | gpt-oss-safeguard-20b (GPU) |
+|---|---|---|
+| Kendall's tau-b, AT level vs VEEM stage (stages 0–3) | 0.729 | 0.839 |
+| Binary decisions agree (Cohen's kappa) | 82.9% (0.659) | 94.3% (0.862) |
+| Flags: AT / VEEM | 49.4% / 65.3% | 28.1% / 29.9% |
+| Balanced accuracy vs TIDEs, VEEM − AT | −0.024 [−0.037, −0.012] | +0.007 [−0.001, +0.016] |
+| Test PR-AUC (random split): AT / VEEM | 0.767 / 0.616 (expected stage: 0.773, exploratory) | 0.703 / 0.714 |
+| Mean ROC-AUC on unseen platforms: AT / VEEM | 0.765 / 0.726 (expected stage: 0.741) | 0.713 / 0.719 |
+| Items in S4 interventions | 0 | 217 |
+
+**Interpretation.**
+- **The constructs are related but not interchangeable.** With the larger model they agree closely on the binary decision (kappa 0.86) and are strongly rank-correlated (tau-b 0.84). The disagreements are systematic: most AT1 items become S2 rather than S1 (305 vs 175 for gpt-oss), because the VEEM codebook places opposition to trans rights and the adoption of narratives in initial manifestations; AT2 maps almost entirely to S2 (376 of 409); AT3 splits between S2 and S3, since calls to exclude are often opposition to rights rather than group-shared escalation. S3 is rare (15 items): TIDEs contains few signs of recruitment, extremist membership or calls to violence.
+- **VEEM is better graded.** For gpt-oss, the share labelled transphobic rises from 22.6% (S0) to 81.5% (S1) and 91.8% (S2); for Qwen3-1.7B from 10.5% (S0) through 44.2% and 69.0% to 87.3% (S3), a cleaner ordering than the AT levels of the same model (AT2 held only 30 items). For the small model, ranking by the expected stage recovers the ordering that the binary P(stage 1–3) score discards (test PR-AUC 0.773 vs 0.616); this score was not pre-specified and is reported as exploratory.
+- **Interventions are a real category, and only the larger model uses it.** gpt-oss put 217 items in S4, 194 of which it had rated AT0 under the AT policy; Qwen3-1.7B never chose S4 (P ≤ 0.0012). 25.3% of the S4 items carry a transphobic TIDEs label (base rate 42.7%): posts that quote or argue with transphobic content, where the policy and the TIDEs annotators disagree. They are prime candidates for the label-noise analysis in M6.
+- **For binary moderation the policy wording matters little at the larger model's scale**, but it matters a lot for the small model, where the broader VEEM initial states flag 16 points more items at a higher false-positive rate. Over-enforcement on trans-community spaces is slightly higher under VEEM for gpt-oss when Reddit is unseen (slice FPR 4.2% vs 2.6%; other Reddit communities 1.8% vs 2.0%).
+
+**Consequence for policy v2.** The evidence supports a combined construct with the **VEEM stage as the primary, ordinal axis** (it grades more cleanly and covers interventions) and the AT distinctions as **attributes within stages** (dehumanization and identity denial, slurs, targeting of individuals), which the stage alone does not express. The design is decided with the owner and validated on graded labels (owner golden set, Counter) before it replaces either policy.
+
 **Not used.** The thesis's transphobic-extremism dictionary and call-for-violent-action dictionary stay out of the repository: they contain slurs, are partly derived from sources with restrictive terms (Hatebase), and lexicons were weak here (M2). They may be shared by the author for research purposes only, and would be used locally (for example as weak supervision) only if a validated approach from recent trust-and-safety research supports it. The thesis's author- and engagement-based features are not used either (post content and post-level metadata only).
 
 **References.**

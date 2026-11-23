@@ -168,9 +168,176 @@
         "at": 0,
         "veem": 0
       }
+    },
+    "gpt_oss_safeguard_20b": {
+      "crosstab": [
+        [
+          2197,
+          50,
+          80,
+          1,
+          194
+        ],
+        [
+          40,
+          175,
+          305,
+          1,
+          18
+        ],
+        [
+          6,
+          22,
+          376,
+          1,
+          4
+        ],
+        [
+          0,
+          2,
+          24,
+          12,
+          1
+        ]
+      ],
+      "association": {
+        "cramers_v": 0.6034640627833173,
+        "kendall_tau_b": 0.8385524805567423,
+        "kendall_p_value": 0.0,
+        "spearman_rho": 0.8749441147348451,
+        "n_ordinal": 3292,
+        "n": 3509
+      },
+      "decision_agreement": {
+        "agreement": 0.9430037047591906,
+        "cohen_kappa": 0.8616760728776698,
+        "both_flag": 918,
+        "only_a_flags": 69,
+        "only_b_flags": 131,
+        "neither": 2391
+      },
+      "vs_label_veem_minus_at": {
+        "recall": {
+          "diff": 0.026017344896597683,
+          "ci_low": 0.011446087379822245,
+          "ci_high": 0.041087270179462274
+        },
+        "fpr": {
+          "diff": 0.011442786069651746,
+          "ci_low": 0.0035637933100060738,
+          "ci_high": 0.019704495727304178
+        },
+        "balanced_accuracy": {
+          "diff": 0.007287279413473069,
+          "ci_low": -0.00117795347408432,
+          "ci_high": 0.01614590356861702
+        },
+        "mcnemar": {
+          "only_a_correct": 108,
+          "only_b_correct": 92,
+          "p_value": 0.2888204971747663
+        },
+        "decision_agreement": 0.9430037047591906,
+        "n": 3509
+      },
+      "at_by_label": {
+        "per_level": {
+          "0": {
+            "n": 2522,
+            "positives": 601,
+            "share_positive": 0.23830293417922285,
+            "ci_low": 0.2220811526489633,
+            "ci_high": 0.25532072647914994
+          },
+          "1": {
+            "n": 539,
+            "positives": 473,
+            "share_positive": 0.8775510204081632,
+            "ci_low": 0.8471744974026146,
+            "ci_high": 0.9025840064599947
+          },
+          "2": {
+            "n": 409,
+            "positives": 390,
+            "share_positive": 0.9535452322738386,
+            "ci_low": 0.9285888805987437,
+            "ci_high": 0.9700611751872794
+          },
+          "3": {
+            "n": 39,
+            "positives": 35,
+            "share_positive": 0.8974358974358975,
+            "ci_low": 0.7642114553714348,
+            "ci_high": 0.9593866865533163
+          }
+        },
+        "flag_level_ge_1": {
+          "recall": 0.5990660440293529,
+          "fpr": 0.044278606965174126,
+          "flagged_share": 0.28127671701339413
+        }
+      },
+      "veem_by_label": {
+        "per_level": {
+          "0": {
+            "n": 2243,
+            "positives": 507,
+            "share_positive": 0.22603655818100757,
+            "ci_low": 0.20920397914753544,
+            "ci_high": 0.24380593609362775
+          },
+          "1": {
+            "n": 249,
+            "positives": 203,
+            "share_positive": 0.8152610441767069,
+            "ci_low": 0.7623963959422437,
+            "ci_high": 0.8585460742217914
+          },
+          "2": {
+            "n": 785,
+            "positives": 721,
+            "share_positive": 0.9184713375796179,
+            "ci_low": 0.8972291131319318,
+            "ci_high": 0.9356378624225795
+          },
+          "3": {
+            "n": 15,
+            "positives": 13,
+            "share_positive": 0.8666666666666667,
+            "ci_low": 0.6211801716767764,
+            "ci_high": 0.9626387408969346
+          },
+          "4": {
+            "n": 217,
+            "positives": 55,
+            "share_positive": 0.2534562211981567,
+            "ci_low": 0.20021442600626574,
+            "ci_high": 0.31527509950499455
+          }
+        },
+        "flag_level_ge_1": {
+          "recall": 0.6250833889259506,
+          "fpr": 0.05572139303482587,
+          "flagged_share": 0.29894556853804505
+        }
+      },
+      "interventions": {
+        "n": 217,
+        "share_transphobic_label": 0.2534562211981567,
+        "at_levels": {
+          "0": 194,
+          "1": 18,
+          "2": 4,
+          "3": 1
+        }
+      },
+      "label": "gpt-oss-safeguard-20b (Kaggle GPU, low effort)",
+      "n_items": 3509,
+      "unparsed": {
+        "at": 0,
+        "veem": 0
+      }
     }
   },
-  "skipped": [
-    "gpt-oss-safeguard-20b (Kaggle GPU, low effort)"
-  ]
+  "skipped": []
 }

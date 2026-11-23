@@ -85,6 +85,7 @@ Key findings (D-020):
 - **Its graded levels are informative:** 88–95% of posts at AT1–AT3 are labelled transphobic, versus 24% at AT0. It applies the policy more strictly than the TIDEs annotators (flags 28% of posts; 43% are labelled transphobic).
 - **A written policy beats a generic guard:** Qwen3-1.7B with our policy outperforms Qwen3Guard (+0.062 PR-AUC, CI [+0.006, +0.113]).
 - **Over-enforcement on trans community spaces is low but not zero for gpt-oss-safeguard** (4 of 63 non-transphobic posts in the in-distribution slice); the slice is small.
+- **Two policy constructs, compared (M4c, D-022):** under a second policy that grades the VEEM radicalization stage (from the author's thesis), gpt-oss-safeguard's binary decisions agree with the AT policy on 94.3% of posts (Cohen's kappa 0.862). The VEEM stages grade more cleanly (share labelled transphobic 22.6% → 81.5% → 91.8% across stages 0–2), and only the larger model uses the *interventions* category (217 posts; Qwen3-1.7B: none). Details: [`reports/m4c/CONSTRUCTS.md`](reports/m4c/CONSTRUCTS.md).
 - **More reasoning does not help here:** in a pre-registered paired pilot on 500 train/validation posts (GPU notebook), medium reasoning effort matched low effort (balanced accuracy 0.751 vs 0.752, difference CI [−0.020, +0.018]) at 3.7× the GPU time (D-021).
 - **Scores of confident LLMs saturate:** P(hate) rounded to exactly 1.0 for 1,303 posts, which made low-FPR metrics collapse until scores were switched to log-odds (D-019).
 
@@ -100,7 +101,8 @@ make audit   # download TIDEs, deduplicate, split, audit -> reports/m1/
 make train-baseline evaluate   # M2 baselines -> reports/m2/ (~5 min on CPU)
 make train-encoder embed-baseline evaluate-encoder   # M3 -> reports/m3/ (~1 h on CPU)
 make score-llm evaluate-llm   # M4 CPU models -> reports/m4/ (~1.5 h on CPU)
-make safeguard-notebook   # M4: rebuild the Kaggle GPU notebook for gpt-oss-safeguard-20b
+make score-veem evaluate-veem   # M4c: AT vs VEEM policy -> reports/m4c/ (~1 h on CPU)
+make safeguard-notebook   # M4: rebuild the Kaggle GPU notebooks for gpt-oss-safeguard-20b
 make help    # list all targets
 ```
 
