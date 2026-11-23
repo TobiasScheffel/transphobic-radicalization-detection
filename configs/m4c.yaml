@@ -24,3 +24,19 @@ llm:
       candidates: ["0", "1", "2", "3", "4"]   # none, initial states, initial manifestations, extremist manifestations, interventions
       positive_levels: [1, 2, 3]
       chat_template_kwargs: {enable_thinking: false}
+
+comparison:                  # scripts/compare_policies.py -> reports/m4c/CONSTRUCTS.md
+  at: {n_levels: 4, positive: [1, 2, 3]}
+  veem: {n_levels: 5, positive: [1, 2, 3], ordinal: [0, 1, 2, 3]}
+  families:
+    qwen3_17b:
+      label: "Qwen3-1.7B (CPU)"
+      at: data/predictions/m4/all/policy_qwen3_17b.csv
+      veem: data/predictions/m4/all/veem_qwen3_17b.csv
+    gpt_oss_safeguard_20b:
+      label: "gpt-oss-safeguard-20b (Kaggle GPU, low effort)"
+      at: data/predictions/m4/all/gpt_oss_safeguard_20b.csv
+      veem: data/predictions/m4/all/gpt_oss_safeguard_20b_veem.csv
+      optional: true         # GPU-notebook result; skipped until imported
+  n_boot: 2000
+  alpha: 0.05
