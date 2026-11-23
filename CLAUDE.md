@@ -17,7 +17,7 @@ The full specification is in `docs/PROJECT_BRIEF.md`. Read it before starting or
 
 ## Git workflow
 - Use one feature branch per milestone, e.g. `m1-data`.
-- Open a pull request when a milestone is done. Its description covers what changed, how to run it, the results, and any open questions.
+- Open a pull request when a milestone is done. Its description covers what changed, how to run it and the results. Ask open questions in chat, not in the PR. Once the owner has answered, record the answers in a **Decisions** section of the PR, written as the owner's decisions; do not leave an "Open questions" section in a PR.
 - Never push to `main`. The owner reviews and merges.
 - Use Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
 - Authorship: commits are authored by the owner (Tobias Scheffel, `57957751+TobiasScheffel@users.noreply.github.com`). End each commit message that Claude helped write with the trailer `Assisted-by: Claude Code (Anthropic)`. Do not add `Co-Authored-By` or session-link trailers. End PR descriptions with the line `Prepared with AI assistance (Claude Code).`
