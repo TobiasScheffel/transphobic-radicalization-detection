@@ -75,6 +75,15 @@ def main() -> None:
         (out_dir / scheme).mkdir(parents=True, exist_ok=True)
 
         for name, spec in cfg["models"].items():
+            if (
+                spec
+                and spec.get("optional")
+                and "terms" in spec
+                and not (PROJECT_ROOT / spec["terms"]).exists()
+            ):
+                if scheme == cfg["split_schemes"][0]:
+                    print(f"skipping {name}: {spec['terms']} not present (on request, D-025)")
+                continue
             set_seed(seed)
             start = time.perf_counter()
             weights = (

@@ -51,7 +51,7 @@ Every number here comes from a committed run: `make audit` (M1), `make train-bas
 |---|---|---|---|
 | Trivial (prior) | 0.430 | 0.500 | 0.500 / 0.500 |
 | Metadata only (reference, not deployable) | 0.771 [0.718, 0.819] | 0.859 | 0.472 / 0.389 |
-| Lexicon: curated | 0.491 [0.439, 0.537] | 0.558 | 0.538 / 0.525 |
+| Lexicon: curated¹ | 0.491 [0.439, 0.537] | 0.558 | 0.538 / 0.525 |
 | Lexicon: HurtLex | 0.485 [0.428, 0.544] | 0.546 | 0.594 / 0.548 |
 | TF-IDF + LogReg | 0.859 [0.813, 0.899] | 0.890 | 0.702 / 0.641 |
 | TF-IDF + LogReg, platform-reweighted | 0.832 [0.779, 0.874] | 0.865 | 0.684 / 0.642 |
@@ -60,6 +60,8 @@ Every number here comes from a committed run: `make audit` (M1), `make train-bas
 | mmBERT-small fine-tuned (seed 42) | **0.877** [0.833, 0.915] | **0.905** | 0.663 / 0.583 |
 | mmBERT-small fine-tuned, 3 seeds: mean [min, max] | 0.870 [0.867, 0.877] | 0.901 [0.897, 0.905] | 0.686 [0.663, 0.702] / 0.618 |
 | mmBERT-small LP-FT, 3 seeds: mean [min, max] | 0.876 [0.866, 0.881] | 0.902 [0.899, 0.904] | 0.681 [0.667, 0.691] / 0.621 |
+
+¹ The curated term list is not published, because it is a list of slurs; it is available from the author on request for research (D-025). Without it, `make` skips this baseline and reproduces all other rows.
 
 Key findings:
 - **Reading the text helps, but much of the in-distribution score is platform-specific.** TF-IDF beats metadata-only by +0.088 PR-AUC (paired CI [+0.044, +0.129]), but its ROC-AUC drops from 0.890 to 0.702 on a platform it has not seen.

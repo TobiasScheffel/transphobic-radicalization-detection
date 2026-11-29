@@ -10,8 +10,9 @@ models:
   trivial: {}
   metadata:            # reference only: never deployable, shows what metadata alone predicts
     columns: [platform, post_type]
-  lexicon_curated:
+  lexicon_curated:      # not published: the term list is available from the author on request (D-025)
     terms: configs/lexicons/anti_trans_terms.txt
+    optional: true      # skipped when the file is absent
   lexicon_hurtlex:
     levels: [conservative]
   tfidf_lr:
