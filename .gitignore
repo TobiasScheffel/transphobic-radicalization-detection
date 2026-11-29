@@ -231,3 +231,6 @@ logs/
 *.log
 # Console transcripts of local background runs
 /logs_*.out
+
+# Curated slur lexicon: kept out of the repository, available on request (D-025)
+configs/lexicons/anti_trans_terms.txt
