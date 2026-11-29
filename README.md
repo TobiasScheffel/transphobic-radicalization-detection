@@ -61,7 +61,7 @@ Every number here comes from a committed run: `make audit` (M1), `make train-bas
 | mmBERT-small fine-tuned, 3 seeds: mean [min, max] | 0.870 [0.867, 0.877] | 0.901 [0.897, 0.905] | 0.686 [0.663, 0.702] / 0.618 |
 | mmBERT-small LP-FT, 3 seeds: mean [min, max] | 0.876 [0.866, 0.881] | 0.902 [0.899, 0.904] | 0.681 [0.667, 0.691] / 0.621 |
 
-¹ The curated term list is not published, because it is a list of slurs; it is available from the author on request for research (D-025). Without it, `make` skips this baseline and reproduces all other rows.
+¹ The curated term list is not published, because it is a list of slurs that could be misused; the author decides case by case whether to share it for research (D-025). Without it, `make` skips this baseline and reproduces all other rows.
 
 Key findings:
 - **Reading the text helps, but much of the in-distribution score is platform-specific.** TF-IDF beats metadata-only by +0.088 PR-AUC (paired CI [+0.044, +0.129]), but its ROC-AUC drops from 0.890 to 0.702 on a platform it has not seen.

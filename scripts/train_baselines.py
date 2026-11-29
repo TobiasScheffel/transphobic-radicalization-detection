@@ -82,7 +82,7 @@ def main() -> None:
                 and not (PROJECT_ROOT / spec["terms"]).exists()
             ):
                 if scheme == cfg["split_schemes"][0]:
-                    print(f"skipping {name}: {spec['terms']} not present (on request, D-025)")
+                    print(f"skipping {name}: {spec['terms']} not present (not published, D-025)")
                 continue
             set_seed(seed)
             start = time.perf_counter()

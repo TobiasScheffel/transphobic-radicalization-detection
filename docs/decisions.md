@@ -118,7 +118,7 @@ Each entry records the context, the options considered, the choice and the ratio
 
 **Options.** (A) A small, transparent list written for this project; (B) an established general hate lexicon; (C) both.
 
-**Choice.** Both. `configs/lexicons/anti_trans_terms.txt` (not published since D-025; available on request) holds 51 project-curated terms and phrases (slurs, dehumanizing and pathologizing framing, "groomer" framing, identity denial, framing of gender-affirming care as violence). Ambiguous words that are mostly harmless (e.g. "trap") are excluded. HurtLex English v1.2, conservative level (3,360 lemmas), is downloaded with a checksum at run time and not committed (CC BY-NC-SA 4.0; Bassignana et al., 2018).
+**Choice.** Both. `configs/lexicons/anti_trans_terms.txt` (not published since D-025) holds 51 project-curated terms and phrases (slurs, dehumanizing and pathologizing framing, "groomer" framing, identity denial, framing of gender-affirming care as violence). Ambiguous words that are mostly harmless (e.g. "trap") are excluded. HurtLex English v1.2, conservative level (3,360 lemmas), is downloaded with a checksum at run time and not committed (CC BY-NC-SA 4.0; Bassignana et al., 2018).
 
 **Honesty note.** The curated list is **not** taken from a published source and was not validated by trans community members. GLAAD publishes a list of terms to avoid, but we could not access it from the project environment, so we do not claim to follow it.
 
@@ -495,10 +495,10 @@ Scheffel, T. R. (2024). *Combating transphobic behavior on X (Twitter) – A sys
 
 **Context.** Before the repository became public, the owner reviewed what it would publish. The curated keyword list of D-007 is a list of 51 slurs and dehumanizing phrases. Publishing it is common in hate-speech research, but it adds little here: the keyword baseline is weak (test PR-AUC 0.491 against a positive rate of 0.430), and no model is trained on the list.
 
-**Options.** (a) Publish it with a content warning. (b) Publish only hashes of the terms, or a model that uses them. (c) Keep it out of the repository and share it on request.
+**Options.** (a) Publish it with a content warning. (b) Publish only hashes of the terms, or a model that uses them. (c) Keep it out of the repository; the author decides about sharing. (A published lexicon such as HurtLex is not affected: it is downloaded from its original source at run time and never committed.)
 
 **Choice: (c).**
-- The file is removed from the repository and from its whole history, and listed in `.gitignore`. The author shares it on request for research purposes.
+- The file is removed from the repository and from its whole history, and listed in `.gitignore`. The list was written for this project and could be misused; the author decides case by case whether to share it, for research purposes only.
 - `lexicon_curated` is optional in `configs/m2.yaml`: `make train-baseline evaluate` skips it when the file is absent and reproduces every other M2 result. The committed M2 report keeps the lexicon's results, produced with the file, and the README marks them.
 - Option (b) does not protect anything: anyone can test candidate words against a keyword filter or a hash list, and the vocabulary of slurs is small and widely documented.
 
