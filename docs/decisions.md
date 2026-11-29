@@ -498,7 +498,7 @@ Scheffel, T. R. (2024). *Combating transphobic behavior on X (Twitter) – A sys
 **Options.** (a) Publish it with a content warning. (b) Publish only hashes of the terms, or a model that uses them. (c) Keep it out of the repository; the author decides about sharing. (A published lexicon such as HurtLex is not affected: it is downloaded from its original source at run time and never committed.)
 
 **Choice: (c).**
-- The file is removed from the repository and from its whole history, and listed in `.gitignore`. The list was written for this project and could be misused; the author decides case by case whether to share it, for research purposes only.
+- The file is removed from the repository and from its whole history, and listed in `.gitignore`. The list was written for this project and could be misused; the author decides case by case whether to share it, for research purposes only. Because the platform keeps old commits reachable through pull-request pages, the repository was set up again under the same name with the cleaned history; the descriptions of its first two pull requests are archived in `docs/history/pull_requests_v2.md`.
 - `lexicon_curated` is optional in `configs/m2.yaml`: `make train-baseline evaluate` skips it when the file is absent and reproduces every other M2 result. The committed M2 report keeps the lexicon's results, produced with the file, and the README marks them.
 - Option (b) does not protect anything: anyone can test candidate words against a keyword filter or a hash list, and the vocabulary of slurs is small and widely documented.
 
