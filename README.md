@@ -4,7 +4,7 @@
 
 Graded detection of anti-trans hate and online radicalization, from data audit to a production-style model lifecycle.
 
-> **Status:** work in progress. M0–M4 are done: scaffold, data and leakage audit, baselines, modern encoders, policy-based LLM classifiers.
+> **Status:** work in progress. M0–M4 are done: scaffold, data and leakage audit, baselines, modern encoders, policy-based LLM classifiers, and a second policy construct based on VEEM radicalization stages. An owner-labelled golden set (M6) is in progress.
 
 > **Content warning:** the datasets used here contain hateful, transphobic and extremist language. This repository never redistributes them and does not quote them.
 
@@ -26,16 +26,16 @@ The project builds on the author's MSc thesis (University of Potsdam, 2024), whi
 
 Provenance, terms of use, checksums and known issues are in [`docs/DATA.md`](docs/DATA.md).
 
-## Approach (planned)
+## Approach
 | Milestone | Content | Status |
 |---|---|---|
 | M0 | Scaffold: packaging, lint, tests, CI | done |
 | M1 | Data download, EDA, duplicates, leakage audit, grouped and leave-one-platform-out splits | done |
 | M2 | Baselines: trivial, metadata reference, two lexicons, TF-IDF + LogReg (with and without platform reweighting) | done |
 | M3 | Modern encoder (mmBERT-small) fine-tuned on CPU; frozen-embedding baselines (mmBERT, Qwen3-Embedding); 3 seeds and LP-FT | done |
-| M4 | LLM safety classifiers with a written, graded policy (Qwen3Guard, Qwen3-1.7B, gpt-oss-safeguard) | done |
+| M4 | LLM safety classifiers with a written, graded policy (Qwen3Guard, Qwen3-1.7B, gpt-oss-safeguard); reasoning-effort pilot; second policy construct (VEEM radicalization stages) | done |
 | M5 | Retrieval-augmented classification: policy sections and similar labeled examples | planned |
-| M6 | Label noise, annotator disagreement, confident learning, owner audit | planned |
+| M6 | Label noise, annotator disagreement, confident learning, owner-labelled golden set | in progress |
 | M7 | Production lifecycle: cascade, model registry, promotion rule, drift monitoring, retraining, Airflow DAG | planned |
 | M8 | Multimodal extension (images, speech), if a suitable dataset is accessible | optional |
 | M9 | Final documentation and model card | planned |
@@ -124,7 +124,11 @@ tests/                Unit tests
 - [`docs/decisions.md`](docs/decisions.md): design decisions and their rationale
 
 ## Limitations
-To be filled in as results come in.
+- **Labels are binary and tied to the platform.** TIDEs marks posts as transphobic or not, and the platform alone predicts that label well (ROC-AUC 0.854 without reading any text). In-distribution scores therefore partly reflect the platform, which is why every model is also evaluated on platforms it has never seen.
+- **The graded outputs are not yet validated.** AT levels and VEEM stages are only checked for consistency with the binary labels; an owner-labelled golden set is in progress, with a single annotator so far.
+- **Scope:** English text only, four platforms, 3,509 posts. Models are small enough for CPU (fine-tuning truncates posts to 256 tokens, the LLM classifiers to 512), and each policy uses one prompt without prompt tuning.
+- **GPU results are single runs on a free Kaggle GPU.** Reasoning-model outputs vary with hardware and runtime, so the runtime version is pinned and run-to-run variation was measured (two identical runs differ on 1.8% of decisions); `make` on CPU does not reproduce these results.
+- **The policies were written by the project author** on the basis of the thesis, not by a trust-and-safety team or by members of the affected communities.
 
 ## Author and AI assistance
 **Tobias Scheffel.** The project builds on my MSc thesis (Universität Potsdam, 2024), which graded transphobic posts by radicalization state using the VEEM framework. I set the research direction (graded instead of binary detection, recent open datasets, evaluation that is honest about platform shortcuts and label noise), directed each milestone, and reviewed and approved every design decision and change before it was merged.
