@@ -39,6 +39,7 @@ The full specification is in `docs/PROJECT_BRIEF.md`. Read it before starting or
 ## Handling harmful content
 - The datasets contain hateful, transphobic and extremist text. Do not quote posts verbatim in the README, docs, PRs or chat. Describe error-analysis categories in your own words, or show short redacted fragments only where they are essential.
 - Do not build features from user identities or profile information. Scoring uses post content and post-level metadata only.
+- Never name the owner's current or past employers, or their clients, anywhere in the repository, commits, PRs or issues, and never use their data, code or materials.
 
 ## Environment constraints (cloud sessions)
 - The VM has about 4 vCPUs, 16 GB RAM and no GPU. Design every training run to finish within about 30 minutes on CPU. Use small models, truncated sequences and subsets where necessary, and say which you used.
